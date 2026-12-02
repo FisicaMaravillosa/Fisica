@@ -89,3 +89,25 @@ button:hover {
   .layout { grid-template-columns: 1fr; }
   .lateral { position: static; }
 }
+@media (max-width: 700px) {
+  header {
+    padding: 2rem 1rem;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+  }
+
+  .boton-juego,
+  .boton-juego.segundo {
+    position: static;
+    display: block;
+    box-sizing: border-box;
+    width: 90%;
+    max-width: 340px;
+    margin: 12px auto;
+    padding: 0.9rem 1rem;
+    font-size: 1.05rem;
+    text-align: center;
+  }
+}
