@@ -11,25 +11,23 @@
     <h1>¡El maravilloso Mundo de la Física!</h1>
     <p>Aprende divirtiéndote.</p>
   </header>
-
   <div class="layout">
     <!-- COLUMNA IZQUIERDA: datos curiosos -->
     <aside class="lateral">
       <iframe id="fisica" src="datos-curiosos-fisica.html" title="Datos curiosos de la Física"></iframe>
     </aside>
-
     <!-- CONTENIDO PRINCIPAL -->
     <main class="principal">
-      <a href="Despeja-y-calcula.html" class="boton-juego">🎮 Despeja y calcula</a>
-      <a href="Simulador-MRU-MRUA.html" class="boton-juego segundo">⚙️ Simulador MRU y MRUA</a>
-
+      <!-- MENÚ DE PROGRAMAS: para agregar uno nuevo, copia una línea <a ...> y cambia el enlace y el texto -->
+      <nav class="menu-juegos">
+        <a href="Despeja-y-calcula.html" class="boton-juego">🎮 Despeja y calcula</a>
+        <a href="Simulador-MRU-MRUA.html" class="boton-juego">⚙️ Simulador MRU y MRUA</a>
+      </nav>
       <button id="boton">Haz clic aquí</button>
       <p id="mensaje"></p>
     </main>
   </div>
-
   <script src="script.js"></script>
-
   <!-- Ajusta la altura del iframe de datos curiosos automáticamente -->
   <script>
     window.addEventListener("message", function (e) {
