@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi primera página</title>
+  <link rel="stylesheet" href="estilos.css">
+
+  <!-- Estilos de la distribución en dos columnas -->
+  <style>
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;   /* columna izquierda | contenido */
+      gap: 20px;
+      align-items: start;
+      margin-top: 0;
+      padding: 0 15px;
+    }
+    .lateral {
+      position: sticky;   /* se queda visible al bajar por la página */
+      top: 0;
+    }
+    .lateral iframe {
+      display: block;
+      width: 100%;
+      height: 700px;      /* se ajusta solo con el script del final */
+      border: none;
+    }
+    /* En celulares: la columna pasa arriba y ocupa todo el ancho */
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      .lateral { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>¡El maravilloso Mundo de la Física!</h1>
+    <p>Aprende divirtiéndote.</p>
+  </header>
+
+  <div class="layout">
+    <!-- COLUMNA IZQUIERDA: datos curiosos -->
+    <aside class="lateral">
+      <iframe id="fisica" src="datos-curiosos-fisica.html" title="Datos curiosos de la Física"></iframe>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="principal">
+      <a href="Despeja-y-calcula.html" class="boton-juego">🎮 Despeja y calcula</a>
+      <a href="Simulador-MRU-MRUA.html" class="boton-juego segundo">⚙️ Simulador MRU y MRUA</a>
+
+      <button id="boton">Haz clic aquí</button>
+      <p id="mensaje"></p>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+
+  <!-- Ajusta la altura del iframe de datos curiosos automáticamente -->
+  <script>
+    window.addEventListener("message", function (e) {
+      if (e.data && e.data.tipo === "fc-altura") {
+        document.getElementById("fisica").style.height = e.data.altura + "px";
+      }
+    });
+  </script>
+</body>
+</html>
