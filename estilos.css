@@ -33,11 +33,19 @@ button:hover {
   background: #1f44c4;
 }
 
-.boton-juego {
+/* ===== Menú de programas (caja flotante arriba a la derecha) ===== */
+.menu-juegos {
   position: fixed;
   top: 16px;
   right: 16px;
   z-index: 1000;
+  display: flex;
+  flex-direction: column;   /* un botón debajo del otro */
+  gap: 10px;
+}
+
+/* Aspecto de cada botón (degradado amarillo → azul) */
+.boton-juego {
   background: linear-gradient(to right, #ffd500, #1f44c4);
   color: #ffffff;
   font-weight: bold;
@@ -51,10 +59,6 @@ button:hover {
 
 .boton-juego:hover {
   filter: brightness(1.1);
-}
-
-.boton-juego.segundo {
-  top: 70px;
 }
 
 /* ===== Distribución en dos columnas ===== */
@@ -83,31 +87,34 @@ button:hover {
   padding-top: 0;     /* el contenido de la derecha también empieza arriba */
 }
 
-/* En celulares, la columna pasa arriba y ocupa todo el ancho */
+/* ===== Celulares y tabletas pequeñas ===== */
+/* La columna pasa arriba y ocupa todo el ancho */
 @media (max-width: 800px) {
-  header { padding: 1rem 1rem 1rem; }
+  header { padding: 1rem; }
   .layout { grid-template-columns: 1fr; }
   .lateral { position: static; }
+  main { padding: 1rem; }
 }
+
+/* El menú deja de flotar y los botones se centran en la página */
 @media (max-width: 700px) {
-  header {
-    padding: 2rem 1rem;
-  }
-
   header h1 {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
   }
 
-  .boton-juego,
-  .boton-juego.segundo {
+  .menu-juegos {
     position: static;
+    align-items: center;
+    padding: 12px 0;
+  }
+
+  .menu-juegos .boton-juego {
     display: block;
     box-sizing: border-box;
     width: 90%;
     max-width: 340px;
-    margin: 12px auto;
+    text-align: center;
     padding: 0.9rem 1rem;
     font-size: 1.05rem;
-    text-align: center;
   }
 }
