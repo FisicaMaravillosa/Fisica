@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datos curiosos de la Física</title>
+<style>
+  /* ===== Todo el estilo está encapsulado dentro de #fc-app para no afectar la página que lo contenga ===== */
+  #fc-app, #fc-app * { box-sizing: border-box; margin: 0; padding: 0; }
+  #fc-app {
+    --fc-bg: #0f1630;
+    --fc-bg2: #18224a;
+    --fc-card: #ffffff;
+    --fc-ink: #1c2340;
+    --fc-muted: #5a6382;
+    --fc-accent: #ffb703;
+    --fc-ok: #2a9d8f;
+    --fc-bad: #e63946;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: #fff;
+    background: radial-gradient(circle at 20% 0%, #2b3a7a 0%, var(--fc-bg) 55%);
+    border-radius: 18px;
+    padding: 22px;
+    max-width: 820px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    line-height: 1.5;
+  }
+  #fc-app .fc-stars { position: absolute; inset: 0; pointer-events: none; opacity: .55; }
+  #fc-app .fc-stars span { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; }
+  #fc-app .fc-inner { position: relative; z-index: 1; }
+
+  #fc-app header { text-align: center; margin-bottom: 16px; }
+  #fc-app h1 { font-size: clamp(1.4rem, 4vw, 2rem); letter-spacing: .5px; }
+  #fc-app h1 .fc-atom { display: inline-block; animation: fc-spin 8s linear infinite; }
+  @keyframes fc-spin { to { transform: rotate(360deg); } }
+  #fc-app header p { color: #c9d1f5; font-size: .95rem; }
+
+  /* Pestañas */
+  #fc-app .fc-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+  #fc-app .fc-tab {
+    background: transparent; color: #c9d1f5; border: 2px solid #3b4a8c;
+    padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .95rem;
+  }
+  #fc-app .fc-tab.active { background: var(--fc-accent); color: var(--fc-ink); border-color: var(--fc-accent); }
+
+  /* Filtros */
+  #fc-app .fc-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; }
+  #fc-app .fc-chip {
+    background: var(--fc-bg2); color: #dfe4ff; border: 1px solid #34417d;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: .85rem;
+  }
+  #fc-app .fc-chip.active { background: #fff; color: var(--fc-ink); font-weight: 700; }
+
+  /* Tarjeta */
+  #fc-app .fc-card {
+    background: var(--fc-card); color: var(--fc-ink);
+    border-radius: 16px; padding: 22px 22px 18px; min-height: 250px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    border-top: 6px solid var(--fc-accent);
+  }
+  #fc-app .fc-card.fc-anim { animation: fc-in .35s ease; }
+  @keyframes fc-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  #fc-app .fc-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: .8rem; color: var(--fc-muted); }
+  #fc-app .fc-badge { padding: 3px 10px; border-radius: 999px; font-weight: 700; color: #fff; font-size: .75rem; text-transform: uppercase; letter-spacing: .5px; }
+  #fc-app .fc-title { font-size: 1.3rem; margin-bottom: 10px; display: flex; gap: 10px; align-items: flex-start; }
+  #fc-app .fc-title .fc-ico { font-size: 1.6rem; line-height: 1; }
+  #fc-app .fc-text { font-size: 1.02rem; color: #2c3454; }
+  #fc-app .fc-formula {
+    margin-top: 14px; background: #f3f5ff; border-left: 4px solid #4361ee;
+    padding: 8px 12px; border-radius: 8px; font-family: "Cambria Math", Georgia, serif; font-size: 1.05rem;
+  }
+  #fc-app .fc-formula b { font-family: "Segoe UI", system-ui, sans-serif; font-size: .78rem; color: #4361ee; display: block; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* Botones */
+  #fc-app .fc-nav { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  #fc-app .fc-btn {
+    border: none; border-radius: 10px; padding: 10px 16px; font-size: .95rem; font-weight: 700; cursor: pointer;
+    background: #2f3d7c; color: #fff; transition: transform .1s, filter .15s;
+  }
+  #fc-app .fc-btn:hover { filter: brightness(1.15); }
+  #fc-app .fc-btn:active { transform: scale(.96); }
+  #fc-app .fc-btn.fc-main { background: var(--fc-accent); color: var(--fc-ink); }
+  #fc-app .fc-btn.fc-true { background: var(--fc-ok); min-width: 130px; }
+  #fc-app .fc-btn.fc-false { background: var(--fc-bad); min-width: 130px; }
+  #fc-app .fc-btn:disabled { opacity: .45; cursor: default; }
+  #fc-app .fc-hint { text-align: center; color: #9aa6db; font-size: .78rem; margin-top: 10px; }
+
+  /* Quiz */
+  #fc-app .fc-score { display: flex; justify-content: space-between; font-size: .85rem; color: var(--fc-muted); margin-bottom: 10px; }
+  #fc-app .fc-progress { height: 6px; background: #e4e8fb; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  #fc-app .fc-progress div { height: 100%; background: var(--fc-accent); transition: width .3s; }
+  #fc-app .fc-statement { font-size: 1.2rem; font-weight: 600; margin: 8px 0 4px; }
+  #fc-app .fc-feedback { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: .98rem; display: none; }
+  #fc-app .fc-feedback.ok { display: block; background: #e3f6f3; border-left: 4px solid var(--fc-ok); }
+  #fc-app .fc-feedback.bad { display: block; background: #fdecee; border-left: 4px solid var(--fc-bad); }
+  #fc-app .fc-final { text-align: center; padding: 20px 0; }
+  #fc-app .fc-final .fc-big { font-size: 3rem; font-weight: 800; color: #4361ee; }
+
+  #fc-app .fc-hidden { display: none !important; }
+
+  @media (max-width: 520px) {
+    #fc-app { padding: 14px; border-radius: 12px; }
+    #fc-app .fc-card { padding: 16px; }
+    #fc-app .fc-btn { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:12px;background:transparent;">
+
+<!-- ===================== INICIO DEL COMPONENTE ===================== -->
+<div id="fc-app">
+  <div class="fc-stars" aria-hidden="true"></div>
+  <div class="fc-inner">
+    <header>
+      <h1><span class="fc-atom">⚛️</span> Datos curiosos de la Física</h1>
+      <p>Leyes, científicos e historias sorprendentes del universo</p>
+    </header>
+
+    <div class="fc-tabs" role="tablist">
+      <button class="fc-tab active" data-view="datos" role="tab">📚 Datos curiosos</button>
+      <button class="fc-tab" data-view="quiz" role="tab">❓ ¿Verdadero o falso?</button>
+    </div>
+
+    <!-- Vista: datos -->
+    <section id="fc-view-datos">
+      <div class="fc-chips" id="fc-chips"></div>
+      <article class="fc-card" id="fc-card" aria-live="polite">
+        <div class="fc-meta">
+          <span class="fc-badge" id="fc-badge"></span>
+          <span id="fc-count"></span>
+        </div>
+        <h2 class="fc-title"><span class="fc-ico" id="fc-ico"></span><span id="fc-title"></span></h2>
+        <p class="fc-text" id="fc-text"></p>
+        <div class="fc-formula fc-hidden" id="fc-formula"></div>
+      </article>
+      <div class="fc-nav">
+        <button class="fc-btn" id="fc-prev">◀ Anterior</button>
+        <button class="fc-btn fc-main" id="fc-rand">🎲 Dato al azar</button>
+        <button class="fc-btn" id="fc-next">Siguiente ▶</button>
+      </div>
+      <p class="fc-hint">Consejo: también puedes usar las flechas ← → del teclado.</p>
+    </section>
+
+    <!-- Vista: quiz -->
+    <section id="fc-view-quiz" class="fc-hidden">
+      <article class="fc-card" id="fc-qcard">
+        <div id="fc-qbody">
+          <div class="fc-score"><span id="fc-qnum"></span><span id="fc-qpts"></span></div>
+          <div class="fc-progress"><div id="fc-qbar" style="width:0"></div></div>
+          <p style="color:var(--fc-muted);font-size:.85rem;">¿Esta afirmación es verdadera o falsa?</p>
+          <p class="fc-statement" id="fc-qtext"></p>
+          <div class="fc-feedback" id="fc-qfb"></div>
+        </div>
+        <div class="fc-final fc-hidden" id="fc-qfinal">
+          <p>Tu resultado</p>
+          <p class="fc-big" id="fc-qresult"></p>
+          <p id="fc-qmsg"></p>
+        </div>
+      </article>
+      <div class="fc-nav" id="fc-qbtns">
+        <button class="fc-btn fc-true" id="fc-qv">✔ Verdadero</button>
+        <button class="fc-btn fc-false" id="fc-qf">✘ Falso</button>
+      </div>
+      <div class="fc-nav">
+        <button class="fc-btn fc-main fc-hidden" id="fc-qnext">Siguiente ▶</button>
+        <button class="fc-btn fc-main fc-hidden" id="fc-qrestart">🔄 Jugar de nuevo</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("fc-app");
+  if (!root) return;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- Categorías ---------- */
+  var CATS = {
+    leyes:     { nombre: "Leyes y principios", ico: "📐", color: "#4361ee" },
+    fisicos:   { nombre: "Físicos y físicas",  ico: "👩‍🔬", color: "#7b2cbf" },
+    historia:  { nombre: "Historia",           ico: "📜", color: "#e76f51" },
+    asombroso: { nombre: "¡Asombroso!",        ico: "🌌", color: "#2a9d8f" }
+  };
+
+  /* ---------- Datos curiosos (c: categoría, t: título, d: texto, f: fórmula opcional) ---------- */
+  var DATOS = [
+    // LEYES
+    { c: "leyes", t: "La primera ley de Newton (inercia)", d: "Un objeto en reposo sigue en reposo y uno en movimiento sigue moviéndose en línea recta y a velocidad constante, a menos que una fuerza lo cambie. Por eso, cuando un bus frena de golpe, tu cuerpo «quiere» seguir hacia adelante.", f: "ΣF = 0  ⇒  v = constante" },
+    { c: "leyes", t: "La segunda ley de Newton", d: "La aceleración de un cuerpo depende de la fuerza que recibe y de su masa: con la misma fuerza, empujar un carro vacío es mucho más fácil que empujar uno lleno.", f: "F = m · a" },
+    { c: "leyes", t: "Acción y reacción en los cohetes", d: "Los cohetes no necesitan «apoyarse» en el aire para avanzar. Expulsan gases hacia atrás con gran fuerza y, por la tercera ley de Newton, los gases empujan al cohete hacia adelante. Por eso funcionan incluso en el vacío del espacio.", f: "F(A sobre B) = − F(B sobre A)" },
+    { c: "leyes", t: "La energía no se crea ni se destruye", d: "Según el principio de conservación de la energía, esta solo se transforma. La energía química de los alimentos se convierte en energía de movimiento y en calor en tu cuerpo.", f: "E inicial = E final" },
+    { c: "leyes", t: "Gravitación universal", d: "Isaac Newton publicó en 1687, en su obra Principia, que la misma fuerza que hace caer una manzana mantiene a la Luna girando alrededor de la Tierra.", f: "F = G · m₁ · m₂ / r²" },
+    { c: "leyes", t: "La ley de Ohm fue recibida con burlas", d: "Georg Simon Ohm publicó su ley en 1827, pero muchos colegas la despreciaron y le costó su puesto de profesor. Años después recibió la Medalla Copley de la Royal Society, y hoy la unidad de resistencia eléctrica lleva su nombre.", f: "V = I · R" },
+    { c: "leyes", t: "El principio de Arquímedes", d: "Todo cuerpo sumergido en un fluido recibe un empuje hacia arriba igual al peso del fluido que desaloja. Según la leyenda, Arquímedes lo descubrió en la bañera y salió gritando «¡Eureka!» («¡Lo encontré!»).", f: "E = ρ · g · V" },
+    { c: "leyes", t: "Una ley escondida en un anagrama", d: "En 1676 Robert Hooke publicó su ley de la elasticidad como el anagrama «ceiiinosssttuv» para que nadie le robara la idea. Dos años después reveló la solución: «ut tensio, sic vis» («como la extensión, así la fuerza»).", f: "F = − k · x" },
+    { c: "leyes", t: "La ley de Snell… que no descubrió Snell", d: "La ley que describe cómo se desvía la luz al cambiar de medio lleva el nombre de Willebrord Snell (1621), pero el matemático persa Ibn Sahl ya la había descrito hacia el año 984.", f: "n₁ · sen θ₁ = n₂ · sen θ₂" },
+    { c: "leyes", t: "El desorden siempre gana", d: "La segunda ley de la termodinámica dice que en un sistema aislado la entropía (el «desorden») tiende a aumentar. Por eso un vaso roto no se recompone solo y el café caliente siempre se enfría hasta igualar la temperatura de la habitación.", f: "ΔS ≥ 0" },
+    { c: "leyes", t: "El principio de Pascal", d: "La presión aplicada a un líquido encerrado se transmite igual en todas direcciones. Gracias a esto, un gato hidráulico permite levantar un carro con la fuerza de una sola persona.", f: "F₁ / A₁ = F₂ / A₂" },
+
+    // FÍSICOS
+    { c: "fisicos", t: "El Nobel de Einstein no fue por la relatividad", d: "Albert Einstein recibió el Premio Nobel de Física de 1921 por explicar el efecto fotoeléctrico, no por su famosa teoría de la relatividad, que en aquella época todavía era polémica." },
+    { c: "fisicos", t: "Marie Curie, doble Nobel en dos ciencias", d: "Marie Curie es la única persona que ha ganado premios Nobel en dos ciencias distintas: Física (1903) y Química (1911). Sus cuadernos de laboratorio siguen siendo radiactivos y se guardan en cajas forradas de plomo." },
+    { c: "fisicos", t: "Newton también persiguió falsificadores", d: "Además de científico, Isaac Newton fue director de la Real Casa de la Moneda de Inglaterra. Se tomó el cargo tan en serio que investigó personalmente a falsificadores de monedas." },
+    { c: "fisicos", t: "Galileo y la disculpa de 359 años", d: "Galileo Galilei fue condenado por la Inquisición en 1633 por defender que la Tierra gira alrededor del Sol. En 1992, el papa Juan Pablo II reconoció oficialmente que la Iglesia se había equivocado." },
+    { c: "fisicos", t: "Faraday: de encuadernador a genio", d: "Michael Faraday casi no tuvo educación formal; aprendió ciencia leyendo los libros que encuadernaba como aprendiz. Llegó a ser uno de los grandes del electromagnetismo y creó las Conferencias de Navidad de la Royal Institution, que se siguen dando hoy." },
+    { c: "fisicos", t: "Feynman, el físico que abría cajas fuertes", d: "Richard Feynman, Nobel de Física en 1965, tocaba los bongós y, mientras trabajaba en Los Álamos, se divertía abriendo las cajas fuertes de sus colegas para demostrar lo débil que era la seguridad." },
+    { c: "fisicos", t: "Las fechas de Stephen Hawking", d: "Stephen Hawking nació el 8 de enero de 1942, justo 300 años después de la muerte de Galileo, y murió el 14 de marzo de 2018, el día del cumpleaños de Einstein." },
+    { c: "fisicos", t: "Emmy Noether y las simetrías", d: "La matemática Emmy Noether demostró que cada simetría de la naturaleza corresponde a una ley de conservación (por ejemplo, la conservación de la energía). Einstein la consideró una de las mentes matemáticas más brillantes de su época." },
+    { c: "fisicos", t: "Lise Meitner y el Nobel que no recibió", d: "Lise Meitner fue clave para explicar la fisión nuclear, pero el Nobel de Química de 1944 se lo dieron solo a su colega Otto Hahn. Como reconocimiento, el elemento 109 se llama meitnerio en su honor." },
+    { c: "fisicos", t: "A Planck le dijeron que no estudiara física", d: "Cuando Max Planck era joven, su profesor Philipp von Jolly le aconsejó no estudiar física porque «ya casi todo estaba descubierto». Planck no le hizo caso y terminó fundando la física cuántica." },
+    { c: "fisicos", t: "Dos Nobel de Física para la misma persona", d: "John Bardeen es la única persona que ha ganado dos veces el Nobel de Física: en 1956 por el transistor y en 1972 por la teoría de la superconductividad." },
+    { c: "fisicos", t: "Tesla y la corriente alterna", d: "Nikola Tesla impulsó la corriente alterna, el sistema que hoy llega a casi todos los enchufes del mundo. La unidad de densidad de flujo magnético, el tesla (T), lleva su nombre." },
+
+    // HISTORIA
+    { c: "historia", t: "Midió la Tierra con sombras", d: "Hacia el año 240 a. C., Eratóstenes calculó el tamaño de la Tierra comparando las sombras del Sol en Siena y en Alejandría. Su resultado fue sorprendentemente cercano al valor real." },
+    { c: "historia", t: "La primera medida de la velocidad de la luz", d: "En 1676 el astrónomo danés Ole Rømer notó que los eclipses de Ío, una luna de Júpiter, se adelantaban o atrasaban según la distancia a la Tierra. Así demostró que la luz no es instantánea y estimó su velocidad." },
+    { c: "historia", t: "El año milagroso de Einstein", d: "En 1905, con 26 años y trabajando en una oficina de patentes, Einstein publicó cuatro artículos que cambiaron la física: el efecto fotoeléctrico, el movimiento browniano, la relatividad especial y la famosa E = mc².", f: "E = m · c²" },
+    { c: "historia", t: "La primera radiografía", d: "En 1895 Wilhelm Röntgen descubrió los rayos X. Una de las primeras radiografías fue la mano de su esposa, Anna Bertha, en la que se veía su anillo. Röntgen recibió en 1901 el primer Premio Nobel de Física de la historia." },
+    { c: "historia", t: "La radiactividad se descubrió en un cajón", d: "En 1896 Henri Becquerel guardó sales de uranio junto a placas fotográficas en un cajón porque estaba nublado. Al revelarlas, las placas estaban veladas: el uranio emitía radiación por sí solo." },
+    { c: "historia", t: "Un chocolate derretido inventó el microondas", d: "Hacia 1945 el ingeniero Percy Spencer trabajaba con un magnetrón de radar y notó que se le había derretido una barra de chocolate que llevaba en el bolsillo. Así nació el horno microondas." },
+    { c: "historia", t: "La reunión más brillante de la historia", d: "En la Conferencia Solvay de 1927, en Bruselas, se reunieron 29 científicos; 17 de ellos ya habían ganado o ganarían un Premio Nobel, entre ellos Einstein, Bohr y Marie Curie." },
+    { c: "historia", t: "¿Excremento de paloma o el eco del Big Bang?", d: "En 1964 Arno Penzias y Robert Wilson detectaron un ruido extraño en su antena y pensaron que lo causaban los excrementos de unas palomas. En realidad era la radiación de fondo de microondas, el «eco» del Big Bang. Ganaron el Nobel en 1978." },
+    { c: "historia", t: "Martillo y pluma en la Luna", d: "En 1971, durante la misión Apolo 15, el astronauta David Scott dejó caer al mismo tiempo un martillo y una pluma de halcón. Sin aire que frenara la pluma, ambos tocaron el suelo a la vez, como había predicho Galileo." },
+    { c: "historia", t: "Ondas gravitacionales: 100 años de espera", d: "Einstein predijo las ondas gravitacionales en 1916. Se detectaron por primera vez en 2015 en el observatorio LIGO, producidas por el choque de dos agujeros negros a unos 1300 millones de años luz." },
+    { c: "historia", t: "El bosón de Higgs", d: "Peter Higgs y otros físicos predijeron en 1964 una partícula relacionada con el origen de la masa. Se encontró en el CERN en 2012, casi 50 años después, y Higgs recibió el Nobel en 2013." },
+
+    // ASOMBROSO
+    { c: "asombroso", t: "Ves el Sol con 8 minutos de retraso", d: "La luz del Sol tarda unos 8 minutos y 20 segundos en llegar a la Tierra. Si el Sol desapareciera, seguiríamos viéndolo durante ese tiempo.", f: "c ≈ 300 000 km/s" },
+    { c: "asombroso", t: "Los astronautas sí sienten gravedad", d: "En la Estación Espacial Internacional la gravedad es casi el 90 % de la que hay en la superficie terrestre. Los astronautas flotan porque están en caída libre constante alrededor de la Tierra." },
+    { c: "asombroso", t: "El sonido corre más en el acero", d: "En el aire el sonido viaja a unos 343 m/s, pero en el acero va a casi 6000 m/s, unas 17 veces más rápido. Por eso antiguamente se ponía el oído en los rieles para saber si venía un tren." },
+    { c: "asombroso", t: "Una cucharadita de estrella", d: "Las estrellas de neutrones son tan densas que una cucharadita de su materia pesaría miles de millones de toneladas en la Tierra." },
+    { c: "asombroso", t: "Miles de millones de neutrinos te atraviesan", d: "Cada segundo, unos 65 000 millones de neutrinos procedentes del Sol atraviesan cada centímetro cuadrado de tu cuerpo, sin que lo notes." },
+    { c: "asombroso", t: "Estás hecho casi de vacío", d: "Un átomo es casi todo espacio vacío: si el núcleo fuera del tamaño de una canica, el átomo completo sería tan grande como un estadio de fútbol." },
+    { c: "asombroso", t: "La Torre Eiffel crece en verano", d: "Por la dilatación térmica del hierro, la Torre Eiffel puede ser hasta unos 15 cm más alta en los días calurosos de verano que en invierno.", f: "ΔL = α · L₀ · ΔT" },
+    { c: "asombroso", t: "Un rayo es más caliente que el Sol", d: "Un rayo puede alcanzar unos 30 000 °C, unas cinco veces más que la superficie del Sol (unos 5500 °C)." },
+    { c: "asombroso", t: "El agua se expande al congelarse", d: "Casi todas las sustancias se encogen al solidificarse, pero el agua aumenta su volumen cerca de un 9 %. Por eso el hielo flota y por eso una botella de vidrio llena de agua puede romperse en el congelador." },
+    { c: "asombroso", t: "El GPS necesita a Einstein", d: "Los relojes de los satélites GPS adelantan unos 38 microsegundos por día respecto a los de la Tierra por efectos de la relatividad. Sin corregir eso, el GPS se equivocaría en varios kilómetros cada día." },
+    { c: "asombroso", t: "La luz a velocidad de bicicleta", d: "En 1999 la física Lene Hau logró frenar la luz a unos 17 m/s (unos 61 km/h) haciéndola pasar por un gas ultrafrío llamado condensado de Bose-Einstein." },
+    { c: "asombroso", t: "El frío tiene un límite", d: "No existe nada más frío que el cero absoluto: −273,15 °C (0 kelvin). A esa temperatura las partículas tendrían la mínima energía posible. Nunca se ha alcanzado exactamente, solo nos hemos acercado muchísimo.", f: "0 K = −273,15 °C" },
+    { c: "asombroso", t: "El vidrio NO es un líquido lento", d: "Es un mito que las ventanas antiguas son más gruesas abajo porque el vidrio «fluye». Simplemente, así se fabricaban y así se instalaban. A temperatura ambiente, el vidrio tardaría muchísimo más que la edad del universo en fluir de forma apreciable." },
+    { c: "asombroso", t: "Los bananos son (un poquito) radiactivos", d: "Los bananos contienen potasio, y una pequeña parte de ese potasio es potasio-40, que es radiactivo. Pero la dosis es tan pequeñísima que no representa ningún peligro." }
+  ];
+
+  /* ---------- Preguntas de verdadero o falso ---------- */
+  var QUIZ = [
+    { q: "Einstein recibió el Premio Nobel por la teoría de la relatividad.", a: false, e: "Lo recibió en 1921 por explicar el efecto fotoeléctrico." },
+    { q: "En el vacío, un martillo y una pluma caen al mismo tiempo.", a: true, e: "Sin aire no hay resistencia. El astronauta David Scott lo comprobó en la Luna en 1971." },
+    { q: "El sonido viaja más rápido en el acero que en el aire.", a: true, e: "En el acero va a casi 6000 m/s; en el aire, a unos 343 m/s." },
+    { q: "La luz del Sol tarda unos 8 minutos en llegar a la Tierra.", a: true, e: "Tarda aproximadamente 8 minutos y 20 segundos." },
+    { q: "El vidrio de las ventanas antiguas es un líquido que fluye lentamente.", a: false, e: "Es un mito: las ventanas eran irregulares desde su fabricación." },
+    { q: "Marie Curie ganó premios Nobel en dos ciencias distintas.", a: true, e: "Física en 1903 y Química en 1911." },
+    { q: "Un rayo es más caliente que la superficie del Sol.", a: true, e: "Un rayo llega a unos 30 000 °C; la superficie solar, a unos 5500 °C." },
+    { q: "El agua ocupa menos volumen cuando se congela.", a: false, e: "Al contrario: aumenta cerca de un 9 %. Por eso el hielo flota." },
+    { q: "Los astronautas flotan en la Estación Espacial porque allí no hay gravedad.", a: false, e: "Allí la gravedad es casi el 90 % de la terrestre; flotan porque están en caída libre." },
+    { q: "La Torre Eiffel es un poco más alta en verano que en invierno.", a: true, e: "El calor dilata el hierro y la torre puede crecer hasta unos 15 cm." },
+    { q: "Un átomo está formado, en su mayor parte, por espacio vacío.", a: true, e: "Casi toda su masa está en un núcleo diminuto; el resto es prácticamente vacío." },
+    { q: "El horno microondas se inventó tras derretirse una barra de chocolate.", a: true, e: "Le pasó a Percy Spencer hacia 1945 mientras trabajaba con un magnetrón de radar." },
+    { q: "Los relojes de los satélites GPS marchan exactamente al mismo ritmo que los de la Tierra.", a: false, e: "Adelantan unos 38 microsegundos al día por efectos relativistas, y hay que corregirlo." },
+    { q: "La ley de Ohm fue aceptada con entusiasmo desde el primer momento.", a: false, e: "Al principio fue despreciada; Ohm fue reconocido muchos años después." },
+    { q: "Galileo fue condenado por defender que la Tierra gira alrededor del Sol.", a: true, e: "Fue condenado en 1633; la Iglesia reconoció su error en 1992." }
+  ];
+
+  /* ---------- Fondo de estrellas ---------- */
+  (function stars() {
+    var box = root.querySelector(".fc-stars"), html = "";
+    for (var i = 0; i < 60; i++) {
+      html += '<span style="left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) +
+              '%;opacity:' + (0.3 + Math.random() * 0.7) + '"></span>';
+    }
+    box.innerHTML = html;
+  })();
+
+  /* ---------- Vista de datos ---------- */
+  var filtro = "todos", lista = DATOS.slice(), idx = 0;
+
+  function crearChips() {
+    var chips = $("fc-chips"), opciones = [["todos", "🔭 Todos"]];
+    Object.keys(CATS).forEach(function (k) { opciones.push([k, CATS[k].ico + " " + CATS[k].nombre]); });
+    opciones.forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "fc-chip" + (o[0] === filtro ? " active" : "");
+      b.textContent = o[1];
+      b.setAttribute("data-cat", o[0]);
+      b.addEventListener("click", function () {
+        filtro = o[0];
+        lista = filtro === "todos" ? DATOS.slice() : DATOS.filter(function (d) { return d.c === filtro; });
+        idx = 0;
+        Array.prototype.forEach.call(chips.children, function (c) {
+          c.classList.toggle("active", c.getAttribute("data-cat") === filtro);
+        });
+        mostrar();
+      });
+      chips.appendChild(b);
+    });
+  }
+
+  function mostrar() {
+    var d = lista[idx], cat = CATS[d.c], card = $("fc-card");
+    card.classList.remove("fc-anim"); void card.offsetWidth; card.classList.add("fc-anim");
+    card.style.borderTopColor = cat.color;
+    $("fc-badge").textContent = cat.nombre;
+    $("fc-badge").style.background = cat.color;
+    $("fc-count").textContent = (idx + 1) + " / " + lista.length;
+    $("fc-ico").textContent = cat.ico;
+    $("fc-title").textContent = d.t;
+    $("fc-text").textContent = d.d;
+    var f = $("fc-formula");
+    if (d.f) { f.innerHTML = "<b>Expresión</b>"; f.appendChild(document.createTextNode(d.f)); f.classList.remove("fc-hidden"); }
+    else { f.classList.add("fc-hidden"); }
+    avisarAltura();
+  }
+
+  $("fc-prev").addEventListener("click", function () { idx = (idx - 1 + lista.length) % lista.length; mostrar(); });
+  $("fc-next").addEventListener("click", function () { idx = (idx + 1) % lista.length; mostrar(); });
+  $("fc-rand").addEventListener("click", function () {
+    if (lista.length < 2) return;
+    var n; do { n = Math.floor(Math.random() * lista.length); } while (n === idx);
+    idx = n; mostrar();
+  });
+
+  /* ---------- Vista de quiz ---------- */
+  var preguntas = [], qi = 0, puntos = 0, RONDA = 10;
+
+  function mezclar(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function iniciarQuiz() {
+    preguntas = mezclar(QUIZ.slice()).slice(0, RONDA); qi = 0; puntos = 0;
+    $("fc-qbody").classList.remove("fc-hidden");
+    $("fc-qfinal").classList.add("fc-hidden");
+    $("fc-qbtns").classList.remove("fc-hidden");
+    $("fc-qrestart").classList.add("fc-hidden");
+    mostrarPregunta();
+  }
+  function mostrarPregunta() {
+    var p = preguntas[qi];
+    $("fc-qnum").textContent = "Pregunta " + (qi + 1) + " de " + preguntas.length;
+    $("fc-qpts").textContent = "⭐ " + puntos + " puntos";
+    $("fc-qbar").style.width = (qi / preguntas.length * 100) + "%";
+    $("fc-qtext").textContent = p.q;
+    $("fc-qfb").className = "fc-feedback";
+    $("fc-qv").disabled = false; $("fc-qf").disabled = false;
+    $("fc-qnext").classList.add("fc-hidden");
+    avisarAltura();
+  }
+  function responder(valor) {
+    var p = preguntas[qi], ok = valor === p.a, fb = $("fc-qfb");
+    if (ok) puntos++;
+    fb.className = "fc-feedback " + (ok ? "ok" : "bad");
+    fb.textContent = (ok ? "✅ ¡Correcto! " : "❌ No exactamente. ") + "Es " + (p.a ? "VERDADERO" : "FALSO") + ". " + p.e;
+    $("fc-qv").disabled = true; $("fc-qf").disabled = true;
+    $("fc-qpts").textContent = "⭐ " + puntos + " puntos";
+    $("fc-qnext").textContent = qi === preguntas.length - 1 ? "Ver resultado 🏁" : "Siguiente ▶";
+    $("fc-qnext").classList.remove("fc-hidden");
+    avisarAltura();
+  }
+  function finalQuiz() {
+    $("fc-qbar").style.width = "100%";
+    $("fc-qbody").classList.add("fc-hidden");
+    $("fc-qfinal").classList.remove("fc-hidden");
+    $("fc-qbtns").classList.add("fc-hidden");
+    $("fc-qnext").classList.add("fc-hidden");
+    $("fc-qrestart").classList.remove("fc-hidden");
+    $("fc-qresult").textContent = puntos + " / " + preguntas.length;
+    var r = puntos / preguntas.length;
+    $("fc-qmsg").textContent = r === 1 ? "🏆 ¡Perfecto! Eres digno de una Conferencia Solvay."
+      : r >= 0.7 ? "🚀 ¡Muy bien! Tienes alma de científico."
+      : r >= 0.4 ? "🔭 ¡Buen intento! Repasa los datos curiosos y vuelve a jugar."
+      : "🍎 Hasta Newton empezó por algo. ¡Inténtalo otra vez!";
+    avisarAltura();
+  }
+  $("fc-qv").addEventListener("click", function () { responder(true); });
+  $("fc-qf").addEventListener("click", function () { responder(false); });
+  $("fc-qnext").addEventListener("click", function () {
+    if (qi < preguntas.length - 1) { qi++; mostrarPregunta(); } else { finalQuiz(); }
+  });
+  $("fc-qrestart").addEventListener("click", iniciarQuiz);
+
+  /* ---------- Pestañas ---------- */
+  var vista = "datos";
+  Array.prototype.forEach.call(root.querySelectorAll(".fc-tab"), function (tab) {
+    tab.addEventListener("click", function () {
+      vista = tab.getAttribute("data-view");
+      Array.prototype.forEach.call(root.querySelectorAll(".fc-tab"), function (t) { t.classList.toggle("active", t === tab); });
+      $("fc-view-datos").classList.toggle("fc-hidden", vista !== "datos");
+      $("fc-view-quiz").classList.toggle("fc-hidden", vista !== "quiz");
+      if (vista === "quiz") iniciarQuiz();
+      avisarAltura();
+    });
+  });
+
+  /* ---------- Teclado (solo en la vista de datos) ---------- */
+  document.addEventListener("keydown", function (e) {
+    if (vista !== "datos") return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.key === "ArrowRight") $("fc-next").click();
+    if (e.key === "ArrowLeft") $("fc-prev").click();
+  });
+
+  /* ---------- Si está dentro de un iframe, informa su altura a la página contenedora ---------- */
+  function avisarAltura() {
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ tipo: "fc-altura", altura: document.documentElement.scrollHeight }, "*"); } catch (err) {}
+    }
+  }
+
+  /* ---------- Inicio ---------- */
+  crearChips();
+  idx = Math.floor(Math.random() * lista.length);
+  mostrar();
+  window.addEventListener("load", avisarAltura);
+  window.addEventListener("resize", avisarAltura);
+})();
+</script>
+<!-- ===================== FIN DEL COMPONENTE ===================== -->
+
+</body>
+</html>
