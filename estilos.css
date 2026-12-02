@@ -25,6 +25,25 @@ button {
   font-size: 1rem;
   cursor: pointer;
 }
+.boton-juego {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  background: linear-gradient(to right, #ffd500, #1f44c4);
+  color: #ffffff;
+  font-weight: bold;
+  text-decoration: none;
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+  border: 2px solid #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.boton-juego:hover {
+  filter: brightness(1.1);
+}
 
 button:hover {
   background: #1f44c4;
