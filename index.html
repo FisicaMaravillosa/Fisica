@@ -6,6 +6,13 @@
   <title>Mi primera página</title>
   <link rel="stylesheet" href="estilos.css">
 </head>
+ <script>
+  window.addEventListener("message", function (e) {
+    if (e.data && e.data.tipo === "fc-altura") {
+      document.getElementById("fisica").style.height = e.data.altura + "px";
+    }
+  });
+</script> 
 <body>
   <header>
     <h1>¡El maravilloso Mundo de la Física!</h1>
