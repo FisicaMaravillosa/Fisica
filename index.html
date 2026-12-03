@@ -20,10 +20,67 @@
     <main class="principal">
       <!-- MENÚ DE PROGRAMAS: para agregar uno nuevo, copia una línea <a ...> y cambia el enlace y el texto -->
       <nav class="menu-juegos">
-        <a href="movimiento-rectilineo.html" class="boton-juego">📘 Movimiento rectilíneo</a>
         <a href="Despeja-y-calcula.html" class="boton-juego">🎮 Despeja y calcula</a>
-        <a href="simulador-mru-mrua.html" class="boton-juego">⚙️ simulador mru y mrua</a>
+        <a href="simulador-mru-mrua.html" class="boton-juego">⚙️ Simulador MRU y MRUA</a>
       </nav>
+
+      <!-- SECCIÓN: MOVIMIENTO RECTILÍNEO -->
+      <section class="tema">
+        <h2>📘 Movimiento rectilíneo: MRU y MRUA</h2>
+        <p>El <b>movimiento rectilíneo</b> es el que sigue una línea recta. Si la velocidad es constante, se llama <b>uniforme (MRU)</b>. Si la velocidad cambia de manera uniforme porque la aceleración es constante, se llama <b>uniformemente acelerado (MRUA)</b>.</p>
+
+        <figure>
+          <figcaption><b>MRU:</b> cada punto marca 1 segundo y todos quedan igual de separados.</figcaption>
+          <svg viewBox="0 0 640 100" role="img" aria-label="Un carro en MRU: los puntos de cada segundo están igualmente separados">
+            <line x1="20" y1="62" x2="620" y2="62" stroke="#444" stroke-width="2"/>
+            <polygon points="632,62 618,55 618,69" fill="#444"/>
+            <g fill="#ffd500" stroke="#1f44c4" stroke-width="2">
+              <circle cx="40" cy="62" r="7"/><circle cx="130" cy="62" r="7"/><circle cx="220" cy="62" r="7"/>
+              <circle cx="310" cy="62" r="7"/><circle cx="400" cy="62" r="7"/><circle cx="490" cy="62" r="7"/>
+              <circle cx="580" cy="62" r="7"/>
+            </g>
+            <g font-size="18" text-anchor="middle" fill="#444">
+              <text x="40" y="92">0</text><text x="130" y="92">1</text><text x="220" y="92">2</text>
+              <text x="310" y="92">3</text><text x="400" y="92">4</text><text x="490" y="92">5</text>
+              <text x="580" y="92">6</text>
+            </g>
+            <g transform="translate(580 50)">
+              <rect x="-24" y="-18" width="48" height="12" rx="4" fill="#2d5bff"/>
+              <path d="M-12 -18 L-7 -27 H9 L15 -18 Z" fill="#2d5bff"/>
+              <path d="M-8 -18 L-4 -25 H0 V-18 Z M3 -18 V-25 H8 L12 -18 Z" fill="#e6f1fb"/>
+              <circle cx="-13" cy="-5" r="5.5" fill="#222"/><circle cx="13" cy="-5" r="5.5" fill="#222"/>
+            </g>
+          </svg>
+        </figure>
+
+        <figure>
+          <figcaption><b>MRUA:</b> cada segundo recorre más distancia, así que los puntos se separan cada vez más.</figcaption>
+          <svg viewBox="0 0 640 100" role="img" aria-label="Un carro en MRUA: los puntos de cada segundo se separan cada vez más">
+            <line x1="20" y1="62" x2="620" y2="62" stroke="#444" stroke-width="2"/>
+            <polygon points="632,62 618,55 618,69" fill="#444"/>
+            <g fill="#ffd500" stroke="#1f44c4" stroke-width="2">
+              <circle cx="40" cy="62" r="7"/><circle cx="55" cy="62" r="7"/><circle cx="100" cy="62" r="7"/>
+              <circle cx="175" cy="62" r="7"/><circle cx="280" cy="62" r="7"/><circle cx="415" cy="62" r="7"/>
+              <circle cx="580" cy="62" r="7"/>
+            </g>
+            <g font-size="18" text-anchor="middle" fill="#444">
+              <text x="40" y="92">0</text><text x="58" y="92">1</text><text x="100" y="92">2</text>
+              <text x="175" y="92">3</text><text x="280" y="92">4</text><text x="415" y="92">5</text>
+              <text x="580" y="92">6</text>
+            </g>
+            <g transform="translate(580 50)">
+              <rect x="-24" y="-18" width="48" height="12" rx="4" fill="#2d5bff"/>
+              <path d="M-12 -18 L-7 -27 H9 L15 -18 Z" fill="#2d5bff"/>
+              <path d="M-8 -18 L-4 -25 H0 V-18 Z M3 -18 V-25 H8 L12 -18 Z" fill="#e6f1fb"/>
+              <circle cx="-13" cy="-5" r="5.5" fill="#222"/><circle cx="13" cy="-5" r="5.5" fill="#222"/>
+            </g>
+          </svg>
+        </figure>
+        <p style="font-size:.9rem;color:#555;margin:0">Los números bajo cada punto son los segundos transcurridos.</p>
+
+        <a class="enlace-tema" href="movimiento-rectilineo.html">Ver conceptos, fórmulas y simulador →</a>
+      </section>
+
       <button id="boton">Haz clic aquí</button>
       <p id="mensaje"></p>
     </main>
