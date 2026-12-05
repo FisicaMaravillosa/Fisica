@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movimiento rectilíneo (MRU y MRUA)</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f6fb;color:#222;line-height:1.6}
+  header{background:#2d5bff;color:#fff;padding:1.2rem 1rem;text-align:center}
+  header h1{margin:0 0 .3rem;font-size:1.7rem}
+  header p{margin:0}
+  .contenedor{max-width:1100px;margin:0 auto;padding:16px}
+  .volver{display:inline-block;margin:0 0 12px;padding:.55rem 1rem;background:#fff;color:#1f44c4;font-weight:600;text-decoration:none;border:1px solid #c9d3f5;border-radius:10px}
+  .volver:hover{background:#eef2ff}
+  nav.indice{background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  nav.indice a{display:inline-block;margin:4px 10px 4px 0;color:#1f44c4;text-decoration:none;font-weight:600}
+  nav.indice a:hover{text-decoration:underline}
+  section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  h2{margin:0 0 .6rem;color:#1f44c4;font-size:1.4rem}
+  h3{margin:1.2rem 0 .4rem;font-size:1.1rem}
+  .formula{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:1.1rem;overflow-x:auto}
+  .formula small{display:block;font-size:.85rem;color:#444;margin-top:2px}
+  .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+  .tarjeta{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:12px}
+  .tarjeta b{color:#1f44c4}
+  .tarjeta .formula{font-size:1rem}
+  .esquema{margin:12px 0;background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:8px;text-align:center}
+  .esquema svg{width:100%;height:auto;display:block}
+  .esquema figcaption{font-size:.9rem;color:#444}
+  .graficas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+  .graficas figure{margin:0;background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:8px;text-align:center}
+  .graficas figcaption{font-size:.9rem;color:#444}
+  .graficas svg{width:100%;height:auto;display:block}
+  .ejemplo{background:#fff8e1;border-left:5px solid #ffd500;border-radius:8px;padding:10px 14px;margin:12px 0}
+  .tabla-scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:480px}
+  th,td{border:1px solid #dfe5f7;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#2d5bff;color:#fff}
+  tr:nth-child(even) td{background:#f8f9fd}
+  .simulador-marco{border:2px solid #2d5bff;border-radius:12px;overflow:hidden;background:#fff}
+  .simulador-marco iframe{display:block;width:100%;height:780px;border:0}
+  .boton-grande{display:inline-block;margin-top:10px;padding:.7rem 1.2rem;background:linear-gradient(to right,#ffd500,#1f44c4);color:#fff;font-weight:700;text-decoration:none;border:2px solid #fff;border-radius:8px;text-shadow:0 1px 3px rgba(0,0,0,.6);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .boton-grande:hover{filter:brightness(1.1)}
+  details{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:10px 14px;margin:10px 0}
+  summary{cursor:pointer;font-weight:600}
+  details p{margin:.5rem 0 0}
+  footer{text-align:center;padding:10px 0 30px}
+  @media (max-width:700px){
+    header h1{font-size:1.4rem}
+    .contenedor{padding:10px}
+    section{padding:14px}
+    .simulador-marco iframe{height:720px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Movimiento rectilíneo: MRU y MRUA</h1>
+  <p>Conceptos, fórmulas y un simulador para experimentar</p>
+</header>
+
+<div class="contenedor">
+
+  <a class="volver" href="index.html">&#8592; Volver al inicio</a>
+
+  <nav class="indice" aria-label="Contenido de la página">
+    <b>Contenido:</b>
+    <a href="#conceptos">1. Conceptos básicos</a>
+    <a href="#mru">2. MRU</a>
+    <a href="#mrua">3. MRUA</a>
+    <a href="#comparacion">4. Comparación</a>
+    <a href="#simulador">5. Simulador</a>
+    <a href="#practica">6. Practica</a>
+  </nav>
+
+  <!-- 1. CONCEPTOS -->
+  <section id="conceptos">
+    <h2>1. Conceptos básicos</h2>
+    <p>Un movimiento es <b>rectilíneo</b> cuando el objeto se desplaza siguiendo una línea recta. Para describirlo usamos un eje (llamado <i>x</i>) con un punto de origen: a un lado quedan las posiciones positivas y al otro las negativas. Los signos indican el sentido del movimiento.</p>
+
+    <div class="tarjetas">
+      <div class="tarjeta"><b>Posición (x)</b><br>Lugar donde está el objeto respecto al origen. Unidad: metro (m).</div>
+      <div class="tarjeta"><b>Desplazamiento (Δx)</b><br>Cambio de posición: posición final menos posición inicial. Puede ser positivo o negativo.
+        <div class="formula">Δx = x − x₀</div></div>
+      <div class="tarjeta"><b>Distancia recorrida</b><br>Longitud total del camino recorrido. Siempre es positiva y no tiene sentido.</div>
+      <div class="tarjeta"><b>Tiempo (t)</b><br>Duración del movimiento. Unidad: segundo (s).</div>
+      <div class="tarjeta"><b>Velocidad (v)</b><br>Qué tan rápido cambia la posición, e indica el sentido. Unidad: m/s.
+        <div class="formula">v = d / t<small>Forma básica: distancia dividida entre el tiempo (cuando el objeto va en un solo sentido).</small></div>
+        <div class="formula">v<sub>media</sub> = Δx / Δt<small>Forma completa: desplazamiento dividido entre el tiempo. La letra Δ (delta) significa «cambio»: valor final menos valor inicial.</small></div></div>
+      <div class="tarjeta"><b>Aceleración (a)</b><br>Qué tan rápido cambia la velocidad. Unidad: m/s².
+        <div class="formula">a = v / t<small>Forma básica: velocidad alcanzada dividida entre el tiempo (cuando parte del reposo).</small></div>
+        <div class="formula">a = Δv / Δt = (v − v₀) / (t − t₀)<small>Forma completa: cambio de velocidad dividido entre el tiempo que tardó en cambiar.</small></div></div>
+    </div>
+
+    <h3>Distancia recorrida y desplazamiento</h3>
+    <p>No son lo mismo. Veámoslo con un ejemplo: una persona parte de <b>x = 0</b>, camina hasta <b>x = 8 m</b> y luego se devuelve hasta <b>x = 3 m</b>.</p>
+
+    <figure class="esquema">
+      <svg viewBox="0 0 640 250" role="img" aria-label="Una persona camina 8 metros hacia la derecha y regresa 5 metros: la distancia recorrida es 13 metros y el desplazamiento es 3 metros">
+        <defs>
+          <marker id="flecha-ida" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1D9E75"/></marker>
+          <marker id="flecha-regreso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D85A30"/></marker>
+          <marker id="flecha-desp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#534AB7"/></marker>
+        </defs>
+        <g stroke="#aaa" stroke-width="1.5" stroke-dasharray="5 5">
+          <line x1="60" y1="25" x2="60" y2="215"/><line x1="210" y1="25" x2="210" y2="215"/><line x1="460" y1="25" x2="460" y2="215"/>
+        </g>
+        <line x1="60" y1="60" x2="456" y2="60" stroke="#1D9E75" stroke-width="4" marker-end="url(#flecha-ida)"/>
+        <text x="260" y="46" font-size="20" text-anchor="middle" fill="#0F6E56">Ida: 8 m</text>
+        <line x1="460" y1="115" x2="216" y2="115" stroke="#D85A30" stroke-width="4" marker-end="url(#flecha-regreso)"/>
+        <text x="338" y="101" font-size="20" text-anchor="middle" fill="#993C1D">Regreso: 5 m</text>
+        <line x1="60" y1="170" x2="206" y2="170" stroke="#534AB7" stroke-width="5" marker-end="url(#flecha-desp)"/>
+        <text x="226" y="177" font-size="20" fill="#3C3489">Desplazamiento: +3 m</text>
+        <line x1="40" y1="215" x2="585" y2="215" stroke="#444" stroke-width="2"/>
+        <line x1="60" y1="209" x2="60" y2="221" stroke="#444" stroke-width="2"/><line x1="110" y1="209" x2="110" y2="221" stroke="#444" stroke-width="2"/><line x1="160" y1="209" x2="160" y2="221" stroke="#444" stroke-width="2"/><line x1="210" y1="209" x2="210" y2="221" stroke="#444" stroke-width="2"/><line x1="260" y1="209" x2="260" y2="221" stroke="#444" stroke-width="2"/><line x1="310" y1="209" x2="310" y2="221" stroke="#444" stroke-width="2"/><line x1="360" y1="209" x2="360" y2="221" stroke="#444" stroke-width="2"/><line x1="410" y1="209" x2="410" y2="221" stroke="#444" stroke-width="2"/><line x1="460" y1="209" x2="460" y2="221" stroke="#444" stroke-width="2"/><line x1="510" y1="209" x2="510" y2="221" stroke="#444" stroke-width="2"/><line x1="560" y1="209" x2="560" y2="221" stroke="#444" stroke-width="2"/>
+        <g font-size="18" text-anchor="middle" fill="#444"><text x="60" y="240">0</text><text x="110" y="240">1</text><text x="160" y="240">2</text><text x="210" y="240">3</text><text x="260" y="240">4</text><text x="310" y="240">5</text><text x="360" y="240">6</text><text x="410" y="240">7</text><text x="460" y="240">8</text><text x="510" y="240">9</text><text x="560" y="240">10</text></g>
+        <text x="632" y="221" font-size="18" text-anchor="end" fill="#444">x (m)</text>
+      </svg>
+      <figcaption>Posiciones sobre el eje x: inicio en 0, punto de giro en 8 m y posición final en 3 m.</figcaption>
+    </figure>
+
+    <div class="tarjetas">
+      <div class="tarjeta"><b>Distancia recorrida</b><br>Es todo el camino que recorrió el objeto, sumando la ida y el regreso. Es lo que marcaría el odómetro de un carro. Nunca es negativa.
+        <div class="formula">d = 8 m + 5 m = 13 m</div></div>
+      <div class="tarjeta"><b>Desplazamiento</b><br>Es el cambio de posición en línea recta: desde donde empezó hasta donde terminó, sin importar el camino. Puede ser positivo, negativo o cero.
+        <div class="formula">Δx = x − x₀ = 3 − 0 = +3 m</div></div>
+    </div>
+    <p>Si el objeto regresa al punto de partida, su desplazamiento es <b>cero</b>, aunque haya recorrido una distancia grande.</p>
+
+    <p><b>Rapidez y velocidad no son lo mismo:</b> la rapidez es solo el valor (por ejemplo, 20 m/s) y la velocidad además incluye el sentido (+20 m/s o −20 m/s).</p>
+  </section>
+
+  <!-- 2. MRU -->
+  <section id="mru">
+    <h2>2. Movimiento rectilíneo uniforme (MRU)</h2>
+    <p>El objeto se mueve en línea recta con <b>velocidad constante</b>. Esto significa que recorre distancias iguales en tiempos iguales, y que <b>no hay aceleración</b> (a = 0).</p>
+
+    <h3>Ecuación del MRU</h3>
+    <div class="formula">x = x₀ + v · t
+      <small>x₀ = posición inicial · v = velocidad (constante) · t = tiempo</small></div>
+
+    <h3>Sus gráficas</h3>
+    <div class="graficas">
+      <figure>
+        <svg viewBox="0 0 200 140" role="img" aria-label="Gráfica de posición contra tiempo en MRU: una recta inclinada">
+          <line x1="30" y1="10" x2="30" y2="115" stroke="#444" stroke-width="1.5"/>
+          <line x1="30" y1="115" x2="190" y2="115" stroke="#444" stroke-width="1.5"/>
+          <text x="20" y="14" font-size="12" fill="#444">x</text>
+          <text x="184" y="130" font-size="12" fill="#444">t</text>
+          <line x1="30" y1="100" x2="180" y2="30" stroke="#534AB7" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <figcaption><b>x – t:</b> una recta inclinada. La pendiente es la velocidad.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 200 140" role="img" aria-label="Gráfica de velocidad contra tiempo en MRU: una recta horizontal">
+          <polygon points="30,55 180,55 180,115 30,115" fill="#cfe0ff"/>
+          <line x1="30" y1="10" x2="30" y2="115" stroke="#444" stroke-width="1.5"/>
+          <line x1="30" y1="115" x2="190" y2="115" stroke="#444" stroke-width="1.5"/>
+          <text x="20" y="14" font-size="12" fill="#444">v</text>
+          <text x="184" y="130" font-size="12" fill="#444">t</text>
+          <line x1="30" y1="55" x2="180" y2="55" stroke="#1D9E75" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <figcaption><b>v – t:</b> una recta horizontal. El área sombreada es el desplazamiento.</figcaption>
+      </figure>
+    </div>
+
+    <div class="ejemplo">
+      <b>Ejemplo resuelto:</b> un carro viaja a 20 m/s en línea recta y a velocidad constante. ¿Cuánto avanza en 15 s?<br>
+      1) Datos: v = 20 m/s, t = 15 s y parte de x₀ = 0.<br>
+      2) x = 0 + 20 · 15 = <b>300 m</b>.
+    </div>
+  </section>
+
+  <!-- 3. MRUA -->
+  <section id="mrua">
+    <h2>3. Movimiento rectilíneo uniformemente acelerado (MRUA)</h2>
+    <p>El objeto se mueve en línea recta y su velocidad cambia <b>de manera uniforme</b>: la <b>aceleración es constante</b> y distinta de cero. Cada segundo, la velocidad aumenta (o disminuye) la misma cantidad.</p>
+
+    <h3>Ecuaciones del MRUA</h3>
+    <div class="formula">v = v₀ + a · t
+      <small>Velocidad en cualquier instante</small></div>
+    <div class="formula">x = x₀ + v₀ · t + ½ · a · t²
+      <small>Posición en cualquier instante</small></div>
+    <div class="formula">v² = v₀² + 2 · a · (x − x₀)
+      <small>Útil cuando no conoces el tiempo</small></div>
+    <div class="formula">x = x₀ + ½ · (v₀ + v) · t
+      <small>Usa la velocidad promedio entre el inicio y el final</small></div>
+
+    <p><b>El signo de la aceleración importa:</b></p>
+    <ul>
+      <li>Si <b>v y a tienen el mismo signo</b>, el objeto <b>acelera</b> (va cada vez más rápido).</li>
+      <li>Si <b>v y a tienen signos opuestos</b>, el objeto <b>frena</b>. Si sigue actuando, se detiene y luego se devuelve.</li>
+    </ul>
+
+    <h3>Sus gráficas</h3>
+    <div class="graficas">
+      <figure>
+        <svg viewBox="0 0 200 140" role="img" aria-label="Gráfica de posición contra tiempo en MRUA: una parábola">
+          <line x1="30" y1="10" x2="30" y2="115" stroke="#444" stroke-width="1.5"/>
+          <line x1="30" y1="115" x2="190" y2="115" stroke="#444" stroke-width="1.5"/>
+          <text x="20" y="14" font-size="12" fill="#444">x</text>
+          <text x="184" y="130" font-size="12" fill="#444">t</text>
+          <path d="M30 108 Q105 104 180 22" fill="none" stroke="#534AB7" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <figcaption><b>x – t:</b> una curva (parábola). La pendiente aumenta con el tiempo.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 200 140" role="img" aria-label="Gráfica de velocidad contra tiempo en MRUA: una recta inclinada">
+          <polygon points="30,90 180,30 180,115 30,115" fill="#cfe0ff"/>
+          <line x1="30" y1="10" x2="30" y2="115" stroke="#444" stroke-width="1.5"/>
+          <line x1="30" y1="115" x2="190" y2="115" stroke="#444" stroke-width="1.5"/>
+          <text x="20" y="14" font-size="12" fill="#444">v</text>
+          <text x="184" y="130" font-size="12" fill="#444">t</text>
+          <line x1="30" y1="90" x2="180" y2="30" stroke="#1D9E75" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <figcaption><b>v – t:</b> una recta inclinada. La pendiente es la aceleración y el área es el desplazamiento.</figcaption>
+      </figure>
+    </div>
+
+    <div class="ejemplo">
+      <b>Ejemplo resuelto:</b> una moto parte del reposo con a = 3 m/s². ¿Qué velocidad lleva y cuánto ha recorrido a los 4 s?<br>
+      1) v = 0 + 3 · 4 = <b>12 m/s</b>.<br>
+      2) x = 0 + 0 · 4 + ½ · 3 · 4² = <b>24 m</b>.
+    </div>
+  </section>
+
+  <!-- 4. COMPARACIÓN -->
+  <section id="comparacion">
+    <h2>4. MRU frente a MRUA</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>MRU</th><th>MRUA</th></tr></thead>
+        <tbody>
+          <tr><td><b>Velocidad</b></td><td>Constante</td><td>Cambia de manera uniforme</td></tr>
+          <tr><td><b>Aceleración</b></td><td>Cero</td><td>Constante y distinta de cero</td></tr>
+          <tr><td><b>Gráfica x – t</b></td><td>Recta inclinada</td><td>Parábola</td></tr>
+          <tr><td><b>Gráfica v – t</b></td><td>Recta horizontal</td><td>Recta inclinada</td></tr>
+          <tr><td><b>Ecuación de posición</b></td><td>x = x₀ + v·t</td><td>x = x₀ + v₀·t + ½·a·t²</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. SIMULADOR -->
+  <section id="simulador">
+    <h2>5. Simulador MRU y MRUA</h2>
+    <p>Aquí puedes ver estos movimientos en acción. Elige el objeto, define la posición y la velocidad iniciales y arma hasta cinco tramos, cada uno MRU o MRUA, con su duración y aceleración. Mira cómo cambian la escena y las gráficas.</p>
+    <div class="simulador-marco">
+      <iframe src="simulador-mru-mrua.html" title="Simulador de movimiento rectilíneo (MRU y MRUA)" loading="lazy"></iframe>
+    </div>
+    <a class="boton-grande" href="simulador-mru-mrua.html">⚙️ Abrir el simulador en pantalla completa</a>
+  </section>
+
+  <!-- 6. PRACTICA -->
+  <section id="practica">
+    <h2>6. Practica</h2>
+
+    <h3>Experimenta con el simulador</h3>
+    <ul>
+      <li>Usa un solo tramo <b>MRU</b> y observa que los puntos de cada segundo quedan igualmente separados.</li>
+      <li>Cambia a <b>MRUA</b> con velocidad inicial 0 y aceleración positiva: ¿qué pasa con la separación entre los puntos?</li>
+      <li>Prueba una aceleración <b>negativa</b> con velocidad inicial positiva: ¿cuándo se detiene el objeto y qué hace después?</li>
+      <li>Encadena un tramo MRUA y luego uno MRU: la velocidad con la que termina el primero es la velocidad constante del segundo.</li>
+    </ul>
+
+    <h3>Ejercicios (toca para ver la respuesta)</h3>
+    <details>
+      <summary>1. Una persona parte de x = 0, camina 6 m hacia la derecha y luego 10 m hacia la izquierda. ¿Cuál es la distancia recorrida y cuál es el desplazamiento?</summary>
+      <p>Distancia: 6 + 10 = <b>16 m</b>.<br>
+      Posición final: 6 − 10 = −4 m, entonces Δx = x − x₀ = −4 − 0 = <b>−4 m</b> (4 m hacia la izquierda del punto de partida).</p>
+    </details>
+    <details>
+      <summary>2. Un ciclista va a 5 m/s en MRU. ¿Cuánto tarda en recorrer 400 m?</summary>
+      <p>Despejamos el tiempo de v = d / t: t = d / v = 400 / 5 = <b>80 s</b>.</p>
+    </details>
+    <details>
+      <summary>3. En una gráfica v – t, un móvil mantiene una línea horizontal en 8 m/s durante 5 s. ¿Qué movimiento es y cuánto se desplazó?</summary>
+      <p>Es un <b>MRU</b>, porque la velocidad es constante.<br>
+      El desplazamiento es el área bajo la gráfica: 8 · 5 = <b>40 m</b>.</p>
+    </details>
+    <details>
+      <summary>4. Un carro de juguete parte del reposo y alcanza 6 m/s en 3 s. ¿Cuál es su aceleración?</summary>
+      <p>Con la forma básica a = v / t: a = 6 / 3 = <b>2 m/s²</b>.</p>
+    </details>
+    <details>
+      <summary>5. Un tren sale del reposo y alcanza 20 m/s en 10 s. ¿Cuál es su aceleración y cuánto recorrió?</summary>
+      <p>a = (v − v₀) / t = (20 − 0) / 10 = <b>2 m/s²</b>.<br>
+      Δx = ½ · (v₀ + v) · t = ½ · (0 + 20) · 10 = <b>100 m</b>.</p>
+    </details>
+    <details>
+      <summary>6. Un carro lleva 10 m/s y acelera a 2 m/s² durante 6 s. ¿Qué velocidad alcanza y qué distancia recorre en ese tiempo?</summary>
+      <p>Velocidad: v = v₀ + a · t = 10 + 2 · 6 = <b>22 m/s</b>.<br>
+      Distancia: Δx = v₀ · t + ½ · a · t² = 10 · 6 + ½ · 2 · 6² = 60 + 36 = <b>96 m</b>.</p>
+    </details>
+    <details>
+      <summary>7. Una moto parte del reposo y acelera a 4 m/s² mientras recorre 50 m. ¿Qué velocidad lleva al final? (No conoces el tiempo.)</summary>
+      <p>Usamos v² = v₀² + 2 · a · Δx = 0 + 2 · 4 · 50 = 400.<br>
+      Entonces v = √400 = <b>20 m/s</b>.</p>
+    </details>
+    <details>
+      <summary>8. Un ciclista va a 10 m/s y frena con a = −2 m/s². ¿En cuánto tiempo se detiene y qué distancia recorre al frenar?</summary>
+      <p>Tiempo: 0 = 10 + (−2) · t, entonces t = <b>5 s</b>.<br>
+      Distancia: 0 = 10² + 2 · (−2) · Δx, entonces Δx = 100 / 4 = <b>25 m</b>.</p>
+    </details>
+  </section>
+
+  <footer>
+    <a class="volver" href="index.html">&#8592; Volver al inicio</a>
+  </footer>
+
+</div>
+
+</body>
+</html>
