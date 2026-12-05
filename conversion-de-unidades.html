@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conversión de unidades</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f6fb;color:#222;line-height:1.6}
+header{background:#2d5bff;color:#fff;padding:1.2rem 1rem;text-align:center}
+header h1{margin:0 0 .3rem;font-size:1.7rem}header p{margin:0}
+.w{max-width:1000px;margin:0 auto;padding:16px}
+.volver{display:inline-block;margin:0 0 12px;padding:.55rem 1rem;background:#fff;color:#1f44c4;font-weight:600;text-decoration:none;border:1px solid #c9d3f5;border-radius:10px}
+nav.ind{background:#fff;border-radius:12px;padding:10px 16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+nav.ind a{display:inline-block;margin:4px 12px 4px 0;color:#1f44c4;font-weight:600;text-decoration:none}
+section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{margin:0 0 .6rem;color:#1f44c4;font-size:1.4rem}h3{margin:1rem 0 .4rem;font-size:1.1rem}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.t{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:12px}
+.t b{color:#1f44c4}
+.dato{background:#fff8e1;border-left:5px solid #ffd500;border-radius:8px;padding:10px 14px;margin:10px 0}
+.ok{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:10px 14px;margin:10px 0}
+.ts{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{border:1px solid #dfe5f7;padding:7px 10px;text-align:left}th{background:#2d5bff;color:#fff}
+tr:nth-child(even) td{background:#f8f9fd}
+.esc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:10px 0;font-weight:700}
+.esc span{background:#cfe0ff;border-radius:8px;padding:8px 12px}.esc em{font-style:normal;color:#555;font-weight:400;font-size:.85rem}
+.calc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#eef2ff;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:1.05rem}
+.fr{display:inline-flex;flex-direction:column;text-align:center;line-height:1.3}
+.fr i{font-style:normal;padding:0 6px}.fr i:first-child{border-bottom:2px solid #222}
+s{color:#d85a30;text-decoration-thickness:2px}
+ol.p{padding-left:1.3rem;margin:.4rem 0}ol.p li{margin:.3rem 0}
+.sim{background:#f8f9fd;border:2px solid #2d5bff;border-radius:12px;padding:14px}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.sim label{display:block;font-size:.85rem;font-weight:700;margin-bottom:3px}
+.sim select,.sim input{width:100%;padding:.6rem;font-size:1rem;border:1px solid #9fb0e8;border-radius:8px;background:#fff}
+.sim button{padding:.65rem 1rem;font-size:1rem;border:0;border-radius:8px;background:#2d5bff;color:#fff;cursor:pointer;width:100%}
+.res{margin-top:12px;font-size:1.3rem;text-align:center;background:#fff;border-radius:8px;padding:10px;border:1px solid #dfe5f7;overflow-x:auto}
+.frase{margin:.7rem auto 0;max-width:760px;font-style:italic;font-size:.95rem}
+.frase span{display:block;font-style:normal;font-size:.85rem;margin-top:2px;opacity:.9}
+.guia{border-left:6px solid #ffd500}
+.ej{border:1px solid #dfe5f7;border-radius:10px;padding:4px 14px 12px;margin:12px 0;background:#f8f9fd}
+.an{background:#eef2ff;border-radius:8px;padding:8px 12px;margin:8px 0}.an ol{margin:.3rem 0;padding-left:1.2rem}
+details{margin-top:6px}summary{cursor:pointer;font-weight:600;color:#1f44c4}
+@media(max-width:700px){header h1{font-size:1.4rem}.w{padding:10px}section{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>Conversión de unidades</h1><p>Medir, entender y convertir sin enredos</p>
+<p class="frase">«Cuando puedes medir aquello de lo que hablas y expresarlo en números, sabes algo al respecto.»<span>— Lord Kelvin (William Thomson), físico británico (traducción libre)</span></p></header>
+<div class="w">
+<a class="volver" href="index.html">&#8592; Volver al inicio</a>
+<nav class="ind"><b>Contenido:</b>
+<a href="#origen">1. Origen</a><a href="#si">2. Sistema Internacional</a><a href="#prefijos">3. Múltiplos y submúltiplos</a><a href="#ingles">4. Unidades inglesas</a><a href="#factores">5. Factores de conversión</a><a href="#ejemplos">6. Ejercicios resueltos</a><a href="#simulador">7. Simulador</a><a href="#ejercicios">8. Mis ejercicios</a></nav>
+<section id="guia" class="guia"><h2>🔎 Pregunta guía</h2>
+<p style="font-size:1.15rem"><b>Si cada persona del mundo midiera con su propia unidad, ¿cómo podríamos entendernos, comerciar o construir juntos? ¿Y cómo se pasa de una unidad a otra sin equivocarse?</b></p>
+<p>Para empezar a explorar, piensa en estas preguntas:</p>
+<ul><li>¿Cuántos metros hay en 1 km? ¿Y cuántos segundos en 1 hora?</li>
+<li>¿Dónde has visto unidades como pulgadas, libras o millas?</li>
+<li>¿Qué crees que pasaría si un ingeniero confundiera kilómetros con millas?</li></ul>
+<p>Anota tus ideas ahora. Al final de la página vuelve a responder la pregunta guía y compara con lo que pensabas al comenzar.</p></section>
+
+<section id="origen"><h2>1. ¿De dónde viene medir?</h2>
+<p><b>Medir</b> es comparar una cantidad con otra que usamos como patrón: la <b>unidad</b>. Al principio, cada pueblo usó partes del cuerpo: el codo, el palmo, el pie, la pulgada, el paso. El problema es evidente: ¡no todas las personas miden igual! Cada región tenía sus propias unidades y comerciar o construir en conjunto era una confusión.</p>
+<ul>
+<li><b>Egipto (hace unos 5 000 años):</b> el «codo real» (alrededor de 52 cm), con barras de piedra como patrón para construir.</li>
+<li><b>Roma:</b> la «mille passus» (mil pasos) dio origen a la <b>milla</b>.</li>
+<li><b>Inglaterra, Edad Media:</b> según una tradición antigua, una pulgada eran tres granos de cebada puestos en fila.</li>
+<li><b>Francia, 1790:</b> la Revolución crea el <b>sistema métrico decimal</b>. El metro se define como la diezmillonésima parte de la distancia del polo norte al ecuador. Su lema: «para todos los tiempos, para todos los pueblos».</li>
+<li><b>1875:</b> se firma la Convención del Metro, un tratado internacional para compartir patrones.</li>
+<li><b>1960:</b> se oficializa el <b>Sistema Internacional de Unidades (SI)</b>.</li>
+<li><b>2019:</b> las unidades base pasan a definirse con constantes de la naturaleza, que no cambian.</li></ul></section>
+
+<section id="si"><h2>2. El Sistema Internacional (SI)</h2>
+<p>El SI es el idioma común de la ciencia y de la mayoría de países. Parte de <b>siete unidades base</b>; las demás se derivan de ellas.</p>
+<div class="ts"><table><tr><th>Magnitud</th><th>Unidad</th><th>Símbolo</th></tr>
+<tr><td>Longitud</td><td>metro</td><td>m</td></tr><tr><td>Masa</td><td>kilogramo</td><td>kg</td></tr><tr><td>Tiempo</td><td>segundo</td><td>s</td></tr>
+<tr><td>Corriente eléctrica</td><td>amperio</td><td>A</td></tr><tr><td>Temperatura</td><td>kelvin</td><td>K</td></tr>
+<tr><td>Cantidad de sustancia</td><td>mol</td><td>mol</td></tr><tr><td>Intensidad luminosa</td><td>candela</td><td>cd</td></tr></table></div>
+<p><b>Unidades derivadas:</b> área (m²), volumen (m³), velocidad (m/s), aceleración (m/s²) y fuerza, cuya unidad es el newton: 1 N = 1 kg·m/s².</p>
+<h3>Datos curiosos</h3>
+<div class="g">
+<div class="dato"><b>El kilogramo fue una pieza de metal.</b> Hasta 2019 se definía con un cilindro de platino e iridio guardado cerca de París.</div>
+<div class="dato"><b>El metro y la luz.</b> Desde 1983, un metro es lo que recorre la luz en el vacío en 1/299 792 458 de segundo.</div>
+<div class="dato"><b>Un error que costó una sonda.</b> En 1999 la sonda Mars Climate Orbiter se perdió porque un equipo usó unidades inglesas y otro métricas.</div>
+<div class="dato"><b>El avión que se quedó sin combustible.</b> En 1983 un Boeing 767 cargó combustible en libras en lugar de kilogramos. Se quedó sin motores en pleno vuelo y aterrizó planeando.</div></div></section>
+
+<section id="prefijos"><h2>3. Múltiplos y submúltiplos</h2>
+<p>Para no escribir números enormes o diminutos, se agregan <b>prefijos</b> delante de la unidad. Cada prefijo es una potencia de 10.</p>
+<div class="ts"><table><tr><th>Prefijo</th><th>Símbolo</th><th>Factor</th><th>Ejemplo</th></tr>
+<tr><td>giga</td><td>G</td><td>10⁹ (mil millones)</td><td>1 GB</td></tr><tr><td>mega</td><td>M</td><td>10⁶ (un millón)</td><td>1 MW</td></tr>
+<tr><td>kilo</td><td>k</td><td>10³ (mil)</td><td>1 km = 1 000 m</td></tr><tr><td>hecto</td><td>h</td><td>10²</td><td>1 hm = 100 m</td></tr>
+<tr><td>deca</td><td>da</td><td>10¹</td><td>1 dam = 10 m</td></tr><tr><td colspan="4"><b>Unidad base: metro, gramo, segundo, litro…</b></td></tr>
+<tr><td>deci</td><td>d</td><td>10⁻¹</td><td>1 dm = 0,1 m</td></tr><tr><td>centi</td><td>c</td><td>10⁻²</td><td>1 cm = 0,01 m</td></tr>
+<tr><td>mili</td><td>m</td><td>10⁻³</td><td>1 mm = 0,001 m</td></tr><tr><td>micro</td><td>µ</td><td>10⁻⁶</td><td>1 µm = 0,000001 m</td></tr>
+<tr><td>nano</td><td>n</td><td>10⁻⁹</td><td>1 nm = 0,000000001 m</td></tr></table></div>
+<h3>La escalera de las longitudes</h3>
+<div class="esc"><span>km</span><span>hm</span><span>dam</span><span>m</span><span>dm</span><span>cm</span><span>mm</span></div>
+<p style="text-align:center;margin:0"><em>Bajar un escalón: <b>× 10</b> · Subir un escalón: <b>÷ 10</b></em></p>
+<div class="ok"><b>Ojo:</b> el tiempo <b>no</b> es decimal: 1 min = 60 s, 1 h = 60 min = 3 600 s y 1 día = 24 h = 86 400 s. Y en el SI la unidad base de masa ya lleva prefijo: 1 kg = 1 000 g.</div></section>
+
+<section id="ingles"><h2>4. Unidades inglesas</h2>
+<p>Se usan en Estados Unidos y, en parte, en el Reino Unido. Hoy todas están definidas con exactitud a partir de unidades métricas (acuerdo internacional de 1959).</p>
+<div class="ts"><table><tr><th>Magnitud</th><th>Unidad</th><th>Equivalencia</th></tr>
+<tr><td rowspan="4">Longitud</td><td>pulgada (in)</td><td>1 in = 2,54 cm</td></tr><tr><td>pie (ft)</td><td>1 ft = 12 in = 30,48 cm</td></tr>
+<tr><td>yarda (yd)</td><td>1 yd = 3 ft = 0,9144 m</td></tr><tr><td>milla (mi)</td><td>1 mi = 1 760 yd = 1 609,344 m</td></tr>
+<tr><td rowspan="2">Masa</td><td>onza (oz)</td><td>1 oz ≈ 28,35 g</td></tr><tr><td>libra (lb)</td><td>1 lb = 16 oz = 0,45359237 kg</td></tr>
+<tr><td>Volumen</td><td>galón EE. UU. (gal)</td><td>1 gal ≈ 3,785 L</td></tr><tr><td>Área</td><td>acre</td><td>1 acre ≈ 4 046,86 m²</td></tr></table></div>
+<div class="ok"><b>Cuidado:</b> el galón del Reino Unido (≈ 4,546 L) no es el de EE. UU. Además, en las plazas de mercado de Colombia la «libra» suele ser de 500 g, no de 453,6 g.</div></section>
+
+<section id="factores"><h2>5. Factores de conversión</h2>
+<p>Un <b>factor de conversión</b> es una fracción que vale <b>1</b>, porque su numerador y su denominador son la misma cantidad escrita en unidades distintas. Como 1 km = 1 000 m:</p>
+<div class="calc"><span class="fr"><i>1 km</i><i>1 000 m</i></span> = 1 <span style="margin:0 8px">y también</span> <span class="fr"><i>1 000 m</i><i>1 km</i></span> = 1</div>
+<p>Multiplicar por 1 no cambia el valor, solo cambia la unidad. Se hace así:</p>
+<ol class="p"><li><b>Escribe el dato</b> con su unidad y decide a qué unidad quieres llegar.</li>
+<li><b>Busca la equivalencia</b> entre las dos unidades.</li>
+<li><b>Arma la fracción</b> poniendo <b>abajo la unidad que quieres eliminar</b> y arriba la unidad a la que quieres llegar.</li>
+<li><b>Tacha</b> las unidades iguales (una arriba y otra abajo) y <b>calcula</b>. Si hacen falta varios pasos, encadena varios factores.</li></ol>
+<div class="dato"><b>Áreas y volúmenes:</b> si 1 m = 100 cm, entonces 1 m² = 100 · 100 = <b>10 000 cm²</b> y 1 m³ = 100 · 100 · 100 = <b>1 000 000 cm³</b>. El factor se aplica una vez por cada dimensión. Equivalencia útil: 1 L = 1 dm³ = 1 000 cm³.</div></section>
+
+<section id="ejemplos"><h2>6. Ejercicios resueltos paso a paso</h2>
+
+<h3>Ejemplo 1. Convertir 3,5 km a metros</h3>
+<ol class="p"><li>Dato: 3,5 km. Quiero llegar a m.</li><li>Equivalencia: 1 km = 1 000 m.</li><li>El km se quiere eliminar, así que va abajo.</li></ol>
+<div class="calc">3,5 <s>km</s> × <span class="fr"><i>1 000 m</i><i>1 <s>km</s></i></span> = <b>3 500 m</b></div>
+
+<h3>Ejemplo 2. Convertir 350 mg a kg (dos factores)</h3>
+<ol class="p"><li>Equivalencias: 1 g = 1 000 mg y 1 kg = 1 000 g.</li><li>Primero mg → g, y luego g → kg. Cada unidad intermedia se tacha.</li></ol>
+<div class="calc">350 <s>mg</s> × <span class="fr"><i>1 <s>g</s></i><i>1 000 <s>mg</s></i></span> × <span class="fr"><i>1 kg</i><i>1 000 <s>g</s></i></span> = <span class="fr"><i>350 kg</i><i>1 000 000</i></span> = <b>0,00035 kg</b></div>
+
+<h3>Ejemplo 3. Convertir 72 km/h a m/s</h3>
+<ol class="p"><li>Hay dos unidades que cambiar: km → m (arriba) y h → s (abajo).</li><li>Equivalencias: 1 km = 1 000 m y 1 h = 3 600 s.</li></ol>
+<div class="calc"><span class="fr"><i>72 <s>km</s></i><i>1 <s>h</s></i></span> × <span class="fr"><i>1 000 m</i><i>1 <s>km</s></i></span> × <span class="fr"><i>1 <s>h</s></i><i>3 600 s</i></span> = <span class="fr"><i>72 000 m</i><i>3 600 s</i></span> = <b>20 m/s</b></div>
+
+<h3>Ejemplo 4. Convertir 5 m² a cm²</h3>
+<ol class="p"><li>Equivalencia: 1 m = 100 cm. Como m² = m · m, el factor se usa <b>dos veces</b>.</li></ol>
+<div class="calc">5 <s>m</s>·<s>m</s> × <span class="fr"><i>100 cm</i><i>1 <s>m</s></i></span> × <span class="fr"><i>100 cm</i><i>1 <s>m</s></i></span> = 5 × 10 000 cm² = <b>50 000 cm²</b></div>
+
+<h3>Ejemplo 5. Convertir 2,5 L a m³</h3>
+<ol class="p"><li>Equivalencia: 1 m³ = 1 000 L.</li></ol>
+<div class="calc">2,5 <s>L</s> × <span class="fr"><i>1 m³</i><i>1 000 <s>L</s></i></span> = <b>0,0025 m³</b></div>
+
+<h3>Ejemplo 6. Una estatura de 5 ft 9 in, ¿cuántos metros son?</h3>
+<ol class="p"><li>Primero todo a pulgadas (1 ft = 12 in):</li></ol>
+<div class="calc">5 <s>ft</s> × <span class="fr"><i>12 in</i><i>1 <s>ft</s></i></span> = 60 in &nbsp;→&nbsp; 60 in + 9 in = 69 in</div>
+<ol class="p" start="2"><li>Luego pulgadas → cm (1 in = 2,54 cm) → m (1 m = 100 cm):</li></ol>
+<div class="calc">69 <s>in</s> × <span class="fr"><i>2,54 <s>cm</s></i><i>1 <s>in</s></i></span> × <span class="fr"><i>1 m</i><i>100 <s>cm</s></i></span> = <b>1,7526 m</b> ≈ 1,75 m</div></section>
+
+<section id="simulador"><h2>7. Simulador de conversión</h2>
+<p>Elige la magnitud, escribe un valor y las unidades. El simulador muestra el resultado y el factor de conversión que se usa.</p>
+<div class="sim">
+<div class="fila">
+<div><label for="cat">Magnitud</label><select id="cat"></select></div>
+<div><label for="val">Valor</label><input id="val" type="text" inputmode="decimal" value="3,5"></div>
+<div><label for="de">De</label><select id="de"></select></div>
+<div><label for="a">A</label><select id="a"></select></div>
+<div><button id="inv" type="button">⇄ Invertir</button></div></div>
+<div class="res" id="out"></div></div></section>
+<section id="ejercicios"><h2>8. Mis ejercicios personalizados</h2>
+<p>Escribe tu código de estudiante (o tu documento de identidad). Se usarán sus <b>dos últimos dígitos</b> para generar números solo para ti, así que cada estudiante resuelve datos distintos. Todo ocurre en tu navegador: el número no se envía ni se guarda.</p>
+<div class="sim"><div class="fila"><div><label for="cod">Tu código o documento</label><input id="cod" type="text" inputmode="numeric" placeholder="Ej.: 20231237"></div><div><button id="gen" type="button">Generar mis ejercicios</button></div></div></div>
+<div id="ejs"></div></section>
+</div>
+
+<script>
+(function(){
+var D={
+"Longitud":{d:["km","m"],u:[["km","kilómetro",1000],["m","metro",1],["dm","decímetro",.1],["cm","centímetro",.01],["mm","milímetro",.001],["µm","micrómetro",1e-6],["nm","nanómetro",1e-9],["in","pulgada",.0254],["ft","pie",.3048],["yd","yarda",.9144],["mi","milla",1609.344]]},
+"Masa":{d:["kg","g"],u:[["t","tonelada",1000],["kg","kilogramo",1],["g","gramo",.001],["mg","miligramo",1e-6],["µg","microgramo",1e-9],["lb","libra",.45359237],["oz","onza",.028349523125]]},
+"Tiempo":{d:["h","s"],u:[["µs","microsegundo",1e-6],["ms","milisegundo",.001],["s","segundo",1],["min","minuto",60],["h","hora",3600],["día","día",86400],["semana","semana",604800],["año","año (365 días)",31536000]]},
+"Área":{d:["m²","cm²"],u:[["km²","kilómetro cuadrado",1e6],["ha","hectárea",1e4],["m²","metro cuadrado",1],["dm²","decímetro cuadrado",.01],["cm²","centímetro cuadrado",1e-4],["mm²","milímetro cuadrado",1e-6],["in²","pulgada cuadrada",.00064516],["ft²","pie cuadrado",.09290304],["yd²","yarda cuadrada",.83612736],["acre","acre",4046.8564224],["mi²","milla cuadrada",2589988.110336]]},
+"Volumen":{d:["L","mL"],u:[["m³","metro cúbico",1],["dm³","decímetro cúbico",.001],["L","litro",.001],["mL","mililitro",1e-6],["cm³","centímetro cúbico",1e-6],["mm³","milímetro cúbico",1e-9],["in³","pulgada cúbica",1.6387064e-5],["ft³","pie cúbico",.028316846592],["gal","galón (EE. UU.)",.003785411784],["fl oz","onza líquida (EE. UU.)",2.95735295625e-5]]}
+};
+function $(i){return document.getElementById(i)}
+function f(x){
+ if(x===0)return"0";var a=Math.abs(x);
+ if(a>=1e12||a<1e-6){var p=x.toExponential(5).split("e");return String(parseFloat(p[0])).replace(".",",")+"×10<sup>"+parseInt(p[1],10)+"</sup>"}
+ return Number(x.toPrecision(10)).toLocaleString("es-CO",{maximumFractionDigits:10})}
+function fill(sel,cat,def){sel.innerHTML="";D[cat].u.forEach(function(u){var o=document.createElement("option");o.value=u[0];o.textContent=u[0]+" — "+u[1];if(u[0]===def)o.selected=true;sel.appendChild(o)})}
+function fac(cat,s){var r=D[cat].u;for(var i=0;i<r.length;i++)if(r[i][0]===s)return r[i][2]}
+function calc(){
+ var cat=$("cat").value,de=$("de").value,a=$("a").value,out=$("out");
+ var v=parseFloat($("val").value.replace(/\s/g,"").replace(",","."));
+ if(isNaN(v)){out.innerHTML="<span style='font-size:1rem'>Escribe un número en el campo «Valor».</span>";return}
+ var k=fac(cat,de)/fac(cat,a),r=v*k;
+ if(de===a){out.innerHTML="<b>"+f(v)+" "+de+"</b><br><span style='font-size:1rem'>Elegiste la misma unidad: no hay nada que convertir.</span>";return}
+ out.innerHTML="<b>"+f(v)+" "+de+" = "+f(r)+" "+a+"</b>"+
+ "<div style='font-size:1rem;text-align:left;margin-top:8px'>"+
+ "<div>1) Equivalencia: <b>1 "+de+" = "+f(k)+" "+a+"</b></div>"+
+ "<div>2) Factor de conversión (la unidad que se elimina va abajo): "+
+ "<span class='fr'><i>"+f(k)+" "+a+"</i><i>1 <s>"+de+"</s></i></span></div>"+
+ "<div>3) Multiplica y cancela: "+f(v)+" <s>"+de+"</s> × "+f(k)+" "+a+" / 1 <s>"+de+"</s> = <b>"+f(r)+" "+a+"</b></div></div>"}
+function cambiaCat(){var c=$("cat").value;fill($("de"),c,D[c].d[0]);fill($("a"),c,D[c].d[1]);calc()}
+Object.keys(D).forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;$("cat").appendChild(o)});
+$("cat").addEventListener("change",cambiaCat);
+["val","de","a"].forEach(function(i){$(i).addEventListener("input",calc);$(i).addEventListener("change",calc)});
+$("inv").addEventListener("click",function(){var x=$("de").value;$("de").value=$("a").value;$("a").value=x;calc()});
+
+var Rr=function(x){return f(Number(x.toPrecision(5)))};
+var FR=function(a,b){return "<span class='fr'><i>"+a+"</i><i>"+b+"</i></span>"};
+var CL=function(x){return "<div class='calc'>"+x+"</div>"};
+function ejercicios(n){
+ var L=(n+10)/10,t=n+30,m=(n+50)*10,v=30+n,A=(n+5)*100,V=(n+10)/2,r=n%12,pu=72+r,mph=25+(n%8)*5;
+ return [
+ ["Una ciclovía","Una ciclovía de tu ciudad mide <b>"+Rr(L)+" km</b>. Exprésala en metros y en centímetros.",
+  ["¿Qué pasa con el valor numérico cuando la unidad se hace más pequeña? ¿Por qué?","¿Qué unidad usarías para contarle a un turista la longitud de la ciclovía y cuál para el grosor de una moneda? Justifica."],
+  CL(Rr(L)+" <s>km</s> × "+FR("1 000 m","1 <s>km</s>")+" = <b>"+Rr(L*1e3)+" m</b>")+CL(Rr(L*1e3)+" <s>m</s> × "+FR("100 cm","1 <s>m</s>")+" = <b>"+Rr(L*1e5)+" cm</b>")],
+ ["Un tiempo de trabajo","Un proyecto de clase dura <b>"+t+" minutos</b>. Exprésalo en horas y en segundos.",
+  ["¿Por qué convertir minutos a horas es diferente de convertir metros a kilómetros?","¿Qué porcentaje de un día completo representa ese tiempo? Explica qué factor usaste."],
+  CL(t+" <s>min</s> × "+FR("1 h","60 <s>min</s>")+" = <b>"+Rr(t/60)+" h</b>")+CL(t+" <s>min</s> × "+FR("60 s","1 <s>min</s>")+" = <b>"+Rr(t*60)+" s</b>")+"<p>Análisis: un día tiene 1 440 min, así que "+t+" min son el <b>"+Rr(t/14.4)+" %</b> del día.</p>"],
+ ["Una muestra de laboratorio","Una muestra tiene una masa de <b>"+m+" mg</b>. Exprésala en gramos y en kilogramos.",
+  ["¿Por qué en el SI la unidad base de masa es el kilogramo y no el gramo?","¿Cuántas muestras iguales a la tuya harían falta para completar 1 kg?"],
+  CL(m+" <s>mg</s> × "+FR("1 <s>g</s>","1 000 <s>mg</s>")+" = <b>"+Rr(m/1e3)+" g</b>")+CL(Rr(m/1e3)+" <s>g</s> × "+FR("1 kg","1 000 <s>g</s>")+" = <b>"+Rr(m/1e6)+" kg</b>")+"<p>Análisis: 1 kg = 1 000 000 mg, entonces hacen falta 1 000 000 / "+m+" ≈ <b>"+Rr(1e6/m)+"</b> muestras.</p>"],
+ ["La velocidad de un carro","Un carro viaja a <b>"+v+" km/h</b>. ¿A cuántos m/s equivale?",
+  ["En 0,3 s (lo que dura un parpadeo largo), ¿cuántos metros recorre el carro?","Explica con los factores de conversión por qué para pasar de km/h a m/s se divide entre 3,6."],
+  CL(FR(v+" <s>km</s>","1 <s>h</s>")+" × "+FR("1 000 m","1 <s>km</s>")+" × "+FR("1 <s>h</s>","3 600 s")+" = "+FR(Rr(v*1000)+" m","3 600 s")+" = <b>"+Rr(v/3.6)+" m/s</b>")+"<p>Análisis: en 0,3 s recorre "+Rr(v/3.6)+" × 0,3 ≈ <b>"+Rr(v/3.6*.3)+" m</b>. Y 1 000 / 3 600 = 1 / 3,6.</p>"],
+ ["Un lote","Un lote tiene un área de <b>"+A+" m²</b>. Exprésala en hectáreas (1 ha = 10 000 m²) y en cm².",
+  ["¿Por qué el factor 100 se usa dos veces al pasar de m² a cm²?","Si el lote fuera cuadrado, ¿cuánto mediría cada lado en metros?"],
+  CL(A+" <s>m²</s> × "+FR("1 ha","10 000 <s>m²</s>")+" = <b>"+Rr(A/1e4)+" ha</b>")+CL(A+" <s>m</s>·<s>m</s> × "+FR("100 cm","1 <s>m</s>")+" × "+FR("100 cm","1 <s>m</s>")+" = <b>"+Rr(A*1e4)+" cm²</b>")+"<p>Análisis: lado = √"+A+" ≈ <b>"+Rr(Math.sqrt(A))+" m</b>.</p>"],
+ ["Un tanque de agua","Un tanque para una huerta contiene <b>"+Rr(V)+" L</b>. Exprésalo en m³ y en cm³.",
+  ["¿Cuántas botellas de 1,5 L se llenarían con ese volumen?","¿Cuánto mediría, en cm, la arista de un cubo con ese volumen?"],
+  CL(Rr(V)+" <s>L</s> × "+FR("1 m³","1 000 <s>L</s>")+" = <b>"+Rr(V/1e3)+" m³</b>")+CL(Rr(V)+" <s>L</s> × "+FR("1 000 cm³","1 <s>L</s>")+" = <b>"+Rr(V*1e3)+" cm³</b>")+"<p>Análisis: "+Rr(V)+" / 1,5 ≈ <b>"+Rr(V/1.5)+"</b> botellas. Arista = ∛("+Rr(V*1e3)+") ≈ <b>"+Rr(Math.cbrt(V*1e3))+" cm</b>.</p>"],
+ ["Un jugador de baloncesto","Un jugador de baloncesto de EE. UU. mide <b>6 ft "+r+" in</b>. ¿Cuánto mide en cm y en m?",
+  ["Convierte tu propia estatura a pies y pulgadas y compárala con la del jugador.","¿Por qué las unidades inglesas obligan a usar factores como 12 o 3 en vez de potencias de 10?"],
+  CL("6 <s>ft</s> × "+FR("12 in","1 <s>ft</s>")+" = 72 in &nbsp;→&nbsp; 72 in + "+r+" in = "+pu+" in")+CL(pu+" <s>in</s> × "+FR("2,54 cm","1 <s>in</s>")+" = <b>"+Rr(pu*2.54)+" cm</b> = <b>"+Rr(pu*.0254)+" m</b>")],
+ ["Un límite de velocidad en EE. UU.","Una señal en una carretera de EE. UU. limita la velocidad a <b>"+mph+" mi/h</b> (mph). Exprésala en km/h y en m/s.",
+  ["Compara con un límite de velocidad que conozcas en Colombia: ¿es mayor o menor, y en cuánto?","Si un ingeniero confundiera «mph» con «km/h», ¿qué porcentaje de error cometería? Relaciónalo con la sonda Mars Climate Orbiter."],
+  CL(mph+" <s>mi</s>/<s>h</s> × "+FR("1,609344 km","1 <s>mi</s>")+" = <b>"+Rr(mph*1.609344)+" km/h</b>")+CL(FR(mph+" <s>mi</s>","1 <s>h</s>")+" × "+FR("1 609,344 m","1 <s>mi</s>")+" × "+FR("1 <s>h</s>","3 600 s")+" = <b>"+Rr(mph*.44704)+" m/s</b>")+"<p>Análisis: tomar mph como km/h subestima la velocidad real en cerca de <b>38 %</b>.</p>"]
+ ]}
+function dibuja(){
+ var d=$("cod").value.replace(/\D/g,""),o=$("ejs");
+ if(!d){o.innerHTML="<p><i>Escribe al menos un dígito de tu código o documento.</i></p>";return}
+ var n=parseInt(d.slice(-2),10),h="<div class='ok'>Tu número base: <b>"+n+"</b> (últimos dígitos de lo que escribiste). Resuelve en tu cuaderno con factores de conversión y luego comprueba.</div>";
+ ejercicios(n).forEach(function(e,i){
+  h+="<div class='ej'><h3>Ejercicio "+(i+1)+". "+e[0]+"</h3><p>"+e[1]+"</p><div class='an'><b>Preguntas de análisis</b><ol><li>"+e[2].join("</li><li>")+"</li></ol></div><details><summary>Ver solución</summary>"+e[3]+"</details></div>"});
+ h+="<div class='dato'><b>Para cerrar:</b> vuelve a la pregunta guía del inicio y responde de nuevo. ¿Cambió lo que pensabas?</div>";
+ o.innerHTML=h}
+$("gen").addEventListener("click",dibuja);
+$("cod").addEventListener("keydown",function(e){if(e.key==="Enter")dibuja()});
+cambiaCat();
+})();
+</script>
+</body>
+</html>
