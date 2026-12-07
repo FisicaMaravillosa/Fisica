@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caída libre y lanzamiento vertical</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f6fb;color:#222;line-height:1.6}
+header{background:#2d5bff;color:#fff;padding:1.2rem 1rem;text-align:center}
+header h1{margin:0 0 .3rem;font-size:1.7rem}header p{margin:0}
+.w{max-width:1000px;margin:0 auto;padding:16px}
+.volver{display:inline-block;margin:0 0 12px;padding:.55rem 1rem;background:#fff;color:#1f44c4;font-weight:600;text-decoration:none;border:1px solid #c9d3f5;border-radius:10px}
+nav.ind{background:#fff;border-radius:12px;padding:10px 16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+nav.ind a{display:inline-block;margin:4px 12px 4px 0;color:#1f44c4;font-weight:600;text-decoration:none}
+section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{margin:0 0 .6rem;color:#1f44c4;font-size:1.4rem}h3{margin:1rem 0 .4rem;font-size:1.1rem}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.dato{background:#fff8e1;border-left:5px solid #ffd500;border-radius:8px;padding:10px 14px}
+.nota{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:10px 14px;margin:10px 0}
+.f{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.f small{display:block;font-size:.85rem;color:#444}
+.r{background:#e1f5ee;border-left:5px solid #1D9E75;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.r small{display:block;font-size:.85rem;color:#444}
+.ts{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{border:1px solid #dfe5f7;padding:7px 10px;text-align:left}th{background:#2d5bff;color:#fff}
+tr:nth-child(even) td{background:#f8f9fd}
+ol.p{padding-left:1.3rem;margin:.4rem 0}ol.p li{margin:.35rem 0}
+.sim{background:#f8f9fd;border:2px solid #2d5bff;border-radius:12px;padding:14px}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.sim label{display:block;font-size:.85rem;font-weight:700;margin-bottom:3px}
+.sim select,.sim input{width:100%;padding:.6rem;font-size:1rem;border:1px solid #9fb0e8;border-radius:8px;background:#fff}
+.sim button{padding:.65rem 1rem;font-size:1rem;border:0;border-radius:8px;background:#2d5bff;color:#fff;cursor:pointer;width:100%}
+.ej{border:1px solid #dfe5f7;border-radius:10px;padding:4px 14px 12px;margin:12px 0;background:#f8f9fd}
+.an{background:#eef2ff;border-radius:8px;padding:8px 12px;margin:8px 0}.an ol{margin:.3rem 0;padding-left:1.2rem}
+details{margin-top:6px}summary{cursor:pointer;font-weight:600;color:#1f44c4}
+.simulador-marco{border:2px solid #2d5bff;border-radius:12px;overflow:hidden;background:#fff}
+.simulador-marco iframe{display:block;width:100%;height:720px;border:0}
+.boton-grande{display:inline-block;margin-top:10px;padding:.7rem 1.2rem;background:linear-gradient(to right,#ffd500,#1f44c4);color:#fff;font-weight:700;text-decoration:none;border:2px solid #fff;border-radius:8px;text-shadow:0 1px 3px rgba(0,0,0,.6);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.boton-grande:hover{filter:brightness(1.1)}
+@media(max-width:920px){.simulador-marco iframe{height:1250px}}
+@media(max-width:700px){header h1{font-size:1.4rem}.w{padding:10px}section{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>Caída libre y lanzamiento vertical</h1><p>¿Por qué todo cae... y cómo se calcula?</p></header>
+<div class="w">
+<a class="volver" href="index.html">&#8592; Volver al inicio</a>
+<nav class="ind"><b>Contenido:</b>
+<a href="#origen">1. Origen</a><a href="#conceptos">2. Conceptos y fórmulas</a><a href="#metodo">3. Cómo resolver</a><a href="#ejemplos">4. Resueltos</a><a href="#simulador">5. Simulador</a><a href="#ejercicios">6. Mis ejercicios</a></nav>
+
+<section id="origen"><h2>1. ¿Cómo empezó el estudio de la caída de los cuerpos?</h2>
+<ul>
+<li><b>Aristóteles (siglo IV a. C.):</b> pensaba que los objetos pesados caen más rápido que los livianos. Esta idea pareció correcta durante casi 2 000 años, porque en la vida diaria el aire frena más a una hoja que a una piedra.</li>
+<li><b>Juan Filópono (siglo VI):</b> criticó esa idea y sostuvo que dos cuerpos de distinto peso caen casi igual.</li>
+<li><b>Galileo Galilei (hacia 1600):</b> estudió la caída con planos inclinados, que frenaban el movimiento y permitían medirlo. Publicó sus resultados en 1638. Según la tradición lo probó soltando objetos desde la torre de Pisa, aunque no hay pruebas de que lo hiciera.</li>
+<li><b>Isaac Newton (1687):</b> explicó la causa: la <b>gravedad</b>, la fuerza con la que la Tierra atrae a todos los cuerpos.</li></ul>
+<h3>Datos curiosos</h3>
+<div class="g">
+<div class="dato"><b>Martillo y pluma en la Luna.</b> En 1971, el astronauta David Scott de la misión Apolo 15 soltó un martillo y una pluma. Sin aire, llegaron al suelo al mismo tiempo.</div>
+<div class="dato"><b>Galileo y los números impares.</b> En segundos sucesivos, un cuerpo que cae desde el reposo recorre distancias en proporción 1 : 3 : 5 : 7... (4,9 m, 14,7 m, 24,5 m...).</div>
+<div class="dato"><b>Un salto de 39 km.</b> En 2012, Felix Baumgartner saltó desde la estratosfera y superó la velocidad del sonido en caída libre (cerca de 1 357 km/h).</div>
+<div class="dato"><b>g cambia de lugar a lugar.</b> En la Tierra vale unos 9,8 m/s², en la Luna 1,62, en Marte 3,71 y en Júpiter 24,8 m/s².</div></div></section>
+
+<section id="conceptos"><h2>2. Conceptos y fórmulas</h2>
+<p>En la <b>caída libre</b> un cuerpo se mueve en vertical y <b>solo actúa la gravedad</b> (se desprecia la resistencia del aire). El <b>lanzamiento vertical</b> es lo mismo, pero el cuerpo empieza con una velocidad inicial hacia arriba o hacia abajo. Ambos son un <b>MRUA</b> cuya aceleración es la de la gravedad: de valor <b>9,8 m/s²</b> y dirigida siempre hacia abajo.</p>
+<div class="nota"><b>Convención de signos (muy importante):</b> elegimos el sentido <b>hacia arriba como positivo</b>. Como la gravedad apunta hacia abajo, al reemplazar en las fórmulas se escribe <b>g = −9,8 m/s²</b>, con su signo negativo. Una velocidad hacia arriba es positiva y una hacia abajo es negativa.</div>
+<div class="f">v = v₀ + g · t<small>Velocidad en el instante t (con g = −9,8 m/s²)</small></div>
+<div class="f">y = y₀ + v₀ · t + ½ · g · t²<small>Posición (altura) en el instante t</small></div>
+<div class="f">v² = v₀² + 2 · g · (y − y₀)<small>Útil cuando no se conoce el tiempo</small></div>
+<div class="nota"><b>Error común:</b> en el punto más alto la velocidad es cero, pero la aceleración <b>sigue valiendo g = −9,8 m/s²</b>. Por eso el cuerpo no se queda ahí: en ese instante cambia de sentido. Además, al volver al punto de lanzamiento llega con la misma rapidez con la que salió (pero hacia abajo).</div></section>
+
+<section id="metodo"><h2>3. Cómo resolver un ejercicio, paso a paso</h2>
+<ol class="p">
+<li><b>Lee y dibuja.</b> Haz un esquema con el recorrido del objeto.</li>
+<li><b>Elige el eje.</b> Hacia arriba es positivo y el origen (y = 0) suele ser el suelo.</li>
+<li><b>Escribe los datos con su signo:</b> y₀, v₀, la posición final y <b>g = −9,8 m/s²</b> (negativa, porque apunta hacia abajo). Un cuerpo que se «suelta» tiene v₀ = 0.</li>
+<li><b>Identifica la incógnita</b> y elige la ecuación que la contenga y en la que conozcas todo lo demás (mira la tabla).</li>
+<li><b>Primero despeja la incógnita con letras</b> y después <b>reemplaza los valores</b> (con sus signos, incluido g = −9,8 m/s²) y calcula, escribiendo las unidades.</li>
+<li><b>Analiza el resultado:</b> ¿el signo tiene sentido? ¿las unidades son correctas? ¿el valor es razonable?</li></ol>
+<div class="ts"><table><tr><th>Si NO te dan o no necesitas…</th><th>Usa la ecuación</th></tr>
+<tr><td>la posición (y)</td><td>v = v₀ + g·t</td></tr>
+<tr><td>la velocidad final (v)</td><td>y = y₀ + v₀·t + ½·g·t²</td></tr>
+<tr><td>el tiempo (t)</td><td>v² = v₀² + 2·g·(y − y₀)</td></tr></table></div></section>
+
+<section id="ejemplos"><h2>4. Ejercicios resueltos</h2>
+<p>En cada ejemplo, primero se <b>despeja la incógnita con letras</b> (cuadro azul) y solo después se <b>reemplazan los valores</b> y se calcula (cuadro verde).</p>
+
+<h3>Ejemplo 1. Una piedra se suelta desde un puente de 44,1 m</h3>
+<p>¿Cuánto tarda en llegar al agua y con qué velocidad?</p>
+<ol class="p"><li><b>Datos:</b> y₀ = 44,1 m, y = 0, v₀ = 0 (se suelta), g = −9,8 m/s². Incógnitas: t y v.</li><li><b>Ecuación para t</b> (no conocemos v): y = y₀ + v₀·t + ½·g·t².</li></ol>
+<div class="f"><b>Despeje de t:</b><br>y = y₀ + v₀·t + ½·g·t²<br>Como v₀ = 0: y − y₀ = ½·g·t²<br>2·(y − y₀) = g·t²<br>t² = 2·(y − y₀) / g<br><b>t = √( 2·(y − y₀) / g )</b></div>
+<div class="r"><b>Reemplazo:</b><br>t = √( 2·(0 − 44,1) / (−9,8) ) = √( −88,2 / −9,8 ) = √9 → <b>t = 3 s</b><small>El cociente de dos números negativos es positivo, por eso la raíz existe.</small></div>
+<ol class="p" start="3"><li><b>Velocidad:</b> en v = v₀ + g·t la incógnita ya está despejada.</li></ol>
+<div class="r">v = 0 + (−9,8) · 3 = <b>−29,4 m/s</b><small>El signo negativo indica que va hacia abajo; su rapidez es 29,4 m/s.</small></div>
+
+<h3>Ejemplo 2. Lanzamiento hacia arriba con 19,6 m/s desde el suelo</h3>
+<p>Halla el tiempo de subida, la altura máxima y el tiempo total.</p>
+<ol class="p"><li><b>Datos:</b> y₀ = 0, v₀ = +19,6 m/s, g = −9,8 m/s². En la altura máxima, v = 0.</li><li><b>Tiempo de subida:</b> de v = v₀ + g·t.</li></ol>
+<div class="f"><b>Despeje de t:</b><br>v = v₀ + g·t<br>v − v₀ = g·t<br><b>t = (v − v₀) / g</b></div>
+<div class="r"><b>Reemplazo:</b> t = (0 − 19,6) / (−9,8) → <b>t subida = 2 s</b></div>
+<ol class="p" start="3"><li><b>Altura máxima:</b> como no usamos el tiempo, tomamos v² = v₀² + 2·g·(y − y₀).</li></ol>
+<div class="f"><b>Despeje de y:</b><br>v² = v₀² + 2·g·(y − y₀)<br>v² − v₀² = 2·g·(y − y₀)<br>(v² − v₀²) / (2·g) = y − y₀<br><b>y = y₀ + (v² − v₀²) / (2·g)</b></div>
+<div class="r"><b>Reemplazo:</b> y = 0 + (0² − 19,6²) / (2·(−9,8)) = −384,16 / −19,6 → <b>y = 19,6 m</b></div>
+<ol class="p" start="4"><li><b>Tiempo total:</b> sube 2 s y baja otros 2 s.</li></ol>
+<div class="r"><b>t total = 2 · 2 = 4 s</b>. Comprobación: v = 19,6 + (−9,8)·4 = <b>−19,6 m/s</b> (regresa con la misma rapidez, hacia abajo).</div>
+
+<h3>Ejemplo 3. Se lanza hacia abajo con 5 m/s desde un edificio de 30 m</h3>
+<p>¿Con qué velocidad llega al suelo y cuánto tarda?</p>
+<ol class="p"><li><b>Datos:</b> y₀ = 30 m, y = 0, v₀ = −5 m/s (hacia abajo, negativa), g = −9,8 m/s².</li><li><b>Velocidad final</b> (sin necesitar el tiempo): v² = v₀² + 2·g·(y − y₀).</li></ol>
+<div class="f"><b>Despeje de v:</b><br>v² = v₀² + 2·g·(y − y₀)<br><b>v = ± √( v₀² + 2·g·(y − y₀) )</b><br>Se elige el signo negativo, porque el objeto baja.</div>
+<div class="r"><b>Reemplazo:</b><br>v = −√( (−5)² + 2·(−9,8)·(0 − 30) ) = −√( 25 + 588 ) = −√613 → <b>v ≈ −24,8 m/s</b></div>
+<ol class="p" start="3"><li><b>Tiempo:</b> de v = v₀ + g·t.</li></ol>
+<div class="f"><b>Despeje de t:</b><br>v = v₀ + g·t<br>v − v₀ = g·t<br><b>t = (v − v₀) / g</b></div>
+<div class="r"><b>Reemplazo:</b> t = (−24,8 − (−5)) / (−9,8) = −19,8 / −9,8 → <b>t ≈ 2,02 s</b></div>
+
+<h3>Ejemplo 4. Una pelota se lanza hacia arriba con 15 m/s</h3>
+<p>¿Dónde está y qué velocidad tiene a los 1 s y a los 2 s? ¿Cuándo alcanza su altura máxima?</p>
+<ol class="p"><li><b>Datos:</b> y₀ = 0, v₀ = +15 m/s, g = −9,8 m/s².</li><li>Aquí las incógnitas (y y v) ya están despejadas en y = y₀ + v₀·t + ½·g·t² y v = v₀ + g·t, así que solo se reemplaza.</li></ol>
+<div class="r">t = 1 s: y = 0 + 15·1 + ½·(−9,8)·1² = <b>10,1 m</b> · v = 15 + (−9,8)·1 = <b>+5,2 m/s</b> (sube)</div>
+<div class="r">t = 2 s: y = 0 + 15·2 + ½·(−9,8)·2² = <b>10,4 m</b> · v = 15 + (−9,8)·2 = <b>−4,6 m/s</b> (baja)</div>
+<ol class="p" start="3"><li><b>Altura máxima:</b> ocurre cuando v = 0. Despejamos t de v = v₀ + g·t.</li></ol>
+<div class="f"><b>Despeje de t:</b> t = (v − v₀) / g</div>
+<div class="r"><b>Reemplazo:</b> t = (0 − 15) / (−9,8) → <b>t ≈ 1,53 s</b><small>Por eso a los 2 s la pelota ya va bajando (v negativa), aunque casi a la misma altura que a 1 s.</small></div>
+
+<h3>Ejemplo 5. Un objeto que se soltó llega al suelo con 20 m/s. ¿Desde qué altura cayó?</h3>
+<ol class="p"><li><b>Datos:</b> v₀ = 0, g = −9,8 m/s², y = 0 y velocidad final v = −20 m/s (hacia abajo). Incógnitas: y₀ y t.</li><li><b>Altura:</b> como no hay tiempo, usamos v² = v₀² + 2·g·(y − y₀).</li></ol>
+<div class="f"><b>Despeje de y₀:</b><br>v² = v₀² + 2·g·(y − y₀)<br>v² − v₀² = 2·g·(y − y₀)<br>(v² − v₀²) / (2·g) = y − y₀<br><b>y₀ = y − (v² − v₀²) / (2·g)</b></div>
+<div class="r"><b>Reemplazo:</b> y₀ = 0 − ( (−20)² − 0² ) / ( 2·(−9,8) ) = −( 400 / −19,6 ) → <b>y₀ ≈ 20,4 m</b></div>
+<ol class="p" start="3"><li><b>Tiempo:</b> de v = v₀ + g·t.</li></ol>
+<div class="f"><b>Despeje de t:</b> t = (v − v₀) / g</div>
+<div class="r"><b>Reemplazo:</b> t = (−20 − 0) / (−9,8) → <b>t ≈ 2,04 s</b></div></section>
+
+<section id="simulador"><h2>5. Simulador de lanzamiento vertical</h2>
+<p>Elige la <b>velocidad inicial</b> (positiva para lanzar hacia arriba, negativa para lanzar hacia abajo) y la <b>altura inicial</b>, presiona «Lanzar» y observa. También puedes mover el control de <b>tiempo</b> para ver cada instante. Los puntos verdes marcan el ascenso y los naranjas el descenso, cada uno a intervalos iguales de tiempo; la flecha verde es la velocidad y la naranja es el peso.</p>
+<div class="simulador-marco">
+<iframe src="simulador-lanzamiento-vertical.html" title="Simulador de lanzamiento vertical" loading="lazy"></iframe>
+</div>
+<a class="boton-grande" href="simulador-lanzamiento-vertical.html">⚙️ Abrir el simulador en pantalla completa</a>
+<h3>Prueba esto</h3>
+<ul>
+<li><b>Caída libre:</b> pon la velocidad inicial en 0 y una altura mayor que 0. ¿Qué pasa con la separación entre los puntos naranjas?</li>
+<li><b>Lanzamiento hacia abajo:</b> pon velocidad −10 m/s y altura 30 m. Compáralo con soltar el objeto desde la misma altura: ¿cuál llega primero y con más velocidad?</li>
+<li><b>Lanzamiento hacia arriba:</b> altura 0 y velocidad 20 m/s. Mueve el tiempo hasta el punto más alto: ¿cuánto vale la velocidad ahí? ¿Y la aceleración?</li>
+<li><b>El objeto:</b> cambia entre pluma, roca y balón. ¿Cambia el movimiento? ¿Por qué?</li></ul></section>
+
+<section id="ejercicios"><h2>6. Mis ejercicios personalizados</h2>
+<p>Escribe tu código de estudiante (o tu documento de identidad). Se usarán sus <b>dos últimos dígitos</b> para generar números solo para ti, así que cada estudiante resuelve datos distintos. Todo ocurre en tu navegador: el número no se envía ni se guarda. Usa g = −9,8 m/s² (con arriba positivo) y escribe siempre su signo.</p>
+<div class="sim"><div class="fila"><div><label for="cod">Tu código o documento</label><input id="cod" type="text" inputmode="numeric" placeholder="Ej.: 20231237"></div><div><button id="gen" type="button">Generar mis ejercicios</button></div></div></div>
+<div id="ejs"></div></section>
+</div>
+
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function R(x){return Number(x.toPrecision(5)).toLocaleString("es-CO",{maximumFractionDigits:6})}
+function num(s){var x=parseFloat(String(s).replace(",","."));return isNaN(x)?0:x}
+function F(x){return "<div class='f'>"+x+"</div>"}
+
+/* ===== EJERCICIOS PERSONALIZADOS ===== */
+function ejercicios(n){
+ var g=9.8,
+ h1=20+n%40,t1=Math.sqrt(2*h1/g),w1=Math.sqrt(2*g*h1),
+ s2=2+n%5,h2=.5*g*s2*s2,
+ a3=10+n%21,
+ a4=15+n%11,
+ y5=30+n%31,u5=5+n%6,w5=Math.sqrt(u5*u5+2*g*y5),
+ w6=15+n%20,
+ h7=10+n%11,tT=Math.sqrt(2*h7/9.8),tL=Math.sqrt(2*h7/1.62),
+ y8=10+n%11,a8=8+n%9,tf8=(a8+Math.sqrt(a8*a8+2*g*y8))/g;
+ return [
+ ["Caída libre desde el reposo","Una piedra se suelta desde un puente de <b>"+h1+" m</b> de altura. ¿Cuánto tarda en llegar al agua y con qué velocidad llega? (Recuerda: g = −9,8 m/s².)",
+  ["Si la altura fuera el doble, ¿el tiempo de caída se duplica? Justifica con la fórmula.","Convierte la rapidez de impacto a km/h (multiplica por 3,6) y compárala con la de un vehículo."],
+  F("y = y₀ + v₀·t + ½·g·t² → 0 = "+h1+" + ½·(−9,8)·t² → t = √(2·"+h1+" / 9,8) ≈ <b>"+R(t1)+" s</b>")+F("v = v₀ + g·t = 0 + (−9,8)·"+R(t1)+" ≈ <b>−"+R(w1)+" m/s</b> (hacia abajo)")+"<p>Análisis: con el doble de altura, t se multiplica por √2 ≈ 1,41, no por 2 ("+R(t1*Math.SQRT2)+" s). La rapidez equivale a "+R(w1*3.6)+" km/h.</p>"],
+ ["Una caída de "+s2+" segundos","Un objeto se suelta y tarda <b>"+s2+" s</b> en llegar al suelo. ¿Desde qué altura cayó y con qué velocidad llegó?",
+  ["¿Qué distancia recorrió durante el primer segundo y cuál durante el último?","Verifica que, en segundos sucesivos, las distancias recorridas guardan la proporción 1 : 3 : 5 : ..."],
+  F("y = y₀ + v₀·t + ½·g·t² → 0 = y₀ + ½·(−9,8)·"+s2+"² → y₀ = <b>"+R(h2)+" m</b>")+F("v = v₀ + g·t = 0 + (−9,8)·"+s2+" = <b>−"+R(g*s2)+" m/s</b>")+"<p>Análisis: primer segundo: ½·9,8 = "+R(.5*g)+" m. Último segundo: ½·9,8·(2·"+s2+" − 1) = "+R(.5*g*(2*s2-1))+" m. Cociente último / primero = "+(2*s2-1)+", que es el número impar que corresponde a ese segundo.</p>"],
+ ["Lanzamiento hacia arriba","Se lanza un balón hacia arriba con <b>"+a3+" m/s</b> desde el suelo. Calcula el tiempo de subida, la altura máxima y el tiempo total en el aire.",
+  ["En el punto más alto, ¿cuánto valen la velocidad y la aceleración? Explica por qué el balón no se queda ahí.","¿Con qué velocidad regresa al punto de lanzamiento? ¿Qué simetría observas?"],
+  F("v = v₀ + g·t → 0 = "+a3+" + (−9,8)·t → t = "+a3+" / 9,8 ≈ <b>"+R(a3/g)+" s</b> (subida)")+F("v² = v₀² + 2·g·(y − y₀) → 0 = "+a3+"² + 2·(−9,8)·(y − 0) → y = "+a3+"² / 19,6 ≈ <b>"+R(a3*a3/(2*g))+" m</b>")+F("t total = 2 · t subida ≈ <b>"+R(2*a3/g)+" s</b>")+"<p>Análisis: arriba v = 0 pero a = g = −9,8 m/s², por eso el movimiento cambia de sentido. Regresa con v = −"+a3+" m/s: la misma rapidez, hacia abajo, y el tiempo de bajada es igual al de subida.</p>"],
+ ["Posición y velocidad en el tiempo","Una pelota se lanza hacia arriba con <b>"+a4+" m/s</b> desde el suelo. ¿Cuáles son su altura y su velocidad a los 1 s y a los 3 s?",
+  ["Interpreta el signo de la velocidad en cada instante: ¿sube o baja?","¿En qué instante alcanza su altura máxima y cuál es esa altura?"],
+  F("t = 1 s: y = "+a4+"·1 + ½·(−9,8)·1² = <b>"+R(a4-4.9)+" m</b> · v = "+a4+" + (−9,8)·1 = <b>"+R(a4-9.8)+" m/s</b>")+F("t = 3 s: y = "+a4+"·3 + ½·(−9,8)·3² = <b>"+R(3*a4-44.1)+" m</b> · v = "+a4+" + (−9,8)·3 = <b>"+R(a4-29.4)+" m/s</b>")+"<p>Análisis: v positiva = sube; v negativa = baja. La altura máxima se da cuando v = 0: t = "+a4+" / 9,8 ≈ "+R(a4/g)+" s, con y = "+R(a4*a4/(2*g))+" m.</p>"],
+ ["Lanzamiento hacia abajo","Desde un edificio de <b>"+y5+" m</b> se lanza una pelota hacia abajo con <b>"+u5+" m/s</b>. ¿Con qué velocidad llega al suelo y cuánto tarda? (Cuidado con el signo de v₀.)",
+  ["¿Por qué en los cálculos la velocidad inicial se escribe con signo negativo?","¿Cuánto más rápido llega que si se hubiera soltado simplemente desde el reposo?"],
+  F("v² = v₀² + 2·g·(y − y₀) = (−"+u5+")² + 2·(−9,8)·(0 − "+y5+") = "+R(w5*w5)+" → <b>v = −"+R(w5)+" m/s</b>")+F("v = v₀ + g·t → −"+R(w5)+" = −"+u5+" + (−9,8)·t → t = ("+R(w5)+" − "+u5+") / 9,8 ≈ <b>"+R((w5-u5)/g)+" s</b>")+"<p>Análisis: v₀ es negativa porque apunta hacia abajo, contra el sentido positivo (arriba). Soltada desde el reposo llegaría con "+R(Math.sqrt(2*g*y5))+" m/s, es decir, "+R(w5-Math.sqrt(2*g*y5))+" m/s menos.</p>"],
+ ["¿Desde qué altura cayó?","Un objeto que se soltó llega al suelo con una rapidez de <b>"+w6+" m/s</b> (velocidad final v = −"+w6+" m/s). ¿Desde qué altura cayó y cuánto tardó?",
+  ["Si la rapidez de impacto se duplicara, ¿cuántas veces mayor sería la altura?","¿Qué ecuación usaste y por qué no necesitaste conocer el tiempo?"],
+  F("v² = v₀² + 2·g·(y − y₀) → (−"+w6+")² = 0 + 2·(−9,8)·(0 − y₀) → y₀ = "+w6+"² / 19,6 ≈ <b>"+R(w6*w6/(2*g))+" m</b>")+F("v = v₀ + g·t → −"+w6+" = (−9,8)·t → t = "+w6+" / 9,8 ≈ <b>"+R(w6/g)+" s</b>")+"<p>Análisis: como la altura depende de v², con el doble de rapidez es 4 veces mayor ("+R(4*w6*w6/(2*g))+" m). Se usó v² = v₀² + 2·g·(y − y₀), que relaciona velocidad y altura sin el tiempo.</p>"],
+ ["La Tierra frente a la Luna","Un objeto se suelta desde <b>"+h7+" m</b> de altura. Calcula el tiempo de caída en la Tierra (g = −9,8 m/s²) y en la Luna (g = −1,62 m/s²).",
+  ["¿Cuántas veces mayor es el tiempo de caída en la Luna? Relaciónalo con √(g Tierra / g Luna).","Explica por qué en 1971, en la Luna, un martillo y una pluma llegaron al suelo al mismo tiempo."],
+  F("Tierra: 0 = "+h7+" + ½·(−9,8)·t² → t = √(2·"+h7+" / 9,8) ≈ <b>"+R(tT)+" s</b>")+F("Luna: 0 = "+h7+" + ½·(−1,62)·t² → t = √(2·"+h7+" / 1,62) ≈ <b>"+R(tL)+" s</b>")+"<p>Análisis: "+R(tL)+" / "+R(tT)+" ≈ "+R(tL/tT)+", que coincide con √(9,8 / 1,62) ≈ "+R(Math.sqrt(9.8/1.62))+". En la Luna no hay aire, así que sobre la pluma solo actúa la gravedad, igual que sobre el martillo; ambos tienen la misma aceleración.</p>"],
+ ["Lanzamiento desde un balcón","Desde un balcón a <b>"+y8+" m</b> del suelo se lanza una pelota hacia arriba con <b>"+a8+" m/s</b>. Calcula la altura máxima respecto al suelo y el tiempo total hasta que toca el suelo.",
+  ["¿Con qué velocidad pasa de regreso por la altura del balcón y cuánto tiempo tardó en volver allí?","Esboza la gráfica v – t e indica qué área representa la subida y cuál la bajada."],
+  F("v² = v₀² + 2·g·(y − y₀) → 0 = "+a8+"² + 2·(−9,8)·(y − "+y8+") → y = "+y8+" + "+a8+"² / 19,6 ≈ <b>"+R(y8+a8*a8/(2*g))+" m</b>")+F("y = y₀ + v₀·t + ½·g·t² → 0 = "+y8+" + "+a8+"·t + ½·(−9,8)·t² → t = ("+a8+" + √("+a8+"² + 19,6·"+y8+")) / 9,8 ≈ <b>"+R(tf8)+" s</b>")+"<p>Análisis: vuelve a la altura del balcón con v = −"+a8+" m/s tras 2·v₀ / 9,8 ≈ "+R(2*a8/g)+" s. En la gráfica v – t la recta baja con pendiente g = −9,8; el área sobre el eje es la subida y el área bajo el eje es la bajada.</p>"]
+ ]}
+function dibuja(){
+ var d=$("cod").value.replace(/\D/g,""),o=$("ejs");
+ if(!d){o.innerHTML="<p><i>Escribe al menos un dígito de tu código o documento.</i></p>";return}
+ var n=parseInt(d.slice(-2),10),h="<div class='nota'>Tu número base: <b>"+n+"</b>. Resuelve en tu cuaderno, responde las preguntas de análisis y luego comprueba con la solución.</div>";
+ ejercicios(n).forEach(function(e,i){
+  h+="<div class='ej'><h3>Ejercicio "+(i+1)+". "+e[0]+"</h3><p>"+e[1]+"</p><div class='an'><b>Preguntas de análisis</b><ol><li>"+e[2].join("</li><li>")+"</li></ol></div><details><summary>Ver solución</summary>"+e[3]+"</details></div>"});
+ o.innerHTML=h}
+$("gen").addEventListener("click",dibuja);
+$("cod").addEventListener("keydown",function(e){if(e.key==="Enter")dibuja()});
+})();
+</script>
+</body>
+</html>
