@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ejemplos de movimiento armónico simple</title>
+</head>
+<body style="margin:0; background:#e5e0d8; overflow:hidden;">
+
+<!-- ===== INICIO DE LA ANIMACIÓN (copiar desde aquí) ===== -->
+<div class="mas-contenedor" style="width:100%;margin:0;">
+  <canvas id="mas-canvas" style="width:100%;height:auto;display:block;" aria-label="Ejemplos animados de movimiento armónico simple"></canvas>
+</div>
+<script>
+(function () {
+  // ---------------- AJUSTES ----------------
+  var SEGUNDOS_POR_ESCENA = 5;      // tiempo de cada ejemplo
+  var SEGUNDOS_FUNDIDO = 1.2;       // duración de la aparición y desaparición
+  var MOSTRAR_NOMBRES = true;       // nombre de cada ejemplo debajo del dibujo
+  var COLOR_TEXTO = '#26221e';      // color del título inferior
+  // -----------------------------------------
+
+  var cv = document.getElementById('mas-canvas');
+  var ctx = cv.getContext('2d');
+  var W = 640, H = 490, PISO = 414;
+  var TAU = Math.PI * 2;
+
+  function ajustar() {
+    var r = window.devicePixelRatio || 1;
+    var ancho = cv.clientWidth || W;
+    cv.width = ancho * r;
+    cv.height = ancho * (H / W) * r;
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  }
+  ajustar();
+  window.addEventListener('resize', ajustar);
+
+  // ================= GENERADORES DE TEXTURA Y RUIDO =================
+  // Mapa de micro-ruido para eliminar el acabado liso digital
+  function crearRuido(ancho, alto, alfaMax) {
+    var c = document.createElement('canvas');
+    c.width = ancho; c.height = alto;
+    var t = c.getContext('2d');
+    var img = t.createImageData(ancho, alto);
+    var d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var v = Math.random() > 0.5 ? 255 : 0;
+      d[i] = v; d[i+1] = v; d[i+2] = v;
+      d[i+3] = Math.floor(Math.random() * alfaMax);
+    }
+    t.putImageData(img, 0, 0);
+    return c;
+  }
+
+  // Madera procedural de alta densidad con anillos, poros y micro-relieve
+  function crearTexturaMadera(ancho, alto, vertical, tonos) {
+    var c = document.createElement('canvas');
+    c.width = ancho; c.height = alto;
+    var t = c.getContext('2d');
+
+    t.fillStyle = tonos.base;
+    t.fillRect(0, 0, ancho, alto);
+
+    var largo = vertical ? alto : ancho;
+    var corto = vertical ? ancho : alto;
+
+    // Bandas de crecimiento suaves
+    for (var b = 0; b < corto * 1.4; b++) {
+      var y0 = Math.random() * corto;
+      t.fillStyle = Math.random() < 0.5
+        ? 'rgba(' + tonos.oscura + ',0.045)'
+        : 'rgba(' + tonos.clara + ',0.04)';
+      if (vertical) t.fillRect(y0, 0, 2 + Math.random() * 5, largo);
+      else          t.fillRect(0, y0, largo, 2 + Math.random() * 5);
+    }
+
+    // Vetas fibrosas
+    for (var i = 0; i < corto * 4.2; i++) {
+      var pos = Math.random() * corto;
+      var amp = 0.6 + Math.random() * 3.0;
+      var frec = 0.003 + Math.random() * 0.011;
+      var fase = Math.random() * 15;
+      var esOscura = Math.random() < 0.65;
+
+      t.strokeStyle = esOscura
+        ? 'rgba(' + tonos.oscura + ',' + (0.05 + Math.random() * 0.22) + ')'
+        : 'rgba(' + tonos.clara + ',' + (0.04 + Math.random() * 0.13) + ')';
+      t.lineWidth = 0.25 + Math.random() * 1.3;
+
+      t.beginPath();
+      for (var s = 0; s <= largo; s += 3) {
+        var d = pos + Math.sin(s * frec + fase) * amp + Math.cos(s * frec * 2.9 + fase) * (amp * 0.32);
+        if (vertical) { s === 0 ? t.moveTo(d, s) : t.lineTo(d, s); }
+        else          { s === 0 ? t.moveTo(s, d) : t.lineTo(s, d); }
+      }
+      t.stroke();
+    }
+
+    // Poros microscópicos
+    t.fillStyle = 'rgba(' + tonos.oscura + ',0.32)';
+    for (var p = 0; p < (ancho * alto) / 32; p++) {
+      var px = Math.random() * ancho, py = Math.random() * alto;
+      if (vertical) t.fillRect(px, py, 0.6, 2.5 + Math.random() * 5);
+      else          t.fillRect(px, py, 2.5 + Math.random() * 5, 0.6);
+    }
+
+    // Nudos con distorsión radial
+    for (var k = 0; k < Math.floor(largo / 190); k++) {
+      var nx = Math.random() * ancho, ny = Math.random() * alto;
+      var gn = t.createRadialGradient(nx, ny, 0.5, nx, ny, 10);
+      gn.addColorStop(0, 'rgba(' + tonos.oscura + ',0.6)');
+      gn.addColorStop(0.45, 'rgba(' + tonos.oscura + ',0.22)');
+      gn.addColorStop(1, 'rgba(' + tonos.oscura + ',0)');
+      t.fillStyle = gn;
+      t.beginPath();
+      t.ellipse(nx, ny, vertical ? 3.2 : 10, vertical ? 10 : 3.2, 0, 0, TAU);
+      t.fill();
+    }
+    return c;
+  }
+
+  // Metal cepillado (anisotrópico)
+  function crearMetalCepillado(ancho, alto, vertical) {
+    var c = document.createElement('canvas');
+    c.width = ancho; c.height = alto;
+    var t = c.getContext('2d');
+    var n = vertical ? ancho : alto;
+    for (var i = 0; i < n * 2; i++) {
+      var pos = Math.random() * n;
+      t.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+      if (vertical) t.fillRect(pos, 0, 0.6, alto);
+      else          t.fillRect(0, pos, ancho, 0.6);
+    }
+    return c;
+  }
+
+  var roble   = { base: '#946030', oscura: '38, 17, 4',  clara: '232, 188, 132' };
+  var caoba   = { base: '#541e0d', oscura: '20, 4, 1',   clara: '170, 88, 52' };
+  var mesaTex = { base: '#c5b296', oscura: '85, 68, 48', clara: '248, 240, 226' };
+
+  var maderaH       = crearTexturaMadera(700, 60, false, roble);
+  var maderaV       = crearTexturaMadera(60, 480, true, roble);
+  var caobaV        = crearTexturaMadera(260, 480, true, caoba);
+  var caobaH        = crearTexturaMadera(300, 60, false, caoba);
+  var superficieTex = crearTexturaMadera(700, 90, false, mesaTex);
+  var cepilladoH    = crearMetalCepillado(200, 80, false);
+  var granoEscena   = crearRuido(320, 245, 7);
+
+  // ================= ENTORNO DE ESTUDIO EN PERSPECTIVA =================
+  function dibujarEntorno() {
+    // Pared con gradiente de luz de ventana lateral (arriba-izquierda) y viñeta sutil
+    var gPared = ctx.createRadialGradient(170, 75, 20, 320, 210, 520);
+    gPared.addColorStop(0, '#faf8f3');
+    gPared.addColorStop(0.55, '#ebe5db');
+    gPared.addColorStop(1, '#d4cbc0');
+    ctx.fillStyle = gPared;
+    ctx.fillRect(0, 0, W, PISO + 20);
+
+    // Moldura de pared / guardaescobas con relieve
+    var zocaloY = PISO + 6;
+    ctx.fillStyle = '#cfc6b8';
+    ctx.fillRect(0, zocaloY, W, 14);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.fillRect(0, zocaloY, W, 1.2);
+    ctx.fillStyle = 'rgba(50,40,30,0.25)';
+    ctx.fillRect(0, zocaloY + 13, W, 2);
+
+    // Plano horizontal de la mesa (profundidad en perspectiva)
+    var mesaTop = PISO + 20;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, mesaTop, W, H - mesaTop);
+    ctx.clip();
+    ctx.drawImage(superficieTex, 0, 0, W, H - mesaTop, 0, mesaTop, W, H - mesaTop);
+
+    // Iluminación sobre el tablero (más brillante cerca de la ventana, más cálida al frente)
+    var gMesa = ctx.createLinearGradient(0, mesaTop, 0, H);
+    gMesa.addColorStop(0, 'rgba(255, 252, 244, 0.52)');
+    gMesa.addColorStop(0.22, 'rgba(255, 255, 255, 0.12)');
+    gMesa.addColorStop(0.85, 'rgba(70, 55, 38, 0.18)');
+    gMesa.addColorStop(1, 'rgba(45, 34, 22, 0.35)');
+    ctx.fillStyle = gMesa;
+    ctx.fillRect(0, mesaTop, W, H - mesaTop);
+    ctx.restore();
+
+    // Bisel frontal iluminado de la mesa
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, mesaTop + 0.5); ctx.lineTo(W, mesaTop + 0.5); ctx.stroke();
+  }
+
+  // ================= BLOQUES DE CONSTRUCCIÓN 2.5D =================
+  function redondeado(x, y, a, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + a - r, y); ctx.quadraticCurveTo(x + a, y, x + a, y + r);
+    ctx.lineTo(x + a, y + h - r); ctx.quadraticCurveTo(x + a, y + h, x + a - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // Pieza de madera con cara superior en perspectiva (profundidad)
+  function bloqueMadera3D(tex, x, y, ancho, alto, prof, vertical, radio) {
+    radio = radio === undefined ? 2.5 : radio;
+
+    // 1. Sombra proyectada difusa sobre el fondo
+    ctx.save();
+    ctx.shadowColor = 'rgba(22, 12, 3, 0.36)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetX = 6;
+    ctx.shadowOffsetY = 7;
+    ctx.fillStyle = '#4a2810';
+    redondeado(x, y, ancho, alto, radio);
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Cara superior en perspectiva (si prof > 0)
+    if (prof > 0) {
+      var dx = prof * 0.45;
+      var dy = -prof * 0.55;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x + 1, y + 1);
+      ctx.lineTo(x + dx, y + dy);
+      ctx.lineTo(x + ancho + dx, y + dy);
+      ctx.lineTo(x + ancho - 1, y + 1);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.drawImage(tex, 0, 0, Math.min(ancho + dx, tex.width), Math.min(20, tex.height), x, y + dy, ancho + dx, -dy + 2);
+      // Luz cenital sobre la cara superior
+      var gTop = ctx.createLinearGradient(0, y + dy, 0, y);
+      gTop.addColorStop(0, 'rgba(255, 242, 215, 0.45)');
+      gTop.addColorStop(1, 'rgba(255, 232, 195, 0.25)');
+      ctx.fillStyle = gTop;
+      ctx.fillRect(x, y + dy, ancho + dx, -dy + 2);
+      ctx.restore();
+
+      // Cara lateral derecha en perspectiva
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x + ancho - 0.5, y + 0.5);
+      ctx.lineTo(x + ancho + dx, y + dy);
+      ctx.lineTo(x + ancho + dx, y + alto + dy);
+      ctx.lineTo(x + ancho - 0.5, y + alto - 0.5);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(tex, 0, 0, Math.min(20, tex.width), Math.min(alto + Math.abs(dy), tex.height), x + ancho - 1, y + dy, dx + 2, alto - dy);
+      ctx.fillStyle = 'rgba(20, 8, 0, 0.48)';
+      ctx.fillRect(x + ancho - 1, y + dy, dx + 2, alto - dy);
+      ctx.restore();
+
+      // Contorno sutil del volumen 3D
+      ctx.strokeStyle = 'rgba(35, 15, 4, 0.45)';
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(x + 1, y + 0.5);
+      ctx.lineTo(x + dx, y + dy);
+      ctx.lineTo(x + ancho + dx, y + dy);
+      ctx.lineTo(x + ancho + dx, y + alto + dy);
+      ctx.lineTo(x + ancho - 0.5, y + alto - 0.5);
+      ctx.stroke();
+    }
+
+    // 3. Cara frontal principal
+    ctx.save();
+    redondeado(x, y, ancho, alto, radio);
+    ctx.clip();
+    ctx.drawImage(tex, 0, 0, Math.min(ancho, tex.width), Math.min(alto, tex.height), x, y, ancho, alto);
+
+    var gv = vertical ? ctx.createLinearGradient(x, 0, x + ancho, 0)
+                      : ctx.createLinearGradient(0, y, 0, y + alto);
+    gv.addColorStop(0, 'rgba(255, 240, 210, 0.36)');
+    gv.addColorStop(0.15, 'rgba(255, 235, 200, 0.10)');
+    gv.addColorStop(0.6, 'rgba(0, 0, 0, 0)');
+    gv.addColorStop(1, 'rgba(18, 6, 0, 0.48)');
+    ctx.fillStyle = gv;
+    ctx.fillRect(x, y, ancho, alto);
+
+    // Reflejo especular satinado
+    var gb = ctx.createLinearGradient(x, y, x + ancho, y + alto);
+    gb.addColorStop(0, 'rgba(255,255,255,0)');
+    gb.addColorStop(0.44, 'rgba(255,255,255,0.08)');
+    gb.addColorStop(0.5, 'rgba(255,255,255,0.14)');
+    gb.addColorStop(0.56, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gb;
+    ctx.fillRect(x, y, ancho, alto);
+    ctx.restore();
+
+    // Filo biselado iluminado en el borde frontal superior
+    ctx.strokeStyle = 'rgba(255, 238, 205, 0.5)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(x + radio, y + 0.6);
+    ctx.lineTo(x + ancho - radio, y + 0.6);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(32, 12, 2, 0.6)';
+    ctx.lineWidth = 0.85;
+    redondeado(x + 0.4, y + 0.4, ancho - 0.8, alto - 0.8, radio);
+    ctx.stroke();
+  }
+
+  function tornillo(x, y, r) {
+    // Avellanado / oclusión en la madera
+    ctx.fillStyle = 'rgba(18, 8, 1, 0.5)';
+    ctx.beginPath(); ctx.arc(x + 0.6, y + 0.8, r + 1.2, 0, TAU); ctx.fill();
+
+    var gt = ctx.createRadialGradient(x - r * 0.38, y - r * 0.38, r * 0.08, x, y, r);
+    gt.addColorStop(0, '#ffffff');
+    gt.addColorStop(0.32, '#d5dade');
+    gt.addColorStop(0.78, '#626870');
+    gt.addColorStop(1, '#23272b');
+    ctx.fillStyle = gt;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+
+    // Cruz Phillips con micro-brillo
+    ctx.strokeStyle = 'rgba(20, 22, 25, 0.85)';
+    ctx.lineWidth = Math.max(0.8, r * 0.28);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.55, y - r * 0.2); ctx.lineTo(x + r * 0.55, y + r * 0.2);
+    ctx.moveTo(x - r * 0.2, y + r * 0.55); ctx.lineTo(x + r * 0.2, y - r * 0.55);
+    ctx.stroke();
+  }
+
+  function metalH(x, y, a, h) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+    var g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, '#44494f');
+    g.addColorStop(0.2, '#e6eaee');
+    g.addColorStop(0.36, '#ffffff');
+    g.addColorStop(0.55, '#868d96');
+    g.addColorStop(0.86, '#34393e');
+    g.addColorStop(1, '#686e75');
+    ctx.fillStyle = g;
+    redondeado(x, y, a, h, Math.min(h, a) / 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function metalV(x, y, a, h) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 4; ctx.shadowOffsetX = 2;
+    var g = ctx.createLinearGradient(x, 0, x + a, 0);
+    g.addColorStop(0, '#44494f');
+    g.addColorStop(0.24, '#e6eaee');
+    g.addColorStop(0.38, '#ffffff');
+    g.addColorStop(0.58, '#868d96');
+    g.addColorStop(0.88, '#34393e');
+    g.addColorStop(1, '#686e75');
+    ctx.fillStyle = g;
+    redondeado(x, y, a, h, Math.min(h, a) / 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function cuerda(x1, y1, x2, y2) {
+    var dx = x2 - x1, dy = y2 - y1, lg = Math.hypot(dx, dy);
+    var ux = dx / lg, uy = dy / lg, nx = -uy, ny = ux;
+
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(0,0,0,0.14)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(x1 + 4, y1 + 2); ctx.lineTo(x2 + 4, y2 + 2); ctx.stroke();
+
+    ctx.strokeStyle = '#362a1d';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(240, 226, 200, 0.88)';
+    ctx.lineWidth = 0.85;
+    for (var s = 0; s < lg; s += 3.2) {
+      var ax = x1 + ux * s, ay = y1 + uy * s;
+      ctx.beginPath();
+      ctx.moveTo(ax - nx * 0.85, ay - ny * 0.85);
+      ctx.lineTo(ax + ux * 2.1 + nx * 0.85, ay + uy * 2.1 + ny * 0.85);
+      ctx.stroke();
+    }
+  }
+
+  // Esfera de acero inoxidable con mapeo esférico de entorno real (HDRI simulado)
+  function esferaAcero(bx, by, R) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(bx, by, R, 0, TAU); ctx.clip();
+
+    // 1. Cúpula superior clara (reflejo de pared y techo)
+    var gCielo = ctx.createRadialGradient(bx - R * 0.3, by - R * 0.35, R * 0.04, bx, by, R * 1.05);
+    gCielo.addColorStop(0, '#ffffff');
+    gCielo.addColorStop(0.25, '#dce1e7');
+    gCielo.addColorStop(0.6, '#717984');
+    gCielo.addColorStop(0.88, '#23282e');
+    gCielo.addColorStop(1, '#525b65');
+    ctx.fillStyle = gCielo;
+    ctx.fillRect(bx - R, by - R, 2 * R, 2 * R);
+
+    // 2. Reflejo curvo de la base de madera y mesa (parte inferior de la esfera)
+    var gMaderaRef = ctx.createLinearGradient(0, by - R * 0.05, 0, by + R);
+    gMaderaRef.addColorStop(0, 'rgba(115, 72, 34, 0)');
+    gMaderaRef.addColorStop(0.26, 'rgba(130, 82, 40, 0.48)');
+    gMaderaRef.addColorStop(0.65, 'rgba(68, 38, 14, 0.62)');
+    gMaderaRef.addColorStop(1, 'rgba(30, 16, 5, 0.78)');
+    ctx.fillStyle = gMaderaRef;
+    ctx.beginPath();
+    ctx.ellipse(bx, by + R * 0.5, R * 1.18, R * 0.68, 0, 0, TAU);
+    ctx.fill();
+
+    // 3. Línea de horizonte deformada por la curvatura esférica
+    ctx.strokeStyle = 'rgba(255, 250, 238, 0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(bx, by + R * 0.04, R * 0.97, R * 0.16, 0, 0, Math.PI);
+    ctx.stroke();
+
+    // 4. Silueta oscura reflejada del marco/entorno
+    ctx.fillStyle = 'rgba(20, 24, 28, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(bx + R * 0.45, by, R * 0.15, R * 0.85, 0.15, 0, TAU);
+    ctx.fill();
+
+    // 5. Luz Fresnel rasante en todo el perímetro
+    var gFresnel = ctx.createRadialGradient(bx, by, R * 0.78, bx, by, R);
+    gFresnel.addColorStop(0, 'rgba(255,255,255,0)');
+    gFresnel.addColorStop(1, 'rgba(235, 242, 250, 0.52)');
+    ctx.fillStyle = gFresnel;
+    ctx.fillRect(bx - R, by - R, 2 * R, 2 * R);
+    ctx.restore();
+
+    // 6. Reflejo especular principal (softbox / ventana de estudio)
+    var gSpec = ctx.createRadialGradient(bx - R * 0.36, by - R * 0.4, 0, bx - R * 0.36, by - R * 0.4, R * 0.42);
+    gSpec.addColorStop(0, 'rgba(255,255,255,1)');
+    gSpec.addColorStop(0.28, 'rgba(255,255,255,0.9)');
+    gSpec.addColorStop(0.62, 'rgba(255,255,255,0.18)');
+    gSpec.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gSpec;
+    ctx.beginPath();
+    ctx.ellipse(bx - R * 0.36, by - R * 0.4, R * 0.33, R * 0.21, -0.55, 0, TAU);
+    ctx.fill();
+
+    // 7. Destello secundario (luz de relleno)
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.beginPath();
+    ctx.arc(bx + R * 0.44, by + R * 0.32, R * 0.075, 0, TAU);
+    ctx.fill();
+
+    // Contorno micrométrico
+    ctx.strokeStyle = 'rgba(15, 18, 22, 0.7)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.arc(bx, by, R - 0.4, 0, TAU); ctx.stroke();
+  }
+
+  function argolla(x, y, ang) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(-ang);
+    var ga = ctx.createLinearGradient(-4, 0, 4, 0);
+    ga.addColorStop(0, '#363b40'); ga.addColorStop(0.45, '#f5f8fa'); ga.addColorStop(1, '#363b40');
+    ctx.fillStyle = ga;
+    redondeado(-3.5, -2, 7, 6, 1.5); ctx.fill();
+    ctx.strokeStyle = ga; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(0, -5.5, 3.2, 4.2, 0, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Sombra dual sobre la base del aparato (umbra + penumbra)
+  function sombraSobreBase(x, pisoY, ancho, alto) {
+    var esc = Math.max(0.32, 1 - alto / 260);
+    ctx.save();
+    ctx.filter = 'blur(' + (3 + alto / 24) + 'px)';
+    ctx.fillStyle = 'rgba(20, 10, 2, ' + (0.45 * esc) + ')';
+    ctx.beginPath();
+    ctx.ellipse(x + 7, pisoY + 2, ancho * esc + 7, 4.5 * esc + 1, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Oclusión ambiental de contacto sobre la mesa
+  function sombraContactoMesa(cx, ancho) {
+    ctx.save();
+    ctx.filter = 'blur(7px)';
+    ctx.fillStyle = 'rgba(18, 12, 6, 0.36)';
+    ctx.beginPath();
+    ctx.ellipse(cx + 6, PISO + 28, ancho + 6, 12, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(12, 6, 1, 0.62)';
+    ctx.beginPath();
+    ctx.ellipse(cx + 2, PISO + 26, ancho * 0.94, 4.2, 0, 0, TAU);
+    ctx.fill();
+  }
+
+  // Marco de madera de laboratorio en perspectiva 2.5D
+  function marco() {
+    sombraContactoMesa(W / 2, 264);
+
+    // Base con grosor en perspectiva (profundidad 14px)
+    bloqueMadera3D(maderaH, 60, PISO, W - 120, 26, 14, false, 3);
+
+    // Postes verticales con grosor lateral 3D
+    bloqueMadera3D(maderaV, 92, 52, 18, PISO - 52, 8, true, 2);
+    bloqueMadera3D(maderaV, W - 110, 52, 18, PISO - 52, 8, true, 2);
+
+    // Oclusión ambiental en las uniones de los postes con la base
+    ctx.fillStyle = 'rgba(22, 8, 1, 0.5)';
+    ctx.fillRect(90, PISO - 2, 24, 3);
+    ctx.fillRect(W - 112, PISO - 2, 24, 3);
+
+    // Viga superior con cara superior visible
+    bloqueMadera3D(maderaH, 78, 40, W - 156, 24, 12, false, 3);
+
+    // Sombra proyectada de la viga sobre los postes
+    ctx.fillStyle = 'rgba(18, 6, 0, 0.45)';
+    ctx.fillRect(92, 64, 21, 6);
+    ctx.fillRect(W - 110, 64, 21, 6);
+
+    tornillo(101, PISO + 13, 3.6); tornillo(W - 101, PISO + 13, 3.6);
+    tornillo(101, 52, 3.6);        tornillo(W - 101, 52, 3.6);
+  }
+
+  function placaPivote(px) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
+    var gp = ctx.createLinearGradient(px - 17, 0, px + 17, 0);
+    gp.addColorStop(0, '#44494f');
+    gp.addColorStop(0.32, '#f2f5f8');
+    gp.addColorStop(0.55, '#aeb5bd');
+    gp.addColorStop(1, '#34393e');
+    ctx.fillStyle = gp;
+    redondeado(px - 17, 61, 34, 9, 2);
+    ctx.fill();
+    ctx.restore();
+    tornillo(px - 10.5, 65.5, 2.3);
+    tornillo(px + 10.5, 65.5, 2.3);
+  }
+
+  function eje(px, py) {
+    var ge = ctx.createRadialGradient(px - 1.5, py - 1.5, 0.5, px, py, 5.5);
+    ge.addColorStop(0, '#ffffff'); ge.addColorStop(0.45, '#aeb5bd'); ge.addColorStop(1, '#272b30');
+    ctx.fillStyle = ge;
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, TAU); ctx.fill();
+  }
+
+  function resorte(x1, y1, x2, y2, r, vueltas) {
+    var dx = x2 - x1, dy = y2 - y1, lg = Math.hypot(dx, dy);
+    var ux = dx / lg, uy = dy / lg, nx = -uy, ny = ux;
+    var punta = 14, util = lg - 2 * punta, M = vueltas * 32;
+    var pts = [];
+
+    for (var k = 0; k <= M; k++) {
+      var f = k / M, a = TAU * vueltas * f;
+      var amp = r * Math.min(1, f * 8, (1 - f) * 8);
+      var a2 = punta + f * util + Math.cos(a) * amp * 0.28;
+      var o = Math.sin(a) * amp;
+      pts.push([x1 + ux * a2 + nx * o, y1 + uy * a2 + ny * o, Math.cos(a)]);
+    }
+
+    ctx.lineCap = 'round';
+    // Espiras traseras
+    for (var i = 1; i < pts.length; i++) {
+      if (pts[i][2] < 0) {
+        ctx.strokeStyle = '#33383d';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(pts[i-1][0], pts[i-1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+      }
+    }
+
+    function tramo(ax, ay, bx, by) {
+      ctx.strokeStyle = '#282d32'; ctx.lineWidth = 3.8;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.strokeStyle = '#e0e5ea'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    }
+    tramo(x1, y1, pts[0][0], pts[0][1]);
+    tramo(pts[pts.length - 1][0], pts[pts.length - 1][1], x2, y2);
+
+    // Espiras delanteras
+    for (var j = 1; j < pts.length; j++) {
+      if (pts[j][2] >= 0) {
+        var p0 = pts[j-1], p1 = pts[j];
+        ctx.strokeStyle = '#1f2327'; ctx.lineWidth = 4.0;
+        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+
+        var l = Math.round(145 + 102 * p1[2]);
+        ctx.strokeStyle = 'rgb(' + l + ',' + (l + 3) + ',' + (l + 8) + ')';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+      }
+    }
+    // Filo especular
+    for (var m = 1; m < pts.length; m++) {
+      if (pts[m][2] > 0.52) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(pts[m-1][0] - nx * 0.8, pts[m-1][1] - ny * 0.8);
+        ctx.lineTo(pts[m][0] - nx * 0.8, pts[m][1] - ny * 0.8);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Pesa calibrada de latón con textura cepillada
+  function pesaLaton(cx, top, ancho, alto) {
+    var x = cx - ancho / 2;
+
+    ctx.strokeStyle = '#b8bec6'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(cx, top - 12); ctx.lineTo(cx, top); ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, top); ctx.lineTo(x, top + alto);
+    ctx.ellipse(cx, top + alto, ancho / 2, 6.5, 0, Math.PI, 0, true);
+    ctx.lineTo(x + ancho, top);
+    ctx.closePath();
+    ctx.clip();
+
+    var g = ctx.createLinearGradient(x, 0, x + ancho, 0);
+    g.addColorStop(0, '#472d06');
+    g.addColorStop(0.14, '#ba8828');
+    g.addColorStop(0.28, '#fff2be');
+    g.addColorStop(0.42, '#d8a83e');
+    g.addColorStop(0.72, '#855812');
+    g.addColorStop(0.9, '#b8862a');
+    g.addColorStop(1, '#362104');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, top, ancho, alto + 8);
+
+    // Micro-cepillado horizontal del torno
+    ctx.drawImage(cepilladoH, x, top, ancho, alto + 8);
+    ctx.restore();
+
+    // Ranuras de calibración
+    [0.28, 0.72].forEach(function (pos) {
+      ctx.strokeStyle = 'rgba(40, 22, 2, 0.7)'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.ellipse(cx, top + alto * pos, ancho / 2, 6.5, 0, 0, Math.PI); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 245, 210, 0.5)';
+      ctx.beginPath(); ctx.ellipse(cx, top + alto * pos + 1.4, ancho / 2, 6.5, 0, 0, Math.PI); ctx.stroke();
+    });
+
+    // Tapa superior
+    var gt = ctx.createLinearGradient(x, top - 6, x + ancho, top + 6);
+    gt.addColorStop(0, '#fce6a2'); gt.addColorStop(0.5, '#cfa03c'); gt.addColorStop(1, '#754d10');
+    ctx.fillStyle = gt;
+    ctx.beginPath(); ctx.ellipse(cx, top, ancho / 2, 6.5, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(50, 26, 3, 0.6)'; ctx.lineWidth = 0.8; ctx.stroke();
+
+    // Argolla superior
+    ctx.strokeStyle = '#d6a844'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx, top - 2, 5, 2.5, 0, Math.PI, TAU); ctx.stroke();
+  }
+
+  // ================= ESCENAS =================
+
+  // 1. Péndulo simple
+  var p = { th: 0, w: 0 };
+  function iniciarPendulo() { p.th = 30 * Math.PI / 180; p.w = 0; }
+  function avanzarPendulo(dt) {
+    var g = 9.81, L = 1.0;
+    function a(t) { return -(g / L) * Math.sin(t); }
+    for (var i = 0; i < 8; i++) {
+      var h = dt / 8;
+      var k1t = p.w,           k1w = a(p.th);
+      var k2t = p.w + k1w*h/2, k2w = a(p.th + k1t*h/2);
+      var k3t = p.w + k2w*h/2, k3w = a(p.th + k2t*h/2);
+      var k4t = p.w + k3w*h,   k4w = a(p.th + k3t*h);
+      p.th += h/6 * (k1t + 2*k2t + 2*k3t + k4t);
+      p.w  += h/6 * (k1w + 2*k2w + 2*k3w + k4w);
+    }
+  }
+  function escenaPendulo() {
+    var px = W / 2, py = 66, largo = 280, R = 26;
+    var sx = Math.sin(p.th), cy = Math.cos(p.th);
+    var bx = px + (largo + R) * sx, by = py + (largo + R) * cy;
+    marco();
+    sombraSobreBase(bx, PISO, R * 1.15, PISO - (by + R));
+    placaPivote(px);
+    cuerda(px, py, px + (largo - 7) * sx, py + (largo - 7) * cy);
+    eje(px, py);
+    argolla(px + (largo - 2) * sx, py + (largo - 2) * cy, p.th);
+    esferaAcero(bx, by, R);
+  }
+
+  // 2. Masa colgada de un resorte
+  function escenaResorteVertical(t) {
+    var px = W / 2, py = 66;
+    var periodo = 1.1, A = 48, equilibrio = 215;
+    var largo = equilibrio + A * Math.cos(TAU * t / periodo);
+    var top = py + largo + 12;
+    marco();
+    sombraSobreBase(px, PISO, 30, PISO - (top + 70));
+    placaPivote(px);
+    resorte(px, py, px, py + largo, 17, 13);
+    eje(px, py);
+    pesaLaton(px, top, 52, 64);
+  }
+
+  // 3. Reloj de péndulo de caoba en 2.5D
+  function escenaReloj(t) {
+    var cx = W / 2, ang = 0.13 * Math.sin(TAU * t / 2);
+    sombraContactoMesa(cx, 122);
+
+    // Pedestal escalonado 3D
+    bloqueMadera3D(caobaH, cx - 96, 412, 192, 26, 12, false, 3);
+    bloqueMadera3D(caobaH, cx - 88, 402, 176, 12, 10, false, 2);
+
+    // Caja principal con profundidad 3D
+    bloqueMadera3D(caobaV, cx - 80, 170, 160, 234, 14, true, 2);
+
+    // Interior oscuro de la vitrina
+    var vx = cx - 52, vy = 194, va = 104, vh = 194;
+    var gi = ctx.createLinearGradient(vx, 0, vx + va, 0);
+    gi.addColorStop(0, '#0f0603'); gi.addColorStop(0.5, '#29150a'); gi.addColorStop(1, '#0b0402');
+    ctx.fillStyle = gi;
+    redondeado(vx, vy, va, vh, 3);
+    ctx.fill();
+
+    // Péndulo y mecanismos internos
+    ctx.save();
+    redondeado(vx, vy, va, vh, 3);
+    ctx.clip();
+
+    // Pesas cilíndricas colgantes decorativas al fondo de la caja
+    [-26, 26].forEach(function (ox) {
+      ctx.strokeStyle = 'rgba(180, 145, 70, 0.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx + ox, vy); ctx.lineTo(cx + ox, vy + 75); ctx.stroke();
+      var gw = ctx.createLinearGradient(cx + ox - 6, 0, cx + ox + 6, 0);
+      gw.addColorStop(0, '#3a2406'); gw.addColorStop(0.4, '#b88c32'); gw.addColorStop(1, '#261703');
+      ctx.fillStyle = gw;
+      ctx.fillRect(cx + ox - 6, vy + 55, 12, 48);
+    });
+
+    var pvx = cx, pvy = 150, Lp = 200;
+    var bx = pvx + Lp * Math.sin(ang), by = pvy + Lp * Math.cos(ang);
+
+    // Sombra profunda del péndulo sobre el fondo de madera oscura
+    ctx.save();
+    ctx.translate(pvx + 9, pvy + 5); ctx.rotate(-ang);
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(-3, 0, 6, Lp);
+    ctx.beginPath(); ctx.arc(0, Lp, 26, 0, TAU); ctx.fill();
+    ctx.restore();
+
+    // Varilla y lenteja de latón
+    ctx.save();
+    ctx.translate(pvx, pvy); ctx.rotate(-ang);
+    var gv = ctx.createLinearGradient(-2.5, 0, 2.5, 0);
+    gv.addColorStop(0, '#54370a'); gv.addColorStop(0.45, '#fce8a6'); gv.addColorStop(1, '#54370a');
+    ctx.fillStyle = gv; ctx.fillRect(-2.5, 0, 5, Lp);
+    ctx.restore();
+
+    var gd = ctx.createRadialGradient(bx - 8, by - 9, 2, bx, by, 26);
+    gd.addColorStop(0, '#fffce8');
+    gd.addColorStop(0.28, '#efc660');
+    gd.addColorStop(0.75, '#875c12');
+    gd.addColorStop(1, '#3f2804');
+    ctx.fillStyle = gd;
+    ctx.beginPath(); ctx.arc(bx, by, 25, 0, TAU); ctx.fill();
+
+    ctx.strokeStyle = 'rgba(60, 36, 3, 0.78)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(bx, by, 18, 0, TAU); ctx.stroke();
+
+    // Reflejo de ventana en el cristal de la puerta
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.beginPath();
+    ctx.moveTo(vx + 8, vy); ctx.lineTo(vx + 36, vy);
+    ctx.lineTo(vx - 12, vy + vh); ctx.lineTo(vx - 40, vy + vh);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.beginPath();
+    ctx.moveTo(vx + 52, vy); ctx.lineTo(vx + 62, vy);
+    ctx.lineTo(vx + 14, vy + vh); ctx.lineTo(vx + 4, vy + vh);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Marco biselado de latón de la vitrina
+    ctx.strokeStyle = '#d6af54'; ctx.lineWidth = 3;
+    redondeado(vx, vy, va, vh, 3); ctx.stroke();
+    ctx.strokeStyle = 'rgba(55, 34, 5, 0.85)'; ctx.lineWidth = 1;
+    redondeado(vx - 2, vy - 2, va + 4, vh + 4, 4); ctx.stroke();
+
+    // Corona arqueada con lateral 3D
+    ctx.save();
+    ctx.shadowColor = 'rgba(18, 6, 0, 0.42)'; ctx.shadowBlur = 12; ctx.shadowOffsetX = 5; ctx.shadowOffsetY = 6;
+    ctx.beginPath();
+    ctx.moveTo(cx - 94, 174); ctx.lineTo(cx - 94, 52);
+    ctx.quadraticCurveTo(cx - 94, 8, cx, 8);
+    ctx.quadraticCurveTo(cx + 94, 8, cx + 94, 52);
+    ctx.lineTo(cx + 94, 174); ctx.closePath();
+    ctx.fillStyle = '#541e0d'; ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx - 94, 174); ctx.lineTo(cx - 94, 52);
+    ctx.quadraticCurveTo(cx - 94, 8, cx, 8);
+    ctx.quadraticCurveTo(cx + 94, 8, cx + 94, 52);
+    ctx.lineTo(cx + 94, 174); ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(caobaV, 0, 0, 188, 170, cx - 94, 8, 188, 170);
+    var gh = ctx.createLinearGradient(cx - 94, 0, cx + 94, 0);
+    gh.addColorStop(0, 'rgba(255,220,180,0.32)');
+    gh.addColorStop(0.12, 'rgba(255,220,180,0.06)');
+    gh.addColorStop(0.7, 'rgba(0,0,0,0)');
+    gh.addColorStop(1, 'rgba(15,4,0,0.58)');
+    ctx.fillStyle = gh; ctx.fillRect(cx - 94, 8, 188, 170);
+    ctx.restore();
+
+    // Cornisa intermedia con relieve 3D
+    bloqueMadera3D(caobaH, cx - 102, 166, 204, 12, 10, false, 2);
+
+    // Bisel dorado y esfera porcelanizada
+    var fy = 96, fr = 64;
+    var gbz = ctx.createRadialGradient(cx - 22, fy - 24, 4, cx, fy, fr + 8);
+    gbz.addColorStop(0, '#fff9da'); gbz.addColorStop(0.55, '#cfa649'); gbz.addColorStop(1, '#593b08');
+    ctx.fillStyle = gbz;
+    ctx.beginPath(); ctx.arc(cx, fy, fr + 7.5, 0, TAU); ctx.fill();
+
+    var gf = ctx.createRadialGradient(cx - 14, fy - 16, 5, cx, fy, fr);
+    gf.addColorStop(0, '#ffffff'); gf.addColorStop(0.78, '#f4ecda'); gf.addColorStop(1, '#d4c5a3');
+    ctx.fillStyle = gf;
+    ctx.beginPath(); ctx.arc(cx, fy, fr, 0, TAU); ctx.fill();
+
+    ctx.strokeStyle = '#241b14';
+    for (var m = 0; m < 60; m++) {
+      var a = m * TAU / 60, largoM = (m % 5 === 0) ? 7 : 3.5;
+      ctx.lineWidth = (m % 5 === 0) ? 1.8 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.sin(a) * (fr - 4), fy - Math.cos(a) * (fr - 4));
+      ctx.lineTo(cx + Math.sin(a) * (fr - 4 - largoM), fy - Math.cos(a) * (fr - 4 - largoM));
+      ctx.stroke();
+    }
+    var romanos = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+    ctx.fillStyle = '#241b14';
+    ctx.font = '11px Georgia, "Times New Roman", serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (var n = 0; n < 12; n++) {
+      var an = n * TAU / 12;
+      ctx.fillText(romanos[n], cx + Math.sin(an) * (fr - 20), fy - Math.cos(an) * (fr - 20));
+    }
+
+    var ahora = new Date();
+    var seg = ahora.getSeconds(), min = ahora.getMinutes() + seg / 60, hor = (ahora.getHours() % 12) + min / 60;
+    function manecilla(angulo, largoH, ancho, color) {
+      ctx.save();
+      ctx.translate(cx, fy); ctx.rotate(angulo);
+      ctx.shadowColor = 'rgba(0,0,0,0.32)'; ctx.shadowBlur = 3; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 2;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(-ancho / 2, 9); ctx.lineTo(-ancho / 4, -largoH);
+      ctx.lineTo(0, -largoH - 3); ctx.lineTo(ancho / 4, -largoH); ctx.lineTo(ancho / 2, 9);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    manecilla(hor * TAU / 12, 31, 5.2, '#1a120d');
+    manecilla(min * TAU / 60, 47, 3.8, '#1a120d');
+    manecilla(seg * TAU / 60, 52, 1.4, '#8f1d12');
+
+    ctx.fillStyle = '#d4ad52';
+    ctx.beginPath(); ctx.arc(cx, fy, 4, 0, TAU); ctx.fill();
+
+    // Cristal abombado
+    ctx.fillStyle = 'rgba(255,255,255,0.24)';
+    ctx.beginPath(); ctx.ellipse(cx - 22, fy - 26, 30, 14, -0.6, 0, TAU); ctx.fill();
+    tornillo(cx, 16, 4);
+  }
+
+  // 4. Péndulo de Newton en perspectiva 2.5D
+  function escenaNewton(t) {
+    var n = 5, R = 22, sep = 2 * R + 0.4, cx = W / 2;
+    var ytras = 70, yfrente = 92, pivY = 82, Lp = 230;
+    var periodo = 1.2, A = 0.55;
+    var fi = A * Math.sin(TAU * t / periodo - Math.PI / 2);
+
+    sombraContactoMesa(cx, 240);
+    bloqueMadera3D(maderaH, 90, PISO, W - 180, 26, 14, false, 3);
+
+    // Estructura trasera
+    metalV(128, ytras, 8, PISO - ytras);
+    metalV(W - 136, ytras, 8, PISO - ytras);
+    metalH(128, ytras - 4, W - 256, 8);
+
+    var angs = [0, 0, 0, 0, 0];
+    if (fi < 0) angs[0] = fi; else angs[n - 1] = fi;
+
+    var bolas = [];
+    for (var j = 0; j < n; j++) {
+      var x0 = cx + (j - (n - 1) / 2) * sep;
+      bolas.push([x0 + Lp * Math.sin(angs[j]), pivY + Lp * Math.cos(angs[j]), x0]);
+    }
+
+    for (var s = 0; s < n; s++) {
+      sombraSobreBase(bolas[s][0], PISO, R, PISO - (bolas[s][1] + R));
+    }
+
+    // Hilos posteriores
+    ctx.strokeStyle = 'rgba(50, 50, 50, 0.55)'; ctx.lineWidth = 0.9;
+    for (var k = 0; k < n; k++) {
+      ctx.beginPath(); ctx.moveTo(bolas[k][2], ytras); ctx.lineTo(bolas[k][0], bolas[k][1] - R + 1); ctx.stroke();
+    }
+
+    // Esferas de acero
+    for (var b = 0; b < n; b++) esferaAcero(bolas[b][0], bolas[b][1], R);
+
+    // Hilos frontales y ojales
+    ctx.strokeStyle = 'rgba(28, 28, 28, 0.85)'; ctx.lineWidth = 1.1;
+    for (var f = 0; f < n; f++) {
+      ctx.beginPath(); ctx.moveTo(bolas[f][2], yfrente); ctx.lineTo(bolas[f][0], bolas[f][1] - R + 1); ctx.stroke();
+      ctx.fillStyle = '#bcc2c9';
+      ctx.beginPath(); ctx.arc(bolas[f][0], bolas[f][1] - R + 1, 2, 0, TAU); ctx.fill();
+    }
+
+    // Estructura frontal
+    metalV(112, yfrente, 9, PISO - yfrente + 4);
+    metalV(W - 121, yfrente, 9, PISO - yfrente + 4);
+    metalH(112, yfrente - 5, W - 224, 10);
+    tornillo(116, yfrente, 3.2); tornillo(W - 116, yfrente, 3.2);
+  }
+
+  // 5. Carrito dinámico sobre riel de aluminio con escala
+  function escenaResorteHorizontal(t) {
+    var periodo = 1.3, A = 70, eq = 330;
+    var xc = eq + A * Math.cos(TAU * t / periodo);
+    var mesaY = 330;
+
+    sombraContactoMesa(89, 26);
+    sombraContactoMesa(W - 89, 26);
+
+    // Mesa de laboratorio en 2.5D
+    bloqueMadera3D(maderaH, 50, mesaY, W - 100, 22, 12, false, 3);
+    bloqueMadera3D(maderaV, 80, mesaY + 20, 18, PISO + 20 - mesaY - 20, 8, true, 2);
+    bloqueMadera3D(maderaV, W - 98, mesaY + 20, 18, PISO + 20 - mesaY - 20, 8, true, 2);
+
+    // Riel de aluminio extruido con escala milimetrada
+    var rielX = 80, rielW = W - 135, rielY = mesaY - 6;
+    metalH(rielX, rielY, rielW, 6);
+    ctx.strokeStyle = 'rgba(40,45,50,0.6)'; ctx.lineWidth = 0.7;
+    for (var rx = rielX + 10; rx < rielX + rielW - 10; rx += 8) {
+      var hTick = (rx % 40 === 0) ? 3.5 : 2;
+      ctx.beginPath(); ctx.moveTo(rx, rielY + 1); ctx.lineTo(rx, rielY + 1 + hTick); ctx.stroke();
+    }
+
+    // Tope vertical izquierdo en 2.5D
+    bloqueMadera3D(maderaV, 58, 200, 22, mesaY - 200, 10, true, 3);
+    ctx.fillStyle = 'rgba(20, 8, 1, 0.48)';
+    ctx.fillRect(57, mesaY - 2, 26, 3);
+    tornillo(69, 212, 3.2); tornillo(69, mesaY - 12, 3.2);
+
+    // Anclaje metálico
+    metalH(76, 270, 14, 14);
+
+    // Carrito dinámico
+    var ca = 98, ch = 52, cxl = xc, ctop = rielY - 11 - ch;
+
+    // Sombra proyectada sobre el riel y la mesa
+    ctx.save();
+    ctx.filter = 'blur(4px)';
+    ctx.fillStyle = 'rgba(18, 9, 2, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(cxl + ca / 2 + 6, rielY + 1, ca / 2 + 8, 4.2, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    // Resorte horizontal
+    resorte(88, 277, cxl, 277, 15, 11);
+
+    // Chasis anodizado en rojo profundo con cara superior iluminada
+    var gc = ctx.createLinearGradient(0, ctop, 0, ctop + ch);
+    gc.addColorStop(0, '#a8221b');
+    gc.addColorStop(0.14, '#ffa399');
+    gc.addColorStop(0.26, '#d4332a');
+    gc.addColorStop(0.75, '#911711');
+    gc.addColorStop(1, '#470805');
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.36)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = gc;
+    redondeado(cxl, ctop, ca, ch, 5);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    redondeado(cxl + 6, ctop + 3.5, ca - 12, 4.5, 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(45, 6, 3, 0.65)'; ctx.lineWidth = 0.9;
+    redondeado(cxl, ctop, ca, ch, 5);
+    ctx.stroke();
+
+    // Parachoques y enganche delantero
+    metalH(cxl - 6, 272, 10, 10);
+
+    // Ruedas de caucho con rin de aluminio giratorio
+    var rr = 10.5, giro = (xc - eq) / rr;
+    [cxl + 21, cxl + ca - 21].forEach(function (wx) {
+      var wy = rielY - rr + 0.5;
+      var gw = ctx.createRadialGradient(wx - 3, wy - 3, 2, wx, wy, rr);
+      gw.addColorStop(0, '#4a4d50');
+      gw.addColorStop(0.75, '#1c1e20');
+      gw.addColorStop(1, '#0b0c0d');
+      ctx.fillStyle = gw;
+      ctx.beginPath(); ctx.arc(wx, wy, rr, 0, TAU); ctx.fill();
+
+      var gr = ctx.createRadialGradient(wx - 1.5, wy - 1.5, 0.5, wx, wy, 5.2);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#8c939b');
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(wx, wy, 5, 0, TAU); ctx.fill();
+
+      ctx.strokeStyle = '#3b4046'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(wx + Math.cos(giro) * 2, wy + Math.sin(giro) * 2);
+      ctx.lineTo(wx + Math.cos(giro) * 8.5, wy + Math.sin(giro) * 8.5);
+      ctx.stroke();
+    });
+
+    // Pesa de acero cepillado encima del carrito
+    ctx.save();
+    redondeado(cxl + 25, ctop - 22, 48, 22, 3);
+    ctx.clip();
+    var gm = ctx.createLinearGradient(cxl + 25, 0, cxl + 73, 0);
+    gm.addColorStop(0, '#3a3f45');
+    gm.addColorStop(0.28, '#f0f3f6');
+    gm.addColorStop(0.45, '#b6bcc4');
+    gm.addColorStop(0.8, '#50565d');
+    gm.addColorStop(1, '#262a2e');
+    ctx.fillStyle = gm;
+    ctx.fillRect(cxl + 25, ctop - 22, 48, 22);
+    ctx.drawImage(cepilladoH, cxl + 25, ctop - 22, 48, 22);
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(20,24,28,0.65)'; ctx.lineWidth = 0.8;
+    redondeado(cxl + 25, ctop - 22, 48, 22, 3);
+    ctx.stroke();
+  }
+
+  var escenas = [
+    { nombre: 'Péndulo simple',                     dibujar: escenaPendulo,           iniciar: iniciarPendulo },
+    { nombre: 'Masa colgada de un resorte',          dibujar: escenaResorteVertical },
+    { nombre: 'Reloj de péndulo',                    dibujar: escenaReloj },
+    { nombre: 'Péndulo de Newton',                   dibujar: escenaNewton },
+    { nombre: 'Masa unida a un resorte horizontal',  dibujar: escenaResorteHorizontal }
+  ];
+
+  // ================= CICLO PRINCIPAL =================
+  var actual = -1, inicioEscena = 0, ultimo = performance.now();
+  var visible = true;
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(cv);
+  }
+  function ciclo(ahora) {
+    if (!visible) { ultimo = ahora; requestAnimationFrame(ciclo); return; }
+    var dt = Math.min((ahora - ultimo) / 1000, 0.05);
+    ultimo = ahora;
+    var tGlobal = ahora / 1000;
+    var indice = Math.floor(tGlobal / SEGUNDOS_POR_ESCENA) % escenas.length;
+    if (indice !== actual) {
+      actual = indice; inicioEscena = tGlobal;
+      if (escenas[actual].iniciar) escenas[actual].iniciar();
+    }
+    var t = tGlobal - inicioEscena;
+    if (actual === 0) avanzarPendulo(dt);
+
+    var lineal = Math.max(0, Math.min(1, t / SEGUNDOS_FUNDIDO, (SEGUNDOS_POR_ESCENA - t) / SEGUNDOS_FUNDIDO));
+    var alfa = lineal * lineal * (3 - 2 * lineal);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+
+    dibujarEntorno();
+
+    ctx.globalAlpha = alfa;
+    escenas[actual].dibujar(t);
+
+    if (MOSTRAR_NOMBRES) {
+      ctx.fillStyle = COLOR_TEXTO;
+      ctx.font = '600 16.5px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(escenas[actual].nombre, W / 2, H - 10);
+    }
+    ctx.globalAlpha = 1;
+
+    // Grano fotográfico sutil sobre toda la escena para cohesión óptica
+    ctx.drawImage(granoEscena, 0, 0, W, H);
+
+    requestAnimationFrame(ciclo);
+  }
+  requestAnimationFrame(ciclo);
+})();
+</script>
+<!-- ===== FIN DE LA ANIMACIÓN (copiar hasta aquí) ===== -->
+
+</body>
+</html>
