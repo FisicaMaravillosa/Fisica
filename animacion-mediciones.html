@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mediciones en el laboratorio</title>
+</head>
+<body style="margin:0; overflow:hidden; background:transparent;">
+
+<!-- ===== INICIO DE LA ANIMACIÓN (copiar desde aquí) ===== -->
+<div class="med-contenedor" style="width:100%;margin:0;">
+  <canvas id="med-canvas" style="width:100%;height:auto;display:block;" aria-label="Animación de mediciones de tiempo, masa, longitud y temperatura"></canvas>
+</div>
+<script>
+(function () {
+  // ---------------- AJUSTES ----------------
+  var SEGUNDOS_POR_ESCENA = 5;      // tiempo de cada ejemplo
+  var SEGUNDOS_FUNDIDO = 1.2;       // duración de la aparición y desaparición
+  var MOSTRAR_NOMBRES = true;       // nombre de cada medición debajo del dibujo
+  var COLOR_TEXTO = '#4a4a4a';      // cámbialo si tu fondo es oscuro (p. ej. '#e0e0e0')
+  // -----------------------------------------
+
+  var cv = document.getElementById('med-canvas');
+  var ctx = cv.getContext('2d');
+  var W = 640, H = 490, MESA = 350;   // MESA = línea donde se apoyan los objetos
+  var TAU = Math.PI * 2;
+
+  function ajustar() {
+    var r = window.devicePixelRatio || 1;
+    var ancho = cv.clientWidth || W;
+    cv.width = ancho * r;
+    cv.height = ancho * (H / W) * r;
+  }
+  ajustar();
+  window.addEventListener('resize', ajustar);
+
+  function limitar(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function suave(x) { x = limitar(x, 0, 1); return x * x * (3 - 2 * x); }
+  function mezcla(a, b, t) { return a + (b - a) * t; }
+
+  // ================= RUIDO PARA TEXTURAS =================
+  function hash(x, y) {
+    var h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function ruido(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    var a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return mezcla(mezcla(a, b, u), mezcla(c, d, u), v);
+  }
+  function lienzo(a, h) { var c = document.createElement('canvas'); c.width = a; c.height = h; return c; }
+
+  // Madera con anillos, poros y variaciones de tono
+  function texturaMadera(a, h, claro, oscuro, semilla) {
+    var c = lienzo(a, h), t = c.getContext('2d'), img = t.createImageData(a, h), d = img.data;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < a; x++) {
+        var n = ruido(x * 0.004 + semilla, y * 0.05) * 2.2 + ruido(x * 0.02, y * 0.15 + semilla) * 0.6;
+        var anillo = 0.5 + 0.5 * Math.sin((y * 0.11 + n * 3.2) * Math.PI);
+        anillo = Math.pow(anillo, 2.5);
+        var fibra = ruido(x * 0.25, y * 3.1 + semilla);
+        var mancha = ruido(x * 0.01 + 7, y * 0.03 + semilla);
+        var k = limitar(0.62 + 0.3 * (1 - anillo) - 0.22 * fibra * fibra + 0.16 * (mancha - 0.5), 0, 1);
+        var i = (y * a + x) * 4;
+        d[i]     = mezcla(oscuro[0], claro[0], k);
+        d[i + 1] = mezcla(oscuro[1], claro[1], k);
+        d[i + 2] = mezcla(oscuro[2], claro[2], k);
+        d[i + 3] = 255;
+      }
+    }
+    t.putImageData(img, 0, 0);
+    // poros alargados
+    for (var p = 0; p < a * h / 90; p++) {
+      t.fillStyle = 'rgba(40,18,5,' + (0.15 + Math.random() * 0.25) + ')';
+      t.fillRect(Math.random() * a, Math.random() * h, 2 + Math.random() * 6, 0.8);
+    }
+    return c;
+  }
+  function rotar(c) {
+    var r = lienzo(c.height, c.width), t = r.getContext('2d');
+    t.translate(c.height, 0); t.rotate(Math.PI / 2); t.drawImage(c, 0, 0);
+    return r;
+  }
+  var ROBLE_C = [196, 140, 86], ROBLE_O = [104, 58, 26];
+  var maderaH   = texturaMadera(720, 64, ROBLE_C, ROBLE_O, 3.1);
+  var maderaTop = texturaMadera(720, 120, [206, 152, 98], [118, 68, 32], 9.7);
+  var maderaV   = rotar(texturaMadera(480, 40, ROBLE_C, ROBLE_O, 5.3));
+
+  // Metal cepillado (gris neutro para mezclar con "overlay")
+  function texturaCepillado(a, h) {
+    var c = lienzo(a, h), t = c.getContext('2d');
+    t.fillStyle = '#808080'; t.fillRect(0, 0, a, h);
+    for (var i = 0; i < 2600; i++) {
+      var claro = Math.random() < 0.5;
+      t.strokeStyle = (claro ? 'rgba(255,255,255,' : 'rgba(0,0,0,') + (0.04 + Math.random() * 0.12) + ')';
+      t.lineWidth = 0.4 + Math.random() * 0.9;
+      var y = Math.random() * h, x = Math.random() * a, l = 20 + Math.random() * 220;
+      t.beginPath(); t.moveTo(x, y); t.lineTo(x + l, y + (Math.random() - 0.5) * 0.6); t.stroke();
+      t.beginPath(); t.moveTo(x - a, y); t.lineTo(x - a + l, y); t.stroke();
+    }
+    return c;
+  }
+  function texturaGrano(a, h, fuerza) {
+    var c = lienzo(a, h), t = c.getContext('2d'), img = t.createImageData(a, h), d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var v = 128 + (Math.random() - 0.5) * fuerza;
+      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+    }
+    t.putImageData(img, 0, 0);
+    return c;
+  }
+  var cepH = ctx.createPattern(texturaCepillado(256, 256), 'repeat');
+  var cepV = ctx.createPattern(rotar(texturaCepillado(256, 256)), 'repeat');
+  var grano = ctx.createPattern(texturaGrano(128, 128, 60), 'repeat');
+  var granoFino = ctx.createPattern(texturaGrano(128, 128, 26), 'repeat');
+
+  // Aplica una textura sobre una forma ya pintada
+  function textura(trazar, patron, alfa) {
+    ctx.save();
+    trazar(); ctx.clip();
+    ctx.globalAlpha *= alfa;
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.fillStyle = patron; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  // ================= FORMAS Y MATERIALES =================
+  function redondeado(x, y, a, h, r) {
+    r = Math.min(r, a / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + a - r, y); ctx.quadraticCurveTo(x + a, y, x + a, y + r);
+    ctx.lineTo(x + a, y + h - r); ctx.quadraticCurveTo(x + a, y + h, x + a - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function conSombra(fn, blur, dy, alfa) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,' + (alfa || 0.32) + ')';
+    ctx.shadowBlur = blur || 8; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = dy || 4;
+    fn();
+    ctx.restore();
+  }
+  function sombraContacto(cx, y, rx, ry, alfa) {
+    ctx.save();
+    ctx.filter = 'blur(' + Math.max(2, ry) + 'px)';
+    ctx.fillStyle = 'rgba(0,0,0,' + (alfa || 0.35) + ')';
+    ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function pieza(tex, x, y, ancho, alto, vertical, radio) {
+    radio = radio === undefined ? 3 : radio;
+    conSombra(function () { ctx.fillStyle = '#5e3518'; redondeado(x, y, ancho, alto, radio); ctx.fill(); });
+    ctx.save();
+    redondeado(x, y, ancho, alto, radio); ctx.clip();
+    ctx.drawImage(tex, 0, 0, Math.min(ancho, tex.width), Math.min(alto, tex.height), x, y, ancho, alto);
+    var gv = vertical ? ctx.createLinearGradient(x, 0, x + ancho, 0) : ctx.createLinearGradient(0, y, 0, y + alto);
+    gv.addColorStop(0, 'rgba(255,235,200,0.40)');
+    gv.addColorStop(Math.min(0.12, 4 / (vertical ? ancho : alto)), 'rgba(255,235,200,0.06)');
+    gv.addColorStop(0.6, 'rgba(0,0,0,0)');
+    gv.addColorStop(1, 'rgba(25,10,0,0.5)');
+    ctx.fillStyle = gv; ctx.fillRect(x, y, ancho, alto);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(35,15,3,0.55)'; ctx.lineWidth = 0.7;
+    redondeado(x + 0.35, y + 0.35, ancho - 0.7, alto - 0.7, radio); ctx.stroke();
+  }
+
+  // Mesa de laboratorio vista un poco desde arriba
+  function mesa(x, ancho) {
+    var atras = MESA - 18, frente = MESA + 12;
+    sombraContacto(x + ancho / 2, 455, ancho / 2 + 10, 7, 0.28);
+    pieza(maderaV, x + 30, frente + 20, 18, 452 - frente - 20, true);
+    pieza(maderaV, x + ancho - 48, frente + 20, 18, 452 - frente - 20, true);
+    // tablero superior
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x + 16, atras); ctx.lineTo(x + ancho - 16, atras);
+    ctx.lineTo(x + ancho, frente); ctx.lineTo(x, frente); ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(maderaTop, 0, 0, ancho, 120, x, atras, ancho, frente - atras);
+    var g = ctx.createLinearGradient(0, atras, 0, frente);
+    g.addColorStop(0, 'rgba(30,12,0,0.35)'); g.addColorStop(0.5, 'rgba(255,240,215,0.10)'); g.addColorStop(1, 'rgba(255,240,215,0.22)');
+    ctx.fillStyle = g; ctx.fillRect(x, atras, ancho, frente - atras);
+    var gb = ctx.createLinearGradient(x, 0, x + ancho, 0);
+    gb.addColorStop(0, 'rgba(255,255,255,0)'); gb.addColorStop(0.3, 'rgba(255,255,255,0.12)');
+    gb.addColorStop(0.42, 'rgba(255,255,255,0)'); gb.addColorStop(1, 'rgba(0,0,0,0.08)');
+    ctx.fillStyle = gb; ctx.fillRect(x, atras, ancho, frente - atras);
+    ctx.restore();
+    // canto frontal
+    pieza(maderaH, x, frente, ancho, 22, false, 2);
+    ctx.strokeStyle = 'rgba(255,235,205,0.5)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x + 2, frente + 0.5); ctx.lineTo(x + ancho - 2, frente + 0.5); ctx.stroke();
+  }
+
+  // Acero / aluminio cepillado
+  function metalRect(x, y, a, h, r, vertical, tono) {
+    tono = tono || 0;
+    var g = vertical ? ctx.createLinearGradient(x, 0, x + a, 0) : ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, 'rgb(' + (92 + tono) + ',' + (98 + tono) + ',' + (105 + tono) + ')');
+    g.addColorStop(0.3, 'rgb(' + (226 + tono / 3) + ',' + (230 + tono / 3) + ',' + (234 + tono / 3) + ')');
+    g.addColorStop(0.5, 'rgb(' + (176 + tono) + ',' + (182 + tono) + ',' + (188 + tono) + ')');
+    g.addColorStop(0.85, 'rgb(' + (128 + tono) + ',' + (134 + tono) + ',' + (141 + tono) + ')');
+    g.addColorStop(1, 'rgb(' + (70 + tono) + ',' + (75 + tono) + ',' + (82 + tono) + ')');
+    ctx.fillStyle = g; redondeado(x, y, a, h, r); ctx.fill();
+    textura(function () { redondeado(x, y, a, h, r); }, vertical ? cepV : cepH, 0.9);
+    ctx.strokeStyle = 'rgba(30,34,38,0.45)'; ctx.lineWidth = 0.6; redondeado(x, y, a, h, r); ctx.stroke();
+  }
+
+  function tornillo(x, y, r) {
+    var gt = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, 0, x, y, r);
+    gt.addColorStop(0, '#ffffff'); gt.addColorStop(0.4, '#b9bec4'); gt.addColorStop(1, '#4a4f55');
+    ctx.fillStyle = gt;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(25,25,25,0.6)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(x - r * 0.6, y - r * 0.6); ctx.lineTo(x + r * 0.6, y + r * 0.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + r * 0.6, y - r * 0.6); ctx.lineTo(x - r * 0.6, y + r * 0.6); ctx.stroke();
+  }
+
+  // Plástico con grano fino
+  function plastico(x, y, a, h, r, c1, c2, c3) {
+    conSombra(function () { ctx.fillStyle = c2; redondeado(x, y, a, h, r); ctx.fill(); }, 12, 6, 0.3);
+    var g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, c1); g.addColorStop(0.45, c2); g.addColorStop(1, c3);
+    ctx.fillStyle = g; redondeado(x, y, a, h, r); ctx.fill();
+    textura(function () { redondeado(x, y, a, h, r); }, granoFino, 0.5);
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x + r, y + 0.8); ctx.lineTo(x + a - r, y + 0.8); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 0.7; redondeado(x, y, a, h, r); ctx.stroke();
+  }
+
+  function boton(x, y, r, color, oscuro) {
+    sombraContacto(x + 1, y + 2, r, r * 0.5, 0.35);
+    var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, color); g.addColorStop(1, oscuro || '#2a2d31');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 0.7; ctx.stroke();
+  }
+
+  function etiqueta(txt, x, y, tam, color, peso) {
+    ctx.fillStyle = color || '#2b2f33';
+    ctx.font = (peso || '') + ' ' + (tam || 11) + 'px Arial, Helvetica, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x, y);
+  }
+
+  // ================= PANTALLAS DE 7 SEGMENTOS =================
+  var SEG = { '0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg',
+              '6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg','-':'g',' ':'' };
+  function digito(ch, x, y, w, h, on, off) {
+    var t = h * 0.13, m = h / 2, segs = SEG[ch] || '', e = t * 0.65;
+    var def = {
+      a: [x + e, y, x + w - e, y], b: [x + w, y + e, x + w, y + m - e],
+      c: [x + w, y + m + e, x + w, y + h - e], d: [x + e, y + h, x + w - e, y + h],
+      e: [x, y + m + e, x, y + h - e], f: [x, y + e, x, y + m - e], g: [x + e, y + m, x + w - e, y + m]
+    };
+    ctx.lineWidth = t; ctx.lineCap = 'round';
+    for (var s in def) {
+      var col = segs.indexOf(s) >= 0 ? on : off;
+      if (!col) continue;
+      ctx.strokeStyle = col;
+      var p = def[s];
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.stroke();
+    }
+  }
+  function pantalla7(texto, xDer, y, h, estilo, posiciones) {
+    var w = h * 0.5, paso = w + h * 0.32, chars = [], puntos = {};
+    for (var i = 0; i < texto.length; i++) {
+      if (texto[i] === '.') puntos[chars.length - 1] = true; else chars.push(texto[i]);
+    }
+    while (chars.length < posiciones) {
+      chars.unshift(' '); var np = {}; for (var k in puntos) np[+k + 1] = true; puntos = np;
+    }
+    var x0 = xDer - chars.length * paso + (paso - w);
+    function pasada(on, off, dx, dy, brillo) {
+      ctx.save();
+      ctx.transform(1, 0, -0.08, 1, y * 0.08, 0);
+      if (brillo) { ctx.shadowColor = brillo; ctx.shadowBlur = h * 0.35; }
+      for (var j = 0; j < chars.length; j++) {
+        var x = x0 + j * paso + dx;
+        digito(chars[j], x, y + dy, w, h, on, off);
+        var c = puntos[j] ? on : off;
+        if (c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + w + h * 0.16, y + dy + h, h * 0.07, 0, TAU); ctx.fill(); }
+      }
+      ctx.restore();
+    }
+    if (estilo === 'led') {
+      pasada(null, 'rgba(255,60,40,0.07)', 0, 0);
+      pasada('#ff3d2a', null, 0, 0, 'rgba(255,40,20,0.9)');
+      pasada('rgba(255,190,170,0.55)', null, 0, 0);
+    } else {
+      pasada(null, 'rgba(40,50,30,0.06)', 0, 0);
+      pasada('rgba(40,50,30,0.22)', null, h * 0.07, h * 0.08);   // sombra del segmento sobre el fondo
+      pasada('#151a12', null, 0, 0);
+    }
+  }
+  function lcd(x, y, a, h) {
+    ctx.fillStyle = '#1d2023'; redondeado(x - 3, y - 3, a + 6, h + 6, 4); ctx.fill();
+    var g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, '#b9c3a6'); g.addColorStop(0.5, '#c8d1b5'); g.addColorStop(1, '#a6b192');
+    ctx.fillStyle = g; redondeado(x, y, a, h, 2); ctx.fill();
+    textura(function () { redondeado(x, y, a, h, 2); }, granoFino, 0.35);
+    var gi = ctx.createLinearGradient(0, y, 0, y + 6);
+    gi.addColorStop(0, 'rgba(0,0,0,0.3)'); gi.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gi; ctx.fillRect(x, y, a, 6);
+  }
+  function reflejoVidrio(x, y, a, h) {
+    ctx.save();
+    redondeado(x, y, a, h, 2); ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + a * 0.42, y); ctx.lineTo(x + a * 0.22, y + h); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // ================= 1. TIEMPO: carro entre fotocompuertas =================
+  var G1 = 150, G2 = 520, CARRO = 86, V = (G2 - G1) / 2.48;
+  function frenteCarro(t) {
+    var t0 = 1.0, t1 = t0 + 2.48, a = V * V / (2 * 64);
+    if (t < t0) return G1 - V * (t0 - t);
+    if (t < t1) return G1 + V * (t - t0);
+    var dt = Math.min(t - t1, V / a);
+    return G2 + V * dt - 0.5 * a * dt * dt;
+  }
+  function escenaTiempo(t) {
+    mesa(30, W - 60);
+    var ry = MESA - 12;
+    sombraContacto(W / 2, MESA + 1, W / 2 - 50, 3, 0.35);
+    metalRect(50, ry, W - 100, 12, 1.5, false, 6);
+    // canal central del riel
+    ctx.fillStyle = 'rgba(40,44,48,0.35)'; ctx.fillRect(50, ry + 2.5, W - 100, 1.5);
+    // escala impresa
+    ctx.strokeStyle = 'rgba(25,25,25,0.7)';
+    for (var x = 60; x <= W - 60; x += 10) {
+      var larga = (x % 50 === 10);
+      ctx.lineWidth = larga ? 0.9 : 0.5;
+      ctx.beginPath(); ctx.moveTo(x, ry + 5); ctx.lineTo(x, ry + (larga ? 11 : 8.5)); ctx.stroke();
+    }
+    metalRect(46, ry - 18, 8, 30, 3, true); metalRect(W - 54, ry - 18, 8, 30, 3, true);
+    ctx.fillStyle = '#1a1a1a'; redondeado(44, ry - 4, 12, 8, 3); ctx.fill(); redondeado(W - 56, ry - 4, 12, 8, 3); ctx.fill();
+
+    var f = frenteCarro(t), xc = f - CARRO;
+    var midiendo = t >= 1.0 && t < 3.48;
+    var crono = limitar(t - 1.0, 0, 2.48);
+    var tapa1 = f > G1 && xc < G1 + 0 && Math.abs((xc + CARRO / 2) - G1) < 14;
+    var tapa2 = Math.abs((xc + CARRO / 2) - G2) < 14;
+
+    function cabezaCompuerta(gx, activa) {
+      metalRect(gx - 22, MESA - 120, 7, 112, 3, true);
+      var gc = ctx.createLinearGradient(0, MESA - 138, 0, MESA - 112);
+      gc.addColorStop(0, '#4a4f56'); gc.addColorStop(0.3, '#2a2e33'); gc.addColorStop(1, '#0e1012');
+      conSombra(function () { ctx.fillStyle = gc; redondeado(gx - 28, MESA - 138, 56, 26, 5); ctx.fill(); }, 6, 3);
+      textura(function () { redondeado(gx - 28, MESA - 138, 56, 26, 5); }, grano, 0.35);
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(gx - 23, MESA - 137); ctx.lineTo(gx + 23, MESA - 137); ctx.stroke();
+      etiqueta('SENSOR', gx - 6, MESA - 125, 6, 'rgba(220,225,230,0.6)', 'bold');
+      ctx.fillStyle = activa ? '#ff3b2f' : '#4a1612';
+      ctx.beginPath(); ctx.arc(gx + 19, MESA - 125, 2.6, 0, TAU); ctx.fill();
+      if (activa) {
+        var gl = ctx.createRadialGradient(gx + 19, MESA - 125, 0, gx + 19, MESA - 125, 10);
+        gl.addColorStop(0, 'rgba(255,70,40,0.6)'); gl.addColorStop(1, 'rgba(255,70,40,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(gx + 19, MESA - 125, 10, 0, TAU); ctx.fill();
+      }
+      // emisor y receptor del haz
+      ctx.fillStyle = '#111'; ctx.fillRect(gx - 16, MESA - 64, 4, 6); ctx.fillRect(gx + 12, MESA - 64, 4, 6);
+      ctx.strokeStyle = activa ? 'rgba(255,40,30,0.15)' : 'rgba(255,40,30,0.4)';
+      ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(gx - 12, MESA - 61); ctx.lineTo(gx + 12, MESA - 61); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    cabezaCompuerta(G1, tapa1);
+    cabezaCompuerta(G2, tapa2);
+
+    // cables
+    ctx.lineCap = 'round';
+    [[G1 - 10, 262], [G2 + 10, 378]].forEach(function (c) {
+      ctx.strokeStyle = '#141618'; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.moveTo(c[0], MESA - 138); ctx.bezierCurveTo(c[0], 70, (c[0] + c[1]) / 2, 140, c[1], 112); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(c[0] - 1, MESA - 138); ctx.bezierCurveTo(c[0] - 1, 70, (c[0] + c[1]) / 2 - 1, 139, c[1] - 1, 111); ctx.stroke();
+    });
+
+    // cronómetro digital
+    var kx = 236, ky = 36, ka = 168, kh = 98;
+    conSombra(function () { ctx.fillStyle = '#1e2226'; redondeado(kx, ky, ka, kh, 12); ctx.fill(); }, 14, 7);
+    var gk = ctx.createLinearGradient(0, ky, 0, ky + kh);
+    gk.addColorStop(0, '#5a616a'); gk.addColorStop(0.08, '#3a4047'); gk.addColorStop(1, '#14171a');
+    ctx.fillStyle = gk; redondeado(kx, ky, ka, kh, 12); ctx.fill();
+    textura(function () { redondeado(kx, ky, ka, kh, 12); }, grano, 0.4);
+    ctx.fillStyle = '#050606'; redondeado(kx + 12, ky + 12, ka - 24, 56, 5); ctx.fill();
+    var gx = ctx.createLinearGradient(0, ky + 12, 0, ky + 68);
+    gx.addColorStop(0, '#1a0a08'); gx.addColorStop(1, '#0a0303');
+    ctx.fillStyle = gx; redondeado(kx + 15, ky + 15, ka - 30, 50, 3); ctx.fill();
+    pantalla7(crono.toFixed(2), kx + ka - 30, ky + 24, 34, 'led', 4);
+    etiqueta('s', kx + ka - 21, ky + 56, 11, '#ff6a58');
+    reflejoVidrio(kx + 15, ky + 15, ka - 30, 50);
+    etiqueta('CRONÓMETRO DIGITAL', kx + 66, ky + 84, 8, '#b5bcc3', 'bold');
+    ctx.fillStyle = midiendo ? '#4dff7c' : '#14381f';
+    ctx.beginPath(); ctx.arc(kx + ka - 22, ky + 84, 3, 0, TAU); ctx.fill();
+    if (midiendo) {
+      var gg = ctx.createRadialGradient(kx + ka - 22, ky + 84, 0, kx + ka - 22, ky + 84, 9);
+      gg.addColorStop(0, 'rgba(80,255,120,0.5)'); gg.addColorStop(1, 'rgba(80,255,120,0)');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(kx + ka - 22, ky + 84, 9, 0, TAU); ctx.fill();
+    }
+
+    // carro dinámico
+    var ch = 34, top = ry - ch - 8;
+    sombraContacto(xc + CARRO / 2 + 3, ry + 1, CARRO / 2 + 2, 3, 0.4);
+    // bandera de aluminio
+    metalRect(xc + CARRO / 2 - 1.5, top - 42, 3, 44, 1, true);
+    ctx.fillStyle = '#1b1c1e'; redondeado(xc + CARRO / 2 - 15, top - 76, 30, 36, 2); ctx.fill();
+    textura(function () { redondeado(xc + CARRO / 2 - 15, top - 76, 30, 36, 2); }, grano, 0.5);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(xc + CARRO / 2 - 15, top - 76, 30, 3);
+    // carrocería pintada (azul con laca brillante)
+    var gc = ctx.createLinearGradient(0, top, 0, top + ch);
+    gc.addColorStop(0, '#5a9be8'); gc.addColorStop(0.12, '#b8d8fa'); gc.addColorStop(0.22, '#3d7fd4');
+    gc.addColorStop(0.6, '#1f56a3'); gc.addColorStop(1, '#0c2a55');
+    conSombra(function () { ctx.fillStyle = gc; redondeado(xc, top, CARRO, ch, 6); ctx.fill(); }, 6, 3);
+    textura(function () { redondeado(xc, top, CARRO, ch, 6); }, granoFino, 0.3);
+    ctx.strokeStyle = 'rgba(5,20,45,0.7)'; ctx.lineWidth = 0.8; redondeado(xc, top, CARRO, ch, 6); ctx.stroke();
+    var gr = ctx.createLinearGradient(xc, 0, xc + CARRO, 0);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.2, 'rgba(255,255,255,0.45)');
+    gr.addColorStop(0.35, 'rgba(255,255,255,0.05)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gr; redondeado(xc + 4, top + 2, CARRO - 8, 4, 2); ctx.fill();
+    // tornillos y placa
+    tornillo(xc + 8, top + ch - 9, 2.2); tornillo(xc + CARRO - 8, top + ch - 9, 2.2);
+    metalRect(xc - 4, top + 10, 5, 14, 1, true); metalRect(xc + CARRO - 1, top + 10, 5, 14, 1, true);
+    // ruedas
+    var giro = f / 8;
+    [xc + 16, xc + CARRO - 16].forEach(function (wx) {
+      var wy = ry - 5;
+      var gw = ctx.createRadialGradient(wx - 2, wy - 2, 1, wx, wy, 8.5);
+      gw.addColorStop(0, '#4a4a4a'); gw.addColorStop(0.7, '#1a1a1a'); gw.addColorStop(1, '#050505');
+      ctx.fillStyle = gw; ctx.beginPath(); ctx.arc(wx, wy, 8.5, 0, TAU); ctx.fill();
+      var gm = ctx.createRadialGradient(wx - 1, wy - 1, 0, wx, wy, 4);
+      gm.addColorStop(0, '#ffffff'); gm.addColorStop(1, '#8a9097');
+      ctx.fillStyle = gm; ctx.beginPath(); ctx.arc(wx, wy, 3.6, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(200,205,210,0.6)'; ctx.lineWidth = 1;
+      for (var r = 0; r < 3; r++) {
+        var a = giro + r * TAU / 3;
+        ctx.beginPath(); ctx.moveTo(wx + Math.cos(a) * 4, wy + Math.sin(a) * 4); ctx.lineTo(wx + Math.cos(a) * 7, wy + Math.sin(a) * 7); ctx.stroke();
+      }
+    });
+
+    // pata delantera y base de cada compuerta
+    [G1, G2].forEach(function (gx) {
+      metalRect(gx + 15, MESA - 112, 7, 100, 3, true);
+      conSombra(function () { ctx.fillStyle = '#202326'; redondeado(gx - 30, MESA - 15, 60, 9, 3); ctx.fill(); }, 4, 2);
+      textura(function () { redondeado(gx - 30, MESA - 15, 60, 9, 3); }, grano, 0.4);
+    });
+  }
+
+  // ================= 2. MASA: pirita en balanza analítica =================
+  function cubo(x, y, s, giro, tono) {
+    var a = s * 0.5, bl = s * 0.866 * (1 - giro), br = s * 0.866 * (1 + giro);
+    var al = a * (1 - giro), ar = a * (1 + giro);
+    var B = [x, y], L = [x - bl, y - al], R = [x + br, y - ar];
+    var Ft = [x, y - s], Lt = [x - bl, y - al - s], Rt = [x + br, y - ar - s], Bt = [x - bl + br, y - al - ar - s];
+    function cara(p, c1, c2, e1, e2) {
+      var g = ctx.createLinearGradient(p[0][0], p[0][1], p[2][0], p[2][1]);
+      g.addColorStop(0, c1); g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+      for (var i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+      ctx.closePath(); ctx.fill();
+      // estrías (perpendiculares en caras vecinas, como en la pirita real)
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle = 'rgba(60,45,10,0.28)'; ctx.lineWidth = 0.6;
+      for (var k = 0.12; k < 1; k += 0.11) {
+        ctx.beginPath();
+        ctx.moveTo(mezcla(p[e1[0]][0], p[e1[1]][0], k), mezcla(p[e1[0]][1], p[e1[1]][1], k));
+        ctx.lineTo(mezcla(p[e2[0]][0], p[e2[1]][0], k), mezcla(p[e2[0]][1], p[e2[1]][1], k));
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(70,55,15,0.6)'; ctx.lineWidth = 0.6; ctx.stroke();
+    }
+    var t = tono || 0;
+    cara([Ft, Lt, Bt, Rt], 'rgb(' + (246 + t) + ',' + (232 + t) + ',' + (170 + t) + ')', 'rgb(' + (205 + t) + ',' + (182 + t) + ',' + (110 + t) + ')', [0, 1], [3, 2]);
+    cara([B, L, Lt, Ft], 'rgb(' + (190 + t) + ',' + (164 + t) + ',' + (88 + t) + ')', 'rgb(' + (226 + t) + ',' + (204 + t) + ',' + (130 + t) + ')', [0, 3], [1, 2]);
+    cara([B, R, Rt, Ft], 'rgb(' + (120 + t) + ',' + (98 + t) + ',' + (42 + t) + ')', 'rgb(' + (160 + t) + ',' + (136 + t) + ',' + (66 + t) + ')', [0, 1], [3, 2]);
+    // aristas brillantes
+    ctx.strokeStyle = 'rgba(255,250,215,0.8)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(Lt[0], Lt[1]); ctx.lineTo(Ft[0], Ft[1]); ctx.lineTo(Rt[0], Rt[1]); ctx.stroke();
+  }
+  var rocaPts = [[-40, 2], [-34, -10], [-22, -16], [-4, -14], [14, -18], [30, -12], [40, -2], [36, 8], [18, 12], [-6, 13], [-26, 10]];
+  function muestraPirita(cx, cy) {
+    // roca madre (matriz gris)
+    var g = ctx.createRadialGradient(cx - 12, cy - 10, 4, cx, cy, 44);
+    g.addColorStop(0, '#9b9488'); g.addColorStop(0.6, '#6e675d'); g.addColorStop(1, '#3d3830');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(cx + rocaPts[0][0], cy + rocaPts[0][1]);
+    for (var i = 1; i < rocaPts.length; i++) {
+      var p = rocaPts[i], q = rocaPts[i - 1];
+      ctx.quadraticCurveTo(cx + q[0] + (p[0] - q[0]) * 0.5 + 2, cy + q[1] + (p[1] - q[1]) * 0.5 - 1, cx + p[0], cy + p[1]);
+    }
+    ctx.closePath(); ctx.fill();
+    textura(function () {
+      ctx.beginPath(); ctx.moveTo(cx + rocaPts[0][0], cy + rocaPts[0][1]);
+      for (var j = 1; j < rocaPts.length; j++) ctx.lineTo(cx + rocaPts[j][0], cy + rocaPts[j][1]);
+      ctx.closePath();
+    }, grano, 1);
+    // cristales cúbicos
+    cubo(cx + 8, cy - 4, 20, 0.12, 0);
+    cubo(cx - 18, cy - 2, 15, -0.18, -8);
+    cubo(cx + 26, cy, 11, 0.25, -4);
+    cubo(cx - 2, cy - 24, 13, -0.05, 6);
+    // destellos
+    [[cx - 3, cy - 44, 1.8], [cx + 12, cy - 33, 1.3], [cx - 24, cy - 24, 1.1]].forEach(function (d) {
+      var gs = ctx.createRadialGradient(d[0], d[1], 0, d[0], d[1], d[2] * 4);
+      gs.addColorStop(0, 'rgba(255,255,240,1)'); gs.addColorStop(1, 'rgba(255,255,240,0)');
+      ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(d[0], d[1], d[2] * 4, 0, TAU); ctx.fill();
+    });
+  }
+  function escenaMasa(t) {
+    mesa(30, W - 60);
+    var cx = W / 2, platoY = 250, contacto = 1.35;
+    var hundido = t > contacto ? 1 : 0;
+    sombraContacto(cx, MESA, 160, 5, 0.35);
+    // cuerpo de la balanza
+    plastico(cx - 150, MESA - 72, 300, 72, 9, '#fdfdfd', '#e8eaec', '#b7bcc1');
+    // panel frontal
+    var px = cx - 132, py = MESA - 60, pa = 264, ph = 48;
+    var gp = ctx.createLinearGradient(0, py, 0, py + ph);
+    gp.addColorStop(0, '#4a5058'); gp.addColorStop(0.1, '#30353b'); gp.addColorStop(1, '#16191c');
+    ctx.fillStyle = gp; redondeado(px, py, pa, ph, 7); ctx.fill();
+    textura(function () { redondeado(px, py, pa, ph, 7); }, grano, 0.35);
+    lcd(cx - 72, py + 8, 144, 32);
+    var valor = 0;
+    if (t > contacto) {
+      var tt = t - contacto;
+      valor = 24.37 * (1 - Math.exp(-tt * 3.2) * Math.cos(tt * 9));
+      if (tt < 1.4) valor += Math.sin(t * 53) * 0.03;
+    }
+    var estable = t > contacto + 1.5;
+    if (estable) valor = 24.37;
+    pantalla7(Math.max(0, valor).toFixed(2), cx + 52, py + 13, 22, 'lcd', 5);
+    etiqueta('g', cx + 62, py + 33, 12, '#151a12', 'bold');
+    if (estable) etiqueta('●', cx - 62, py + 15, 6, '#151a12');
+    reflejoVidrio(cx - 72, py + 8, 144, 32);
+    boton(cx - 110, py + 20, 7.5, '#9aa1a8'); etiqueta('ON/OFF', cx - 110, py + 37, 6.5, '#c7cdd3');
+    boton(cx + 110, py + 20, 7.5, '#5b94d6', '#1b3a66'); etiqueta('TARA', cx + 110, py + 37, 6.5, '#c7cdd3');
+    etiqueta('ANALYTICAL  BALANCE   d = 0.01 g', cx, MESA - 6, 6.5, '#7d838a');
+    // burbuja de nivel
+    ctx.fillStyle = '#e9eef0'; ctx.beginPath(); ctx.arc(cx + 132, MESA - 66, 4.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(120,200,220,0.8)'; ctx.beginPath(); ctx.arc(cx + 132.5, MESA - 66.5, 2, 0, TAU); ctx.fill();
+
+    // cámara de vidrio: marco
+    var vx = cx - 122, vy = 144, va = 244, vh = MESA - 72 - vy;
+    plastico(cx - 130, vy - 12, 260, 13, 4, '#ffffff', '#e6e8ea', '#c2c6ca');
+    metalRect(vx - 5, vy, 7, vh, 2, true);
+    metalRect(vx + va - 2, vy, 7, vh, 2, true);
+    // fondo del vidrio trasero (ligero tinte)
+    ctx.fillStyle = 'rgba(190,215,220,0.10)'; ctx.fillRect(vx + 2, vy, va - 4, vh);
+
+    // soporte y plato de acero inoxidable
+    metalRect(cx - 5, platoY + 4 + hundido, 10, MESA - 72 - platoY - 4, 2, true);
+    var gpl = ctx.createLinearGradient(cx - 62, 0, cx + 62, 0);
+    gpl.addColorStop(0, '#6b7279'); gpl.addColorStop(0.3, '#f6f7f8'); gpl.addColorStop(0.55, '#a9b0b7'); gpl.addColorStop(1, '#5d646b');
+    ctx.fillStyle = gpl;
+    ctx.beginPath(); ctx.ellipse(cx, platoY + hundido + 3, 62, 8.5, 0, 0, TAU); ctx.fill();
+    var gpt = ctx.createRadialGradient(cx - 20, platoY - 3, 2, cx, platoY, 64);
+    gpt.addColorStop(0, '#ffffff'); gpt.addColorStop(0.5, '#d5dadf'); gpt.addColorStop(1, '#9ca3aa');
+    ctx.fillStyle = gpt;
+    ctx.beginPath(); ctx.ellipse(cx, platoY + hundido, 61, 7, 0, 0, TAU); ctx.fill();
+    textura(function () { ctx.beginPath(); ctx.ellipse(cx, platoY + hundido, 61, 7, 0, 0, TAU); }, cepH, 0.7);
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.ellipse(cx, platoY + hundido, 61, 7, 0, 0, TAU); ctx.stroke();
+
+    // muestra bajando con pinzas
+    var baja = suave((t - 0.3) / (contacto - 0.3));
+    var my = 40 + (platoY - 12 - 40) * baja + hundido;
+    if (t > contacto) sombraContacto(cx + 2, platoY + hundido, 36, 3, 0.45);
+    muestraPirita(cx, my);
+    var sube = suave((t - contacto - 0.2) / 0.8);
+    var abre = suave((t - contacto) / 0.25) * 10;
+    var py2 = my - 10 - sube * 170;
+    ctx.lineCap = 'round';
+    [-1, 1].forEach(function (lado) {
+      var x1 = cx + lado * 5, y1 = py2 - 125, x2 = cx + lado * (44 + abre), y2 = py2 + 4;
+      ctx.strokeStyle = '#4a5157'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = '#e3e6e9'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x1 - lado * 1.2, y1); ctx.lineTo(x2 - lado * 1.2, y2); ctx.stroke();
+    });
+
+    // vidrio frontal con reflejos y canto verdoso
+    ctx.fillStyle = 'rgba(200,228,232,0.10)'; ctx.fillRect(vx + 2, vy, va - 4, vh);
+    ctx.save(); ctx.beginPath(); ctx.rect(vx + 2, vy, va - 4, vh); ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath(); ctx.moveTo(vx + 22, vy); ctx.lineTo(vx + 56, vy); ctx.lineTo(vx + 4, vy + vh); ctx.lineTo(vx - 30, vy + vh); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath(); ctx.moveTo(vx + 70, vy); ctx.lineTo(vx + 78, vy); ctx.lineTo(vx + 26, vy + vh); ctx.lineTo(vx + 18, vy + vh); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.beginPath(); ctx.moveTo(vx + 196, vy); ctx.lineTo(vx + 212, vy); ctx.lineTo(vx + 160, vy + vh); ctx.lineTo(vx + 144, vy + vh); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(110,170,160,0.55)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(vx + 2.5, vy, va - 5, vh);
+  }
+
+  // ================= 3. LONGITUD: calibrador digital =================
+  var PX_MM = 3;
+  function escenaLongitud(t) {
+    mesa(30, W - 60);
+    var xFijo = 150, medida = 45.20, abierto = 82;
+    var mm = abierto - (abierto - medida) * suave((t - 0.5) / 1.6);
+    var xMovil = xFijo + mm * PX_MM;
+
+    // cilindro de latón mecanizado
+    var px = xFijo, pa = medida * PX_MM, ph = 150, ptop = MESA - ph;
+    sombraContacto(px + pa / 2 + 4, MESA + 1, pa / 2 + 4, 4, 0.45);
+    var gb = ctx.createLinearGradient(px, 0, px + pa, 0);
+    gb.addColorStop(0, '#4a300a'); gb.addColorStop(0.08, '#8a6420'); gb.addColorStop(0.22, '#d9b45a');
+    gb.addColorStop(0.3, '#fff1c2'); gb.addColorStop(0.36, '#e2bf67'); gb.addColorStop(0.6, '#b88a30');
+    gb.addColorStop(0.78, '#e4c374'); gb.addColorStop(0.9, '#7a5414'); gb.addColorStop(1, '#3e2806');
+    function cuerpo() {
+      ctx.beginPath();
+      ctx.moveTo(px, ptop); ctx.lineTo(px, MESA);
+      ctx.ellipse(px + pa / 2, MESA, pa / 2, 7, 0, Math.PI, 0, true);
+      ctx.lineTo(px + pa, ptop); ctx.closePath();
+    }
+    ctx.fillStyle = gb; cuerpo(); ctx.fill();
+    textura(cuerpo, cepH, 0.45);
+    ctx.save(); cuerpo(); ctx.clip();
+    ctx.strokeStyle = 'rgba(70,45,8,0.15)'; ctx.lineWidth = 0.5;
+    for (var ly = ptop + 6; ly < MESA; ly += 2.5) {
+      ctx.beginPath(); ctx.ellipse(px + pa / 2, ly, pa / 2, 7, 0, 0.05, Math.PI - 0.05); ctx.stroke();
+    }
+    // chaflán inferior
+    ctx.fillStyle = 'rgba(60,35,5,0.35)'; ctx.fillRect(px, MESA - 4, pa, 6);
+    ctx.restore();
+    // cara superior torneada con anillos
+    var gt = ctx.createLinearGradient(px, ptop - 7, px + pa, ptop + 7);
+    gt.addColorStop(0, '#fbe7ae'); gt.addColorStop(0.5, '#d2a64c'); gt.addColorStop(1, '#8f6418');
+    ctx.fillStyle = gt;
+    ctx.beginPath(); ctx.ellipse(px + pa / 2, ptop, pa / 2, 7, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,245,210,0.35)'; ctx.lineWidth = 0.5;
+    for (var rr = 6; rr < pa / 2; rr += 4) {
+      ctx.beginPath(); ctx.ellipse(px + pa / 2, ptop, rr, rr * 7 / (pa / 2), 0, 0, TAU); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(60,35,5,0.55)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.ellipse(px + pa / 2, ptop, pa / 2, 7, 0, 0, TAU); ctx.stroke();
+
+    // regla principal de acero inoxidable
+    var by = 92, bh = 30, bx0 = xFijo - 40, bx1 = xFijo + 150 * PX_MM + 10;
+    conSombra(function () { ctx.fillStyle = '#9aa1a8'; redondeado(bx0, by, bx1 - bx0, bh, 3); ctx.fill(); }, 8, 5);
+    metalRect(bx0, by, bx1 - bx0, bh, 3, false, 4);
+    ctx.fillStyle = '#16191c'; ctx.font = '8px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.strokeStyle = '#16191c';
+    for (var m = 0; m <= 150; m++) {
+      var x = xFijo + m * PX_MM, l = m % 10 === 0 ? 10 : (m % 5 === 0 ? 7 : 4);
+      ctx.lineWidth = m % 10 === 0 ? 0.9 : 0.5;
+      ctx.beginPath(); ctx.moveTo(x, by + 2); ctx.lineTo(x, by + 2 + l); ctx.stroke();
+      if (m % 10 === 0) ctx.fillText(String(m / 10), x, by + 14);
+    }
+    etiqueta('STAINLESS HARDENED', bx1 - 70, by + 25, 6, 'rgba(20,22,25,0.6)');
+
+    function mordaza(xc, lado) {
+      function forma() {
+        ctx.beginPath();
+        if (lado < 0) { ctx.moveTo(xc - 26, by + bh); ctx.lineTo(xc, by + bh); ctx.lineTo(xc, 300); ctx.lineTo(xc - 4, 306); ctx.lineTo(xc - 22, by + bh + 40); }
+        else          { ctx.moveTo(xc, by + bh); ctx.lineTo(xc + 26, by + bh); ctx.lineTo(xc + 22, by + bh + 40); ctx.lineTo(xc + 4, 306); ctx.lineTo(xc, 300); }
+        ctx.closePath();
+      }
+      function formaSup() {
+        ctx.beginPath();
+        if (lado < 0) { ctx.moveTo(xc - 7, by); ctx.lineTo(xc, by); ctx.lineTo(xc, by - 34); ctx.lineTo(xc - 4, by - 36); }
+        else          { ctx.moveTo(xc, by); ctx.lineTo(xc + 7, by); ctx.lineTo(xc + 4, by - 36); ctx.lineTo(xc, by - 34); }
+        ctx.closePath();
+      }
+      var g = ctx.createLinearGradient(xc - 26 * (lado < 0 ? 1 : 0), 0, xc + 26 * (lado > 0 ? 1 : 0), 0);
+      g.addColorStop(0, '#5f666d'); g.addColorStop(0.4, '#eef0f2'); g.addColorStop(0.6, '#b9bfc5'); g.addColorStop(1, '#5a6168');
+      conSombra(function () { ctx.fillStyle = g; forma(); ctx.fill(); formaSup(); ctx.fill(); }, 6, 4);
+      textura(forma, cepV, 0.8); textura(formaSup, cepV, 0.8);
+      ctx.strokeStyle = 'rgba(20,24,28,0.5)'; ctx.lineWidth = 0.7; forma(); ctx.stroke(); formaSup(); ctx.stroke();
+    }
+    mordaza(xFijo, -1);
+
+    // cursor deslizante con pantalla
+    var cx0 = xMovil, cw = 150;
+    conSombra(function () { ctx.fillStyle = '#25292e'; redondeado(cx0 - 6, by - 14, cw, bh + 28, 7); ctx.fill(); }, 10, 5);
+    var gc = ctx.createLinearGradient(0, by - 14, 0, by + bh + 14);
+    gc.addColorStop(0, '#5a6169'); gc.addColorStop(0.08, '#383e45'); gc.addColorStop(1, '#101214');
+    ctx.fillStyle = gc; redondeado(cx0 - 6, by - 14, cw, bh + 28, 7); ctx.fill();
+    textura(function () { redondeado(cx0 - 6, by - 14, cw, bh + 28, 7); }, grano, 0.45);
+    mordaza(xMovil, 1);
+    lcd(cx0 + 22, by - 6, 100, 30);
+    pantalla7(mm.toFixed(2), cx0 + 104, by - 1, 19, 'lcd', 5);
+    etiqueta('mm', cx0 + 114, by + 17, 7, '#151a12', 'bold');
+    reflejoVidrio(cx0 + 22, by - 6, 100, 30);
+    boton(cx0 + 36, by + 38, 4.8, '#d9443c', '#5a120e'); boton(cx0 + 58, by + 38, 4.8, '#a0a7ae'); boton(cx0 + 80, by + 38, 4.8, '#a0a7ae');
+    etiqueta('ON/OFF', cx0 + 36, by + 47, 5, '#b7bec5'); etiqueta('ZERO', cx0 + 58, by + 47, 5, '#b7bec5'); etiqueta('mm/in', cx0 + 80, by + 47, 5, '#b7bec5');
+    // rueda moleteada
+    var ry = by + bh + 22;
+    var gw = ctx.createRadialGradient(cx0 + 8, ry - 2, 1, cx0 + 10, ry, 8);
+    gw.addColorStop(0, '#f2f4f6'); gw.addColorStop(1, '#5d646b');
+    ctx.fillStyle = gw; ctx.beginPath(); ctx.arc(cx0 + 10, ry, 7.5, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 0.6;
+    for (var k = 0; k < 16; k++) {
+      var a = k / 16 * TAU + mm * 0.8;
+      ctx.beginPath(); ctx.moveTo(cx0 + 10 + Math.cos(a) * 5, ry + Math.sin(a) * 5); ctx.lineTo(cx0 + 10 + Math.cos(a) * 7.5, ry + Math.sin(a) * 7.5); ctx.stroke();
+    }
+    tornillo(cx0 + 130, by - 5, 3.2);
+  }
+
+  // ================= 4. TEMPERATURA: bloque de cobre en plancha =================
+  var manchas = (function () {
+    var m = [];
+    for (var i = 0; i < 14; i++) m.push([Math.random(), Math.random(), 6 + Math.random() * 16, Math.random() < 0.3]);
+    return m;
+  })();
+  function escenaTemperatura(t) {
+    mesa(30, W - 60);
+    var T0 = 24.0, TF = 78.4, tc = t - 0.9;
+    var temp = tc < 0 ? T0 : TF - (TF - T0) * Math.exp(-tc / 0.45);
+    if (TF - temp < 0.05) temp = TF;
+    var calor = (temp - T0) / (TF - T0);
+
+    // plancha de calentamiento (esmalte blanco + vitrocerámica negra)
+    var hx = 140, hw = 220, hy = MESA - 46;
+    sombraContacto(hx + hw / 2, MESA, hw / 2 + 6, 4, 0.4);
+    plastico(hx, hy, hw, 46, 7, '#ffffff', '#eceef0', '#bfc4c9');
+    var gtop = ctx.createLinearGradient(0, hy - 11, 0, hy + 2);
+    gtop.addColorStop(0, '#3a3f45'); gtop.addColorStop(0.4, '#16181b'); gtop.addColorStop(1, '#050606');
+    ctx.fillStyle = gtop; redondeado(hx + 10, hy - 11, hw - 20, 13, 3); ctx.fill();
+    var gcal = ctx.createRadialGradient(hx + hw / 2, hy - 4, 5, hx + hw / 2, hy - 4, 110);
+    gcal.addColorStop(0, 'rgba(255,90,20,' + (0.35 + 0.1 * Math.sin(t * 3)) + ')'); gcal.addColorStop(1, 'rgba(255,60,10,0)');
+    ctx.fillStyle = gcal; redondeado(hx + 10, hy - 11, hw - 20, 13, 3); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(hx + 14, hy - 10.5); ctx.lineTo(hx + hw - 14, hy - 10.5); ctx.stroke();
+    // perilla
+    sombraContacto(hx + 44, hy + 28, 12, 4, 0.35);
+    var gk = ctx.createRadialGradient(hx + 39, hy + 19, 1, hx + 42, hy + 24, 12);
+    gk.addColorStop(0, '#7b828a'); gk.addColorStop(0.6, '#2c3035'); gk.addColorStop(1, '#0d0f11');
+    ctx.fillStyle = gk; ctx.beginPath(); ctx.arc(hx + 42, hy + 24, 11.5, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#f5f5f5'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(hx + 43, hy + 23); ctx.lineTo(hx + 49, hy + 16); ctx.stroke();
+    for (var e = 0; e < 7; e++) {
+      var ae = Math.PI * 0.75 + e * Math.PI * 1.5 / 6;
+      ctx.strokeStyle = '#6d747b'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(hx + 42 + Math.cos(ae) * 14, hy + 24 + Math.sin(ae) * 14); ctx.lineTo(hx + 42 + Math.cos(ae) * 16.5, hy + 24 + Math.sin(ae) * 16.5); ctx.stroke();
+    }
+    var gl = ctx.createRadialGradient(hx + 76, hy + 22, 0, hx + 76, hy + 22, 9);
+    gl.addColorStop(0, 'rgba(255,120,60,1)'); gl.addColorStop(0.3, 'rgba(255,70,30,0.8)'); gl.addColorStop(1, 'rgba(255,70,30,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(hx + 76, hy + 22, 9, 0, TAU); ctx.fill();
+    etiqueta('CALOR', hx + 76, hy + 36, 6.5, '#6a7178', 'bold');
+    etiqueta('HOT PLATE', hx + 170, hy + 26, 8, '#8a9097', 'bold');
+
+    // bloque de cobre
+    var bx = hx + 45, bw = 130, bh = 82, by = hy - 11 - bh, dz = 16;
+    function frente() { ctx.beginPath(); ctx.rect(bx, by, bw, bh); }
+    function arriba() { ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + dz, by - 12); ctx.lineTo(bx + bw + dz, by - 12); ctx.lineTo(bx + bw, by); ctx.closePath(); }
+    function lado() { ctx.beginPath(); ctx.moveTo(bx + bw, by); ctx.lineTo(bx + bw + dz, by - 12); ctx.lineTo(bx + bw + dz, by + bh - 12); ctx.lineTo(bx + bw, by + bh); ctx.closePath(); }
+    sombraContacto(bx + bw / 2 + 8, by + bh, bw / 2 + 8, 3, 0.5);
+    var gcu = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+    gcu.addColorStop(0, '#f4c2a0'); gcu.addColorStop(0.18, '#d98a5c'); gcu.addColorStop(0.4, '#b8653a');
+    gcu.addColorStop(0.55, '#e29a6c'); gcu.addColorStop(0.75, '#9a4c26'); gcu.addColorStop(1, '#5a2810');
+    ctx.fillStyle = gcu; frente(); ctx.fill();
+    var gsu = ctx.createLinearGradient(bx, by - 12, bx + bw, by);
+    gsu.addColorStop(0, '#ffd9bd'); gsu.addColorStop(0.5, '#e7a073'); gsu.addColorStop(1, '#c47645');
+    ctx.fillStyle = gsu; arriba(); ctx.fill();
+    var gla = ctx.createLinearGradient(bx + bw, 0, bx + bw + dz, 0);
+    gla.addColorStop(0, '#7a3a18'); gla.addColorStop(1, '#4a200b');
+    ctx.fillStyle = gla; lado(); ctx.fill();
+    textura(frente, cepH, 0.6); textura(arriba, cepH, 0.55); textura(lado, cepV, 0.5);
+    // pátina y manchas de oxidación
+    ctx.save(); frente(); ctx.clip();
+    manchas.forEach(function (m) {
+      var mx = bx + m[0] * bw, my = by + m[1] * bh;
+      var gm = ctx.createRadialGradient(mx, my, 0, mx, my, m[2]);
+      gm.addColorStop(0, m[3] ? 'rgba(70,110,90,0.22)' : 'rgba(80,30,10,0.22)');
+      gm.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gm; ctx.fillRect(mx - m[2], my - m[2], m[2] * 2, m[2] * 2);
+    });
+    ctx.restore();
+    // tono rojizo del calentamiento
+    ctx.fillStyle = 'rgba(255,50,10,' + (0.2 * calor) + ')'; frente(); ctx.fill(); arriba(); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,20,5,0.5)'; ctx.lineWidth = 0.7; frente(); ctx.stroke(); arriba(); ctx.stroke(); lado(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,225,200,0.7)'; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + bw, by); ctx.stroke();
+    // orificio
+    var ox = bx + 92, oy = by - 6;
+    var go = ctx.createRadialGradient(ox, oy, 0, ox, oy, 6);
+    go.addColorStop(0, '#0d0502'); go.addColorStop(1, '#3a1808');
+    ctx.fillStyle = go; ctx.beginPath(); ctx.ellipse(ox, oy, 6, 2.6, 0, 0, TAU); ctx.fill();
+
+    // aire caliente (ondas)
+    ctx.lineWidth = 1.2;
+    for (var o = 0; o < 5; o++) {
+      var fase = (t * 0.6 + o * 0.2) % 1;
+      ctx.strokeStyle = 'rgba(160,160,160,' + (0.3 * calor * Math.sin(fase * Math.PI)) + ')';
+      var x0 = bx + 15 + o * 26, y0 = by - 22 - fase * 80;
+      ctx.beginPath();
+      for (var q = 0; q <= 34; q += 2) {
+        var xx = x0 + Math.sin(q * 0.3 + t * 4 + o) * 4;
+        q === 0 ? ctx.moveTo(xx, y0 - q) : ctx.lineTo(xx, y0 - q);
+      }
+      ctx.stroke();
+    }
+
+    // termómetro digital con funda de goma amarilla
+    var tx = 432, ty = 150, tw = 106, th = 198;
+    conSombra(function () { ctx.fillStyle = '#c99400'; redondeado(tx, ty, tw, th, 18); ctx.fill(); }, 14, 7, 0.35);
+    var gth = ctx.createLinearGradient(tx, 0, tx + tw, 0);
+    gth.addColorStop(0, '#b78300'); gth.addColorStop(0.12, '#f7c21c'); gth.addColorStop(0.35, '#ffd84a');
+    gth.addColorStop(0.8, '#e5ad08'); gth.addColorStop(1, '#a87700');
+    ctx.fillStyle = gth; redondeado(tx, ty, tw, th, 18); ctx.fill();
+    textura(function () { redondeado(tx, ty, tw, th, 18); }, grano, 0.55);
+    // cuerpo gris oscuro
+    var gin = ctx.createLinearGradient(0, ty + 10, 0, ty + th - 10);
+    gin.addColorStop(0, '#454b52'); gin.addColorStop(0.05, '#2d3237'); gin.addColorStop(1, '#16191c');
+    ctx.fillStyle = gin; redondeado(tx + 9, ty + 10, tw - 18, th - 20, 11); ctx.fill();
+    textura(function () { redondeado(tx + 9, ty + 10, tw - 18, th - 20, 11); }, granoFino, 0.5);
+    lcd(tx + 17, ty + 22, tw - 34, 46);
+    pantalla7(temp.toFixed(1), tx + tw - 31, ty + 30, 24, 'lcd', 4);
+    etiqueta('°C', tx + tw - 24, ty + 60, 8, '#151a12', 'bold');
+    reflejoVidrio(tx + 17, ty + 22, tw - 34, 46);
+    boton(tx + 33, ty + 98, 8, '#9aa1a8'); boton(tx + 73, ty + 98, 8, '#9aa1a8');
+    etiqueta('HOLD', tx + 33, ty + 112, 6, '#aab1b8'); etiqueta('MAX', tx + 73, ty + 112, 6, '#aab1b8');
+    boton(tx + 53, ty + 136, 11, '#e0473a', '#5a120e');
+    etiqueta('TERMÓMETRO', tx + tw / 2, ty + 164, 7.5, '#c2c9d0', 'bold');
+    etiqueta('TIPO K', tx + tw / 2, ty + 175, 6.5, '#8a9198');
+
+    // sonda: baja y entra en el orificio
+    var baja = suave((t - 0.2) / 0.7);
+    var inc = 0.28, dx = Math.sin(inc), dy = Math.cos(inc);
+    var punta = [ox - dx * (1 - baja) * 90, oy - dy * (1 - baja) * 90 + 4];
+    var varilla = 74, mango = 54;
+    var base = [punta[0] - dx * varilla, punta[1] - dy * varilla];
+    var cima = [base[0] - dx * mango, base[1] - dy * mango];
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#121416'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(cima[0], cima[1]);
+    ctx.bezierCurveTo(cima[0] - dx * 50, cima[1] - 50, tx - 40, ty - 40, tx + tw / 2, ty + 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cima[0] - 1, cima[1]);
+    ctx.bezierCurveTo(cima[0] - dx * 50 - 1, cima[1] - 51, tx - 41, ty - 41, tx + tw / 2 - 1, ty + 1); ctx.stroke();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, oy + (baja > 0.98 ? 0 : 200)); ctx.clip();
+    ctx.translate(base[0], base[1]); ctx.rotate(-inc);
+    var gs = ctx.createLinearGradient(-2.2, 0, 2.2, 0);
+    gs.addColorStop(0, '#5f666d'); gs.addColorStop(0.45, '#f4f6f8'); gs.addColorStop(1, '#4d535a');
+    ctx.fillStyle = gs; ctx.fillRect(-2.2, 0, 4.4, varilla);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(base[0], base[1]); ctx.rotate(-inc);
+    var gh = ctx.createLinearGradient(-7, 0, 7, 0);
+    gh.addColorStop(0, '#0b0c0d'); gh.addColorStop(0.35, '#4a5057'); gh.addColorStop(0.6, '#1b1e21'); gh.addColorStop(1, '#070808');
+    ctx.fillStyle = gh; redondeado(-7, -mango, 14, mango, 5); ctx.fill();
+    for (var r2 = 0; r2 < 6; r2++) { ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(-7, -mango + 10 + r2 * 6, 14, 1.4); }
+    metalRect(-5, -3, 10, 5, 1, false);
+    ctx.restore();
+    if (baja > 0.98) {
+      ctx.strokeStyle = '#7a3a18'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(ox, oy, 6, 2.6, 0, 0.2, Math.PI - 0.2); ctx.stroke();
+    }
+  }
+
+  var escenas = [
+    { nombre: 'Medición de tiempo: carro entre dos fotocompuertas', dibujar: escenaTiempo },
+    { nombre: 'Medición de masa: muestra de pirita en una balanza',  dibujar: escenaMasa },
+    { nombre: 'Medición de longitud: pieza de latón con calibrador',  dibujar: escenaLongitud },
+    { nombre: 'Medición de temperatura: bloque de cobre en una plancha', dibujar: escenaTemperatura }
+  ];
+
+  // ================= CICLO PRINCIPAL =================
+  var visible = true;
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(cv);
+  }
+  function ciclo(ahora) {
+    if (!visible) { requestAnimationFrame(ciclo); return; }
+    var tGlobal = ahora / 1000;
+    var bloque = Math.floor(tGlobal / SEGUNDOS_POR_ESCENA);
+    var actual = bloque % escenas.length;
+    var t = tGlobal - bloque * SEGUNDOS_POR_ESCENA;
+    var lineal = Math.max(0, Math.min(1, t / SEGUNDOS_FUNDIDO, (SEGUNDOS_POR_ESCENA - t) / SEGUNDOS_FUNDIDO));
+    var alfa = lineal * lineal * (3 - 2 * lineal);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (alfa > 0.001) {
+      ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+      ctx.globalAlpha = alfa;
+      escenas[actual].dibujar(t);
+      if (MOSTRAR_NOMBRES) {
+        ctx.globalAlpha = alfa;
+        ctx.fillStyle = COLOR_TEXTO;
+        ctx.font = '17px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(escenas[actual].nombre, W / 2, H - 10);
+      }
+    }
+    requestAnimationFrame(ciclo);
+  }
+  requestAnimationFrame(ciclo);
+})();
+</script>
+<!-- ===== FIN DE LA ANIMACIÓN (copiar hasta aquí) ===== -->
+
+</body>
+</html>
