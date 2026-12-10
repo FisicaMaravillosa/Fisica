@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movimiento armónico simple (M.A.S.)</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f6fb;color:#222;line-height:1.6}
+header{background:#2d5bff;color:#fff;padding:1.2rem 1rem;text-align:center}
+header h1{margin:0 0 .3rem;font-size:1.7rem}header p{margin:0}
+.w{max-width:1000px;margin:0 auto;padding:16px}
+.volver{display:inline-block;margin:0 0 12px;padding:.55rem 1rem;background:#fff;color:#1f44c4;font-weight:600;text-decoration:none;border:1px solid #c9d3f5;border-radius:10px}
+nav.ind{background:#fff;border-radius:12px;padding:10px 16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+nav.ind a{display:inline-block;margin:4px 12px 4px 0;color:#1f44c4;font-weight:600;text-decoration:none}
+section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{margin:0 0 .6rem;color:#1f44c4;font-size:1.4rem}h3{margin:1.1rem 0 .4rem;font-size:1.1rem}
+.guia{border-left:6px solid #ffd500}.guia .q{font-size:1.15rem;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.t{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:12px}.t b{color:#1f44c4}
+.nota{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:10px 14px;margin:10px 0}
+.f{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.f small{display:block;font-size:.85rem;color:#444}
+.r{background:#e1f5ee;border-left:5px solid #1D9E75;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.ts{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{border:1px solid #dfe5f7;padding:7px 10px;text-align:left}th{background:#2d5bff;color:#fff}
+tr:nth-child(even) td{background:#f8f9fd}tr.hl td{background:#fff3c4!important;font-weight:700}
+ol.p{padding-left:1.3rem;margin:.4rem 0}ol.p li{margin:.35rem 0}
+figure{margin:10px auto;max-width:460px;background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:8px;text-align:center}
+figure svg{width:100%;height:auto;display:block}figcaption{font-size:.9rem;color:#444}
+details{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600;color:#1f44c4}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tabs button{flex:1;min-width:150px;padding:.6rem;border:1px solid #9fb0e8;background:#fff;color:#1f44c4;font-weight:700;border-radius:8px;cursor:pointer;font-size:1rem}
+.tabs button.on{background:#2d5bff;color:#fff}
+.sim{background:#f8f9fd;border:2px solid #2d5bff;border-radius:12px;padding:14px}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+.fila label{display:block;font-size:.85rem;font-weight:700;margin-bottom:3px}
+.fila select,.inp{width:100%;padding:.55rem;font-size:1rem;border:1px solid #9fb0e8;border-radius:8px;background:#fff}
+.fila input[type=range]{width:100%}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:10px}
+.dos svg{width:100%;height:auto;background:#fff;border:1px solid #dfe5f7;border-radius:10px;display:block}
+.bt{padding:.65rem 1rem;font-size:1rem;border:0;border-radius:8px;background:#2d5bff;color:#fff;cursor:pointer;width:100%}
+.btn2{background:#fff;color:#1f44c4;border:1px solid #9fb0e8}
+.botones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.lec{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lec span{background:#fff;border:1px solid #dfe5f7;border-radius:8px;padding:4px 10px;font-weight:600}
+.ej{border:1px solid #dfe5f7;border-radius:10px;padding:4px 14px 12px;margin:12px 0;background:#f8f9fd}
+.an{background:#eef2ff;border-radius:8px;padding:8px 12px;margin:8px 0}.an ol{margin:.3rem 0;padding-left:1.2rem}
+@media(max-width:700px){header h1{font-size:1.4rem}.w{padding:10px}section{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>Movimiento armónico simple (M.A.S.)</h1><p>El vaivén que se repite una y otra vez</p></header>
+<div class="w">
+<a class="volver" href="index.html#undecimo">&#8592; Volver al inicio</a>
+<nav class="ind"><b>Contenido:</b>
+<a href="#guia">Para empezar</a><a href="#concepto">1. ¿Qué es el M.A.S.?</a><a href="#ecuaciones">2. Magnitudes y fórmulas</a><a href="#metodo">3. Cómo resolver</a><a href="#ejemplos">4. Ejemplos resueltos</a><a href="#simulador">5. Simulador</a><a href="#ejercicios">6. Mis ejercicios</a></nav>
+
+<section id="guia" class="guia"><h2>🔎 Pregunta detonadora</h2>
+<p class="q">Un columpio, la cuerda de una guitarra y el péndulo de un reloj repiten su movimiento una y otra vez. Si llevaras un reloj de péndulo a la Luna, ¿se adelantaría o se atrasaría? ¿De qué depende el tiempo que tarda cada vaivén?</p>
+<p>Anota tu hipótesis: ¿crees que influyen la masa, la longitud o la gravedad? Al final de la página vuelve a esta pregunta.</p></section>
+
+<section id="concepto"><h2>1. ¿Qué es el movimiento armónico simple?</h2>
+<p>Un movimiento es <b>periódico</b> cuando se repite cada cierto tiempo, y <b>oscilatorio</b> cuando ocurre de un lado a otro de una posición de equilibrio. El <b>movimiento armónico simple (M.A.S.)</b> es el movimiento oscilatorio más sencillo: lo produce una <b>fuerza restauradora</b> que siempre apunta hacia el equilibrio y es proporcional a la distancia al equilibrio:</p>
+<div class="f">F = −k · x<small>k es la constante del sistema y el signo «−» indica que la fuerza se opone al desplazamiento.</small></div>
+<h3>Ejemplos de la vida cotidiana</h3>
+<div class="ts"><table><tr><th>Ejemplo</th><th>¿Qué oscila?</th><th>¿Qué lo devuelve al equilibrio?</th></tr>
+<tr><td>Un columpio</td><td>La persona y el asiento</td><td>La gravedad (como un péndulo)</td></tr>
+<tr><td>El péndulo de un reloj</td><td>La lenteja (masa) del péndulo</td><td>La gravedad</td></tr>
+<tr><td>La cuerda de una guitarra</td><td>Cada punto de la cuerda</td><td>La tensión de la cuerda</td></tr>
+<tr><td>La suspensión de un carro o una moto</td><td>El vehículo sobre los resortes</td><td>La fuerza elástica del resorte</td></tr>
+<tr><td>Una regla sujeta al borde de la mesa</td><td>El extremo libre de la regla</td><td>La elasticidad de la regla</td></tr>
+<tr><td>Un diapasón</td><td>Los dos brazos del diapasón</td><td>La elasticidad del metal</td></tr>
+<tr><td>Una balanza de resorte</td><td>El plato con la masa</td><td>La fuerza elástica del resorte</td></tr></table></div>
+<h3>Las magnitudes del M.A.S.</h3>
+<div class="ts"><table><tr><th>Magnitud</th><th>Símbolo</th><th>Significado</th><th>Unidad</th></tr>
+<tr><td>Elongación</td><td>x</td><td>Posición respecto al equilibrio</td><td>m</td></tr>
+<tr><td>Amplitud</td><td>A</td><td>Elongación máxima</td><td>m</td></tr>
+<tr><td>Periodo</td><td>T</td><td>Tiempo de una oscilación completa</td><td>s</td></tr>
+<tr><td>Frecuencia</td><td>f</td><td>Oscilaciones por segundo</td><td>Hz (1/s)</td></tr>
+<tr><td>Frecuencia angular</td><td>ω</td><td>Qué tan rápido «gira» la oscilación</td><td>rad/s</td></tr></table></div>
+<div class="f">f = 1 / T<br>ω = 2π · f<br>ω = 2π / T</div></section>
+
+<section id="ecuaciones"><h2>2. Ecuaciones del M.A.S.</h2>
+<p>Si el movimiento empieza en la elongación máxima (x = A en t = 0), las ecuaciones son:</p>
+<div class="f">x = A · cos(ω · t)<small>Elongación</small></div>
+<div class="f">v = −A · ω · sen(ω · t)<small>Velocidad</small></div>
+<div class="f">a = −A · ω² · cos(ω · t)<small>Aceleración</small></div>
+<div class="f">a = −ω² · x<small>La aceleración es proporcional a la elongación y de signo contrario</small></div>
+<div class="f">v = ± ω · √(A² − x²)<small>Velocidad en una elongación x (sin conocer el tiempo)</small></div>
+<div class="f">v máx = A · ω (al pasar por el equilibrio)<br>a máx = A · ω² (en los extremos)</div>
+<div class="nota">Con la calculadora en <b>radianes</b> (RAD), porque ω·t se mide en radianes.</div>
+<h3>Sistema masa–resorte</h3>
+<div class="f">ω = √(k / m)<br>T = 2π · √(m / k)<small>k = constante del resorte (N/m), m = masa (kg)</small></div>
+<h3>Péndulo simple</h3>
+<div class="f">ω = √(g / L)<br>T = 2π · √(L / g)<small>L = longitud (m), g = gravedad (m/s²). Solo para ángulos pequeños (menores de unos 15°–20°).</small></div>
+<h3>Energía</h3>
+<div class="f">E = ½ · k · A²<br>Ep = ½ · k · x²<br>Ec = ½ · m · v²<br>Ec + Ep = E (constante)</div>
+<div class="nota"><b>Lo que debes recordar:</b><br>• El periodo del <b>péndulo</b> depende de L y de g, pero <b>no</b> de la masa.<br>• El periodo del <b>resorte</b> depende de m y de k, pero <b>no</b> de la gravedad: en la Luna oscila con el mismo periodo que en la Tierra.<br>• En ambos casos, el periodo <b>no</b> depende de la amplitud (si es pequeña).</div>
+<h3>La gravedad en el sistema solar</h3>
+<div class="ts"><table><tr><th>Lugar</th><th>g (m/s²)</th><th>Lugar</th><th>g (m/s²)</th></tr>
+<tr><td>Mercurio</td><td>3,70</td><td>Júpiter</td><td>24,8</td></tr><tr><td>Venus</td><td>8,87</td><td>Saturno</td><td>10,4</td></tr>
+<tr><td>Tierra</td><td>9,8</td><td>Urano</td><td>8,87</td></tr><tr><td>Luna</td><td>1,62</td><td>Neptuno</td><td>11,2</td></tr>
+<tr><td>Marte</td><td>3,71</td><td colspan="2"></td></tr></table></div>
+<p style="font-size:.9rem;color:#555">En los planetas gaseosos (Júpiter, Saturno, Urano y Neptuno) se usa la gravedad a la altura de referencia de sus nubes. Es un ejercicio imaginario: un péndulo no podría instalarse allí.</p></section>
+
+<section id="metodo"><h2>3. Cómo resolver un problema de M.A.S.</h2>
+<ol class="p">
+<li><b>Identifica el sistema:</b> ¿es un resorte, un péndulo o un M.A.S. en general?</li>
+<li><b>Anota los datos con sus unidades</b> y conviértelos al SI (cm → m, minutos → s). Si cambia el lugar, usa la g de ese lugar.</li>
+<li><b>Elige la ecuación</b> que relacione los datos con la incógnita.</li>
+<li><b>Despeja la incógnita con letras</b> (cuadro azul).</li>
+<li><b>Reemplaza los valores y calcula</b> (cuadro verde), con la calculadora en radianes.</li>
+<li><b>Analiza:</b> ¿las unidades son correctas? ¿el resultado tiene sentido (por ejemplo, más gravedad → péndulo más rápido)?</li></ol></section>
+
+<section id="ejemplos"><h2>4. Ejemplos resueltos de la vida cotidiana</h2>
+<p>En cada ejemplo, primero se <b>despeja con letras</b> (cuadro azul) y luego se <b>reemplaza y calcula</b> (cuadro verde).</p>
+
+<h3>Ejemplo 1. Un niño en un columpio</h3>
+<p>Un niño completa 15 oscilaciones en 30 s. Calcula el periodo, la frecuencia y la frecuencia angular.</p>
+<ol class="p"><li><b>Datos:</b> N = 15 oscilaciones, t = 30 s.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>T = t / N<br>f = 1 / T<br>ω = 2π · f</div>
+<div class="r"><b>Reemplazo:</b><br>T = 30 / 15 = <b>2 s</b><br>f = 1 / 2 = <b>0,5 Hz</b><br>ω = 2π · 0,5 ≈ <b>3,14 rad/s</b></div>
+
+<h3>Ejemplo 2. Posición y velocidad del columpio</h3>
+<p>El columpio del ejemplo 1 se aparta 0,5 m del equilibrio (A = 0,5 m) y se suelta. ¿Dónde está y qué velocidad tiene a los 0,25 s?</p>
+<ol class="p"><li><b>Datos:</b> A = 0,5 m, T = 2 s → ω = 3,14 rad/s, t = 0,25 s.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>x = A · cos(ω · t)<br>v = −A · ω · sen(ω · t)</div>
+<div class="r"><b>Reemplazo:</b><br>ω · t = 3,14 · 0,25 = 0,785 rad (= π/4)<br>x = 0,5 · cos(0,785) ≈ <b>0,354 m</b><br>v = −0,5 · 3,14 · sen(0,785) ≈ <b>−1,11 m/s</b></div>
+<p><b>Análisis:</b> el signo negativo indica que el niño se mueve hacia el equilibrio (hacia la posición 0).</p>
+
+<h3>Ejemplo 3. El resorte de una balanza (despejar k)</h3>
+<p>Una masa de 2 kg colgada de un resorte oscila con un periodo de 1 s. ¿Cuál es la constante del resorte?</p>
+<ol class="p"><li><b>Datos:</b> m = 2 kg, T = 1 s. Incógnita: k.</li></ol>
+<div class="f"><b>Despeje de k:</b><br>T = 2π · √(m / k)<br>T² = 4π² · m / k<br>k · T² = 4π² · m<br><b>k = 4π² · m / T²</b></div>
+<div class="r"><b>Reemplazo:</b><br>k = 4π² · 2 / 1² = 4 · 9,87 · 2 → <b>k ≈ 78,96 N/m</b></div>
+
+<h3>Ejemplo 4. El péndulo de un reloj (despejar L)</h3>
+<p>¿Qué longitud debe tener un péndulo para que su periodo en la Tierra sea de 2 s?</p>
+<ol class="p"><li><b>Datos:</b> T = 2 s, g = 9,8 m/s². Incógnita: L.</li></ol>
+<div class="f"><b>Despeje de L:</b><br>T = 2π · √(L / g)<br>T² = 4π² · L / g<br>g · T² = 4π² · L<br><b>L = g · T² / (4π²)</b></div>
+<div class="r"><b>Reemplazo:</b><br>L = 9,8 · 2² / (4π²) = 39,2 / 39,48 → <b>L ≈ 0,99 m</b></div>
+<p><b>Análisis:</b> casi 1 metro. Por eso los relojes de péndulo clásicos miden alrededor de un metro.</p>
+
+<h3>Ejemplo 5. El mismo péndulo en la Luna</h3>
+<p>El péndulo de 0,993 m del ejemplo 4 se lleva a la Luna (g = 1,62 m/s²). ¿Cuál es su periodo y cuántas veces más lento oscila?</p>
+<div class="f"><b>Fórmulas:</b><br>T = 2π · √(L / g)<br>razón = T Luna / T Tierra</div>
+<div class="r"><b>Reemplazo:</b><br>T Luna = 2π · √(0,993 / 1,62) = 2π · 0,783 ≈ <b>4,92 s</b><br>razón = 4,92 / 2 ≈ <b>2,46 veces</b></div>
+<p><b>Análisis:</b> con menos gravedad, la fuerza restauradora es menor y el péndulo oscila más lento. <b>Un reloj de péndulo se atrasaría</b> en la Luna. Así respondemos la pregunta detonadora.</p>
+
+<h3>Ejemplo 6. Energía y velocidad de un resorte</h3>
+<p>Una masa de 0,5 kg unida a un resorte de k = 200 N/m oscila con amplitud A = 0,10 m. Halla la energía total, la velocidad máxima y la velocidad cuando x = 0,06 m.</p>
+<ol class="p"><li><b>Datos:</b> m = 0,5 kg, k = 200 N/m, A = 0,10 m, x = 0,06 m.</li><li>La velocidad a una elongación sale de la conservación de la energía: ½·k·A² = ½·k·x² + ½·m·v².</li></ol>
+<div class="f"><b>Despeje de v:</b><br>½·k·A² = ½·k·x² + ½·m·v²<br>k·A² − k·x² = m·v²<br>v² = k · (A² − x²) / m<br><b>v = √( k · (A² − x²) / m ) = ω · √(A² − x²)</b></div>
+<div class="f"><b>Otras fórmulas:</b><br>E = ½ · k · A²<br>ω = √(k / m)<br>v máx = A · ω</div>
+<div class="r"><b>Reemplazo:</b><br>E = ½ · 200 · 0,10² = <b>1 J</b><br>ω = √(200 / 0,5) = √400 = 20 rad/s<br>v máx = 0,10 · 20 = <b>2 m/s</b><br>v = 20 · √(0,10² − 0,06²) = 20 · √0,0064 = 20 · 0,08 = <b>1,6 m/s</b></div></section>
+
+<section id="simulador"><h2>5. Simulador de M.A.S.: péndulo y resorte en el sistema solar</h2>
+<p>Elige el sistema, el <b>lugar del sistema solar</b> y los parámetros. Observa cómo cambian el periodo y la gráfica x – t. Prueba el mismo péndulo en la Tierra y en la Luna, y luego repite con el resorte: ¿qué periodo cambia y cuál no?</p>
+<div class="tabs"><button type="button" data-m="p" class="on">Péndulo simple</button><button type="button" data-m="r">Masa–resorte</button></div>
+<div class="sim">
+<div class="fila" id="ctl"></div>
+<div class="dos"><svg id="sv" viewBox="0 0 420 340" role="img" aria-label="Animación del sistema oscilante"></svg><svg id="gx" viewBox="0 0 420 200" role="img" aria-label="Gráfica de elongación contra tiempo"></svg></div>
+<div class="botones"><button id="go" class="bt" type="button">▶ Iniciar</button><button id="rs" class="bt btn2" type="button">↺ Reiniciar</button></div>
+<div class="lec" id="lec"></div>
+<div class="r" id="info"></div>
+<h3>Mismos datos en cada lugar</h3>
+<div class="ts"><table id="tb"></table></div>
+</div></section>
+
+<section id="ejercicios"><h2>6. Mis ejercicios personalizados</h2>
+<p>Escribe tu código de estudiante (o tu documento de identidad). Se usarán sus <b>dos últimos dígitos</b> para generar números solo para ti, así que cada estudiante resuelve datos distintos. Todo ocurre en tu navegador: el número no se envía ni se guarda. Son 12 ejercicios que cubren todo el tema.</p>
+<div class="sim"><div class="fila"><div><label for="cod">Tu código o documento</label><input id="cod" class="inp" type="text" inputmode="numeric" placeholder="Ej.: 20231237"></div><div><button id="gen" class="bt" type="button">Generar mis ejercicios</button></div></div></div>
+<div id="ejs"></div>
+<details><summary>Vuelve a la pregunta detonadora: ¿cuál es tu respuesta ahora?</summary>
+<p>En la Luna la gravedad es menor, así que el péndulo oscila más lento (su periodo es unas 2,5 veces mayor) y un reloj de péndulo se <b>atrasaría</b>. El tiempo de cada vaivén depende de la longitud y de la gravedad en el péndulo, y de la masa y de la rigidez del resorte en el sistema masa–resorte.</p></details></section>
+</div>
+
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+var PI=Math.PI;
+function S(x){var n=Number(x.toPrecision(4));return (n<0?"\u2212":"")+Math.abs(n).toLocaleString("es-CO",{maximumFractionDigits:8})}
+function fx(x,d){var n=Number(x.toFixed(d));return (n<0?"\u2212":"")+Math.abs(n).toLocaleString("es-CO",{maximumFractionDigits:d})}
+var LUG=[["Mercurio",3.70],["Venus",8.87],["Tierra",9.8],["Luna",1.62],["Marte",3.71],["Júpiter",24.8],["Saturno",10.4],["Urano",8.87],["Neptuno",11.2]];
+
+/* ================= SIMULADOR ================= */
+var mode="p",ST={p:{L:1,th:10,lug:2},r:{m:.5,k:100,A:6,lug:2}},SP={p:1,r:.5},t=0,run=false,last=0,M={},L0=.4,ys=0,Y0=22;
+function rg(id,lab,mn,mx,sp,v,u){return "<div><label for='"+id+"'>"+lab+": <b id='"+id+"_o'>"+fx(v,2)+" "+u+"</b></label><input type='range' id='"+id+"' min='"+mn+"' max='"+mx+"' step='"+sp+"' value='"+v+"'></div>"}
+function ctl(){
+ var s=ST[mode],h="<div><label for='lug'>Lugar del sistema solar</label><select id='lug'>"+LUG.map(function(l,i){return "<option value='"+i+"'"+(i===s.lug?" selected":"")+">"+l[0]+" (g = "+fx(l[1],2)+")</option>"}).join("")+"</select></div>";
+ if(mode==="p")h+=rg("L","Longitud L",.2,3,.1,s.L,"m")+rg("th","Ángulo inicial",2,20,1,s.th,"°");
+ else h+=rg("m","Masa m",.1,2,.1,s.m,"kg")+rg("k","Constante k",50,500,10,s.k,"N/m")+rg("A","Amplitud A",1,15,1,s.A,"cm");
+ h+="<div><label for='vel'>Reproducción</label><select id='vel'><option value='1'>Normal (×1)</option><option value='0.5'>Lenta (×0,5)</option><option value='0.25'>Muy lenta (×0,25)</option></select></div>";
+ $("ctl").innerHTML=h;$("vel").value=String(SP[mode])}
+function model(){
+ var s=ST[mode],g=LUG[s.lug][1];
+ if(mode==="p"){var w=Math.sqrt(g/s.L),a=s.L*s.th*PI/180;M={g:g,w:w,T:2*PI/w,A:a,L:s.L}}
+ else{var w2=Math.sqrt(s.k/s.m);M={g:g,w:w2,T:2*PI/w2,A:s.A/100,m:s.m,k:s.k,d:s.m*g/s.k}}}
+function setup(){
+ model();var o="",i;
+ if(mode==="p"){
+  var Lp=60+70*M.L,th0=M.A/M.L,lx=210-Lp*Math.sin(th0),rx=210+Lp*Math.sin(th0),ly=30+Lp*Math.cos(th0);
+  o="<rect x='120' y='12' width='180' height='12' rx='4' fill='#9fb0e8'/><line x1='210' y1='30' x2='210' y2='"+(Lp+60)+"' stroke='#bbb' stroke-dasharray='5 4'/><line x1='210' y1='30' x2='"+lx+"' y2='"+ly+"' stroke='#D85A30' stroke-dasharray='3 4'/><line x1='210' y1='30' x2='"+rx+"' y2='"+ly+"' stroke='#D85A30' stroke-dasharray='3 4'/>"+
+   "<line id='cu' x1='210' y1='30' x2='210' y2='"+(30+Lp)+"' stroke='#444' stroke-width='2.5'/><circle id='bo' cx='210' cy='"+(30+Lp)+"' r='16' fill='#2d5bff' stroke='#1f44c4' stroke-width='2'/><circle cx='210' cy='30' r='4' fill='#222'/><text x='216' y='"+(Lp+68)+"' font-size='13' fill='#777'>equilibrio</text>";
+ }else{
+  ys=250/(L0+M.d+M.A);var eq=Y0+(L0+M.d)*ys;
+  o="<rect x='110' y='8' width='200' height='14' rx='4' fill='#9fb0e8'/><line x1='60' y1='"+eq+"' x2='360' y2='"+eq+"' stroke='#bbb' stroke-dasharray='5 4'/><line x1='60' y1='"+(eq-M.A*ys)+"' x2='360' y2='"+(eq-M.A*ys)+"' stroke='#D85A30' stroke-dasharray='3 4'/><line x1='60' y1='"+(eq+M.A*ys)+"' x2='360' y2='"+(eq+M.A*ys)+"' stroke='#D85A30' stroke-dasharray='3 4'/>"+
+   "<text x='364' y='"+(eq+4)+"' font-size='12' fill='#777'>equilibrio</text><text x='364' y='"+(eq-M.A*ys+4)+"' font-size='12' fill='#D85A30'>+A</text><text x='364' y='"+(eq+M.A*ys+4)+"' font-size='12' fill='#D85A30'>−A</text>"+
+   "<polyline id='mu' fill='none' stroke='#444' stroke-width='3' stroke-linejoin='round'/><rect id='ma' x='170' y='0' width='80' height='44' rx='6' fill='#2d5bff' stroke='#1f44c4' stroke-width='2'/><text id='mt' x='210' y='0' text-anchor='middle' font-size='16' font-weight='700' fill='#fff'>m</text>";
+ }
+ $("sv").innerHTML=o;
+ var gr="<line x1='40' y1='100' x2='410' y2='100' stroke='#444' stroke-width='1.5'/><line x1='40' y1='15' x2='40' y2='185' stroke='#444' stroke-width='1.5'/><text x='402' y='92' font-size='13' fill='#444'>t</text><text x='14' y='24' font-size='13' fill='#444'>x</text><text x='4' y='50' font-size='12' fill='#D85A30'>+A</text><text x='4' y='160' font-size='12' fill='#D85A30'>−A</text><path d='M40 40 H410 M40 160 H410' stroke='#eee' fill='none'/>",pts=[];
+ for(i=0;i<=160;i++){pts.push((40+i/160*360).toFixed(1)+","+(100-60*Math.cos(2*PI*i/80)).toFixed(1))}
+ gr+="<polyline points='"+pts.join(" ")+"' fill='none' stroke='#534AB7' stroke-width='3'/><line x1='220' y1='94' x2='220' y2='106' stroke='#444'/><line x1='400' y1='94' x2='400' y2='106' stroke='#444'/><text x='220' y='122' font-size='13' text-anchor='middle' fill='#444'>T</text><text x='400' y='122' font-size='13' text-anchor='middle' fill='#444'>2T</text><circle id='dt' cx='40' cy='40' r='7' fill='#ffd500' stroke='#1f44c4' stroke-width='2'/>";
+ $("gx").innerHTML=gr;
+ var f=1/M.T,inf;
+ if(mode==="p")inf="<b>Lugar:</b> "+LUG[ST.p.lug][0]+" · g = "+fx(M.g,2)+" m/s²<br>T = 2π·√(L/g) = <b>"+fx(M.T,3)+" s</b><br>f = 1/T = <b>"+fx(f,3)+" Hz</b><br>ω = √(g/L) = <b>"+fx(M.w,3)+" rad/s</b><br>Amplitud (arco) A = L·θ₀ = <b>"+fx(M.A*100,1)+" cm</b>";
+ else inf="<b>Lugar:</b> "+LUG[ST.r.lug][0]+" · g = "+fx(M.g,2)+" m/s²<br>T = 2π·√(m/k) = <b>"+fx(M.T,3)+" s</b><br>f = 1/T = <b>"+fx(f,3)+" Hz</b><br>ω = √(k/m) = <b>"+fx(M.w,3)+" rad/s</b><br>Estiramiento en equilibrio: Δ = m·g/k = <b>"+fx(M.d*100,2)+" cm</b><br>Energía total: E = ½·k·A² = <b>"+fx(.5*M.k*M.A*M.A,4)+" J</b>";
+ $("info").innerHTML=inf;
+ var tb="<tr><th>Lugar</th><th>g (m/s²)</th><th>Periodo T (s)</th>"+(mode==="r"?"<th>Estiramiento en equilibrio (cm)</th>":"")+"</tr>";
+ LUG.forEach(function(l,j){var T=mode==="p"?2*PI*Math.sqrt(ST.p.L/l[1]):2*PI*Math.sqrt(ST.r.m/ST.r.k);
+  tb+="<tr"+(j===ST[mode].lug?" class='hl'":"")+"><td>"+l[0]+"</td><td>"+fx(l[1],2)+"</td><td>"+fx(T,3)+"</td>"+(mode==="r"?"<td>"+fx(ST.r.m*l[1]/ST.r.k*100,2)+"</td>":"")+"</tr>"});
+ $("tb").innerHTML=tb;frame()}
+function frame(){
+ var x=M.A*Math.cos(M.w*t),v=-M.A*M.w*Math.sin(M.w*t),a=-M.w*M.w*x,lec="<span>t = "+fx(t,2)+" s</span>";
+ if(mode==="p"){
+  var Lp=60+70*M.L,th=x/M.L,px=210+Lp*Math.sin(th),py=30+Lp*Math.cos(th);
+  $("cu").setAttribute("x2",px);$("cu").setAttribute("y2",py);$("bo").setAttribute("cx",px);$("bo").setAttribute("cy",py);
+  lec+="<span>θ = "+fx(th*180/PI,1)+"°</span>";
+ }else{
+  var top=Y0+(L0+M.d)*ys+x*ys,n=10,y1=Y0+8,y2=top-8,pts="210,"+Y0+" 210,"+y1,i;
+  for(i=1;i<=n;i++){pts+=" "+(210+(i%2?-18:18))+","+(y1+(y2-y1)*(i-.5)/n)}
+  pts+=" 210,"+y2+" 210,"+top;
+  $("mu").setAttribute("points",pts);$("ma").setAttribute("y",top);$("mt").setAttribute("y",top+28);
+  var Ep=.5*M.k*x*x,Ec=.5*M.m*v*v;lec+="<span>Ec = "+fx(Ec,3)+" J</span><span>Ep = "+fx(Ep,3)+" J</span>";
+ }
+ lec+="<span>x = "+fx(x*100,1)+" cm</span><span>v = "+fx(v,2)+" m/s</span><span>a = "+fx(a,2)+" m/s²</span>";
+ $("lec").innerHTML=lec;
+ var tm=t%(2*M.T);$("dt").setAttribute("cx",40+tm/(2*M.T)*360);$("dt").setAttribute("cy",100-60*Math.cos(M.w*tm))}
+function loop(now){if(!run)return;t+=(now-last)/1000*SP[mode];last=now;frame();requestAnimationFrame(loop)}
+$("go").addEventListener("click",function(){run=!run;$("go").textContent=run?"⏸ Pausar":"▶ Iniciar";if(run){last=performance.now();requestAnimationFrame(loop)}});
+$("rs").addEventListener("click",function(){t=0;run=false;$("go").textContent="▶ Iniciar";frame()});
+$("ctl").addEventListener("input",function(e){
+ var id=e.target.id,v=+e.target.value;
+ if(id==="vel"){SP[mode]=v;return}
+ ST[mode][id==="lug"?"lug":id]=v;
+ if(id!=="lug"){var u={L:"m",th:"°",m:"kg",k:"N/m",A:"cm"}[id];$(id+"_o").textContent=fx(v,2)+" "+u}
+ t=0;setup()});
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.addEventListener("click",function(){
+ mode=b.getAttribute("data-m");Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(x){x.classList.toggle("on",x===b)});
+ t=0;ctl();setup()})});
+ctl();setup();
+
+/* ================= EJERCICIOS ================= */
+function BL(x){return "<div class='f'>"+x+"</div>"}function GR(x){return "<div class='r'>"+x+"</div>"}
+function ejercicios(n){
+ var sol=[],i;
+ /* 1 */ var N1=10+n%21,t1=20+n%31,T1=t1/N1,f1=N1/t1;
+ sol.push(["Periodo y frecuencia de un columpio","Un niño en un columpio completa <b>"+N1+" oscilaciones</b> en <b>"+t1+" s</b>. Calcula el periodo, la frecuencia y la frecuencia angular.",
+  ["Si completara el doble de oscilaciones en el mismo tiempo, ¿qué pasaría con T y con f?","¿Por qué el periodo y la frecuencia son magnitudes inversas?"],
+  BL("<b>Fórmulas:</b><br>T = t / N<br>f = 1 / T<br>ω = 2π · f")+GR("<b>Reemplazo:</b><br>T = "+t1+" / "+N1+" ≈ <b>"+S(T1)+" s</b><br>f = 1 / "+S(T1)+" ≈ <b>"+S(f1)+" Hz</b><br>ω = 2π · "+S(f1)+" ≈ <b>"+S(2*PI*f1)+" rad/s</b>")+"<p>Análisis: con el doble de oscilaciones, T se reduce a la mitad y f se duplica, porque f = 1 / T.</p>"]);
+ /* 2 */ var f2=200+(n%16)*20;
+ sol.push(["Un diapasón","Un diapasón vibra con una frecuencia de <b>"+f2+" Hz</b>. Calcula su periodo (en milisegundos) y su frecuencia angular.",
+  ["¿Cuántas oscilaciones completa en un minuto?","¿Qué relación hay entre la frecuencia y lo agudo o grave que se oye un sonido?"],
+  BL("<b>Fórmulas:</b><br>T = 1 / f<br>ω = 2π · f")+GR("<b>Reemplazo:</b><br>T = 1 / "+f2+" = "+S(1/f2)+" s = <b>"+S(1000/f2)+" ms</b><br>ω = 2π · "+f2+" ≈ <b>"+S(2*PI*f2)+" rad/s</b>")+"<p>Análisis: en un minuto completa "+f2+" · 60 = "+(f2*60)+" oscilaciones. A mayor frecuencia, el sonido es más agudo.</p>"]);
+ /* 3 */ var A3=(5+n%11)/100,T3=1+(n%4)*.5,w3=2*PI/T3,tt3=T3/8,c=Math.SQRT1_2;
+ sol.push(["Elongación, velocidad y aceleración","Un objeto oscila con M.A.S., con amplitud de <b>"+fx(A3*100,0)+" cm</b> y periodo de <b>"+fx(T3,1)+" s</b>. Si en t = 0 está en la elongación máxima, halla su elongación, velocidad y aceleración en <b>t = T/8 = "+S(tt3)+" s</b>.",
+  ["¿Hacia dónde se mueve el objeto en ese instante? Explícalo con el signo de v.","¿Por qué la aceleración tiene signo contrario al de la elongación?"],
+  BL("<b>Fórmulas:</b><br>ω = 2π / T<br>x = A · cos(ω · t)<br>v = −A · ω · sen(ω · t)<br>a = −A · ω² · cos(ω · t)")+GR("<b>Reemplazo:</b><br>ω = 2π / "+fx(T3,1)+" ≈ "+S(w3)+" rad/s<br>ω · t = "+S(w3)+" · "+S(tt3)+" = π/4 ≈ 0,785 rad<br>x = "+fx(A3,2)+" · cos(0,785) ≈ <b>"+S(A3*c*100)+" cm</b><br>v = −"+fx(A3,2)+" · "+S(w3)+" · sen(0,785) ≈ <b>"+S(-A3*w3*c)+" m/s</b><br>a = −"+fx(A3,2)+" · "+S(w3)+"² · cos(0,785) ≈ <b>"+S(-A3*w3*w3*c)+" m/s²</b>")+"<p>Análisis: v es negativa, así que el objeto se mueve hacia el equilibrio. Como a = −ω²·x, la aceleración siempre apunta hacia el equilibrio, contraria a la elongación.</p>"]);
+ /* 4 */ var A4=(4+n%9)/100,f4=1+(n%6)*.5,w4=2*PI*f4;
+ sol.push(["Velocidad y aceleración máximas","Un cuerpo oscila con M.A.S. con amplitud de <b>"+fx(A4*100,0)+" cm</b> y frecuencia de <b>"+fx(f4,1)+" Hz</b>. Calcula su velocidad máxima y su aceleración máxima.",
+  ["¿En qué posición del recorrido es máxima la velocidad y en cuál la aceleración?","Si se duplica la amplitud con la misma frecuencia, ¿cómo cambian v máx y a máx?"],
+  BL("<b>Fórmulas:</b><br>ω = 2π · f<br>v máx = A · ω<br>a máx = A · ω²")+GR("<b>Reemplazo:</b><br>ω = 2π · "+fx(f4,1)+" ≈ "+S(w4)+" rad/s<br>v máx = "+fx(A4,2)+" · "+S(w4)+" ≈ <b>"+S(A4*w4)+" m/s</b><br>a máx = "+fx(A4,2)+" · "+S(w4)+"² ≈ <b>"+S(A4*w4*w4)+" m/s²</b>")+"<p>Análisis: la velocidad es máxima al pasar por el equilibrio y la aceleración, en los extremos. Con el doble de amplitud, ambas se duplican.</p>"]);
+ /* 5 */ var A5=(6+n%10)/100,T5=.4+(n%5)*.1,w5=2*PI/T5,x5=.6*A5;
+ sol.push(["Velocidad en una elongación dada","Un cuerpo con M.A.S. tiene amplitud de <b>"+fx(A5*100,0)+" cm</b> y periodo de <b>"+fx(T5,1)+" s</b>. ¿Qué rapidez tiene al pasar por la elongación <b>x = 0,6·A = "+fx(x5*100,1)+" cm</b>?",
+  ["¿Es mayor o menor que la velocidad máxima? ¿Por qué?","¿Qué rapidez tendría en x = A?"],
+  BL("<b>Despeje de v:</b><br>v² = ω² · (A² − x²)<br><b>v = ω · √(A² − x²)</b><br><b>Otra fórmula:</b> ω = 2π / T")+GR("<b>Reemplazo:</b><br>ω = 2π / "+fx(T5,1)+" ≈ "+S(w5)+" rad/s<br>v = "+S(w5)+" · √("+fx(A5,2)+"² − "+S(x5)+"²) = "+S(w5)+" · "+S(Math.sqrt(A5*A5-x5*x5))+" ≈ <b>"+S(w5*Math.sqrt(A5*A5-x5*x5))+" m/s</b>")+"<p>Análisis: es menor que v máx = A·ω = "+S(A5*w5)+" m/s, porque todavía no pasa por el equilibrio. En x = A la rapidez es 0: es el extremo, donde el cuerpo cambia de sentido.</p>"]);
+ /* 6 */ var m6=.2+(n%10)*.1,k6=50+(n%10)*25,T6=2*PI*Math.sqrt(m6/k6);
+ sol.push(["Un resorte con una masa","Una masa de <b>"+fx(m6,1)+" kg</b> está unida a un resorte de constante <b>k = "+k6+" N/m</b>. Calcula el periodo, la frecuencia y la frecuencia angular.",
+  ["Si se cuadruplica la masa, ¿qué ocurre con el periodo?","¿Un resorte más rígido (mayor k) oscila más rápido o más lento? Explica."],
+  BL("<b>Fórmulas:</b><br>T = 2π · √(m / k)<br>f = 1 / T<br>ω = √(k / m)")+GR("<b>Reemplazo:</b><br>T = 2π · √("+fx(m6,1)+" / "+k6+") ≈ <b>"+S(T6)+" s</b><br>f = 1 / "+S(T6)+" ≈ <b>"+S(1/T6)+" Hz</b><br>ω = √("+k6+" / "+fx(m6,1)+") ≈ <b>"+S(2*PI/T6)+" rad/s</b>")+"<p>Análisis: con 4 veces la masa, T se duplica (T depende de √m). Un resorte más rígido oscila más rápido: T disminuye cuando k aumenta.</p>"]);
+ /* 7 */ var m7=1+n%5,T7=.5+(n%6)*.1,k7=4*PI*PI*m7/(T7*T7);
+ sol.push(["Hallar la constante de un resorte","Una masa de <b>"+m7+" kg</b> colgada de un resorte oscila con un periodo de <b>"+fx(T7,1)+" s</b>. ¿Cuál es la constante k del resorte?",
+  ["Si la misma masa se cuelga de un resorte con el doble de k, ¿cómo cambia el periodo?","Si llevas este montaje a la Luna, ¿cambia el periodo? Justifica."],
+  BL("<b>Despeje de k:</b><br>T = 2π · √(m / k)<br>T² = 4π² · m / k<br>k · T² = 4π² · m<br><b>k = 4π² · m / T²</b>")+GR("<b>Reemplazo:</b><br>k = 4π² · "+m7+" / "+fx(T7,1)+"² = "+S(4*PI*PI*m7)+" / "+S(T7*T7)+" ≈ <b>"+S(k7)+" N/m</b>")+"<p>Análisis: con el doble de k, T se divide entre √2 (≈ 1,41). En la Luna el periodo es el mismo, porque en T = 2π√(m/k) no aparece la gravedad.</p>"]);
+ /* 8 */ var j8=n%9,m8=.5+(n%5)*.25,k8=100+(n%5)*25,g8=LUG[j8][1],T8=2*PI*Math.sqrt(m8/k8),d8=m8*g8/k8,dE=m8*9.8/k8;
+ sol.push(["Resorte vertical en otro lugar","Una masa de <b>"+fx(m8,2)+" kg</b> cuelga de un resorte vertical de <b>k = "+k8+" N/m</b> en <b>"+LUG[j8][0]+"</b> (g = "+fx(g8,2)+" m/s²). Calcula cuánto se estira el resorte en equilibrio y el periodo de oscilación. Compara con la Tierra.",
+  ["¿Por qué el periodo no depende del lugar, pero el estiramiento sí?","¿Dónde se estiraría más el mismo resorte: en Júpiter o en la Luna? ¿Cuántas veces más?"],
+  BL("<b>Fórmulas:</b><br>En equilibrio: k · Δ = m · g<br><b>Despeje de Δ:</b> Δ = m · g / k<br>T = 2π · √(m / k)")+GR("<b>Reemplazo:</b><br>Δ = "+fx(m8,2)+" · "+fx(g8,2)+" / "+k8+" ≈ <b>"+S(d8*100)+" cm</b><br>T = 2π · √("+fx(m8,2)+" / "+k8+") ≈ <b>"+S(T8)+" s</b><br>En la Tierra: Δ ≈ "+S(dE*100)+" cm y T ≈ "+S(T8)+" s (el mismo)")+"<p>Análisis: el estiramiento depende de g (peso de la masa), pero T solo de m y k. Entre Júpiter y la Luna, el estiramiento es 24,8 / 1,62 ≈ 15,3 veces mayor en Júpiter.</p>"]);
+ /* 9 */ var L9=.5+(n%11)*.1,T9=2*PI*Math.sqrt(L9/9.8);
+ sol.push(["Un péndulo en la Tierra","Un péndulo simple tiene una longitud de <b>"+fx(L9,1)+" m</b>. Calcula su periodo y su frecuencia en la Tierra (g = 9,8 m/s²).",
+  ["¿Cambiaría el periodo si la masa de la lenteja fuera el doble? Justifica.","Si la longitud se cuadruplica, ¿qué ocurre con el periodo?"],
+  BL("<b>Fórmulas:</b><br>T = 2π · √(L / g)<br>f = 1 / T")+GR("<b>Reemplazo:</b><br>T = 2π · √("+fx(L9,1)+" / 9,8) ≈ <b>"+S(T9)+" s</b><br>f = 1 / "+S(T9)+" ≈ <b>"+S(1/T9)+" Hz</b>")+"<p>Análisis: no cambia, porque la masa no aparece en la fórmula. Con 4 veces la longitud, T se duplica (depende de √L).</p>"]);
+ /* 10 */ var T10=1+(n%5)*.5,L10=9.8*T10*T10/(4*PI*PI),L10L=1.62*T10*T10/(4*PI*PI);
+ sol.push(["Diseñar un péndulo (hallar L)","¿Qué longitud debe tener un péndulo para que su periodo en la Tierra sea de <b>"+fx(T10,1)+" s</b>?",
+  ["Un reloj de péndulo se adelanta. ¿Debes alargar o acortar el péndulo? Explica.","¿Qué longitud necesitaría ese mismo péndulo en la Luna para tener este periodo?"],
+  BL("<b>Despeje de L:</b><br>T = 2π · √(L / g)<br>T² = 4π² · L / g<br>g · T² = 4π² · L<br><b>L = g · T² / (4π²)</b>")+GR("<b>Reemplazo:</b><br>L = 9,8 · "+fx(T10,1)+"² / (4π²) = "+S(9.8*T10*T10)+" / "+S(4*PI*PI)+" ≈ <b>"+S(L10)+" m</b>")+"<p>Análisis: si se adelanta, su periodo es demasiado corto, así que hay que alargarlo (T crece con L). En la Luna: L = 1,62 · "+fx(T10,1)+"² / (4π²) ≈ "+S(L10L)+" m.</p>"]);
+ /* 11 */ var POOL=[3,4,1,2,6,8,5],j11=POOL[n%7],g11=LUG[j11][1],T11=Number((2*PI*Math.sqrt(1/g11)).toFixed(2)),gc=4*PI*PI*1/(T11*T11);
+ sol.push(["¿En qué lugar estoy? (hallar g)","Un astronauta mide el periodo de un péndulo de <b>1,00 m</b> en un lugar desconocido y obtiene <b>T = "+fx(T11,2)+" s</b>. Calcula la gravedad y, con la tabla de la sección 2, indica con qué lugar (o lugares) coincide.",
+  ["¿Qué pasaría con el periodo si el mismo péndulo estuviera en un lugar de mayor gravedad?","¿Por qué un reloj de péndulo no funcionaría en una estación espacial en órbita?"],
+  BL("<b>Despeje de g:</b><br>T = 2π · √(L / g)<br>T² = 4π² · L / g<br><b>g = 4π² · L / T²</b>")+GR("<b>Reemplazo:</b><br>g = 4π² · 1,00 / "+fx(T11,2)+"² = "+S(4*PI*PI)+" / "+S(T11*T11)+" ≈ <b>"+fx(gc,1)+" m/s²</b>")+"<p>Análisis: ese valor corresponde a <b>"+LUG.filter(function(l){return Math.abs(l[1]-gc)/l[1]<.02}).map(function(l){return l[0]}).join(" o ")+"</b> (g ≈ "+fx(g11,2)+" m/s²). Con más gravedad, el periodo es menor. En órbita todo está en ingravidez aparente: no hay fuerza restauradora que haga oscilar el péndulo.</p>"]);
+ /* 12 */ var m12=.4+(n%7)*.1,k12=80+(n%8)*20,A12=(5+n%6)/100,E12=.5*k12*A12*A12,w12=Math.sqrt(k12/m12);
+ sol.push(["Energía en el resorte","Una masa de <b>"+fx(m12,1)+" kg</b> unida a un resorte de <b>k = "+k12+" N/m</b> oscila con amplitud de <b>"+fx(A12*100,0)+" cm</b>. Calcula la energía total, la velocidad máxima y las energías cinética y potencial cuando <b>x = A/2</b>.",
+  ["¿En qué posiciones toda la energía es potencial y en cuáles es toda cinética?","Si la amplitud se duplica, ¿cuántas veces mayor es la energía total?"],
+  BL("<b>Fórmulas:</b><br>E = ½ · k · A²<br>v máx = A · √(k / m)<br>Ep = ½ · k · x²<br><b>Despeje de Ec:</b> Ec = E − Ep")+GR("<b>Reemplazo:</b><br>E = ½ · "+k12+" · "+fx(A12,2)+"² ≈ <b>"+S(E12)+" J</b><br>v máx = "+fx(A12,2)+" · √("+k12+" / "+fx(m12,1)+") ≈ <b>"+S(A12*w12)+" m/s</b><br>x = A/2 = "+fx(A12/2,3)+" m<br>Ep = ½ · "+k12+" · "+fx(A12/2,3)+"² ≈ <b>"+S(E12/4)+" J</b><br>Ec = "+S(E12)+" − "+S(E12/4)+" ≈ <b>"+S(E12*.75)+" J</b>")+"<p>Análisis: en los extremos (x = ±A) toda la energía es potencial; en el equilibrio, toda es cinética. Como E depende de A², con el doble de amplitud la energía es 4 veces mayor.</p>"]);
+ return sol}
+function dibuja(){
+ var d=$("cod").value.replace(/\D/g,""),o=$("ejs");
+ if(!d){o.innerHTML="<p><i>Escribe al menos un dígito de tu código o documento.</i></p>";return}
+ var n=parseInt(d.slice(-2),10),h="<div class='nota'>Tu número base: <b>"+n+"</b>. Resuelve en tu cuaderno, responde las preguntas de análisis y luego comprueba con la solución.</div>";
+ ejercicios(n).forEach(function(e,i){
+  h+="<div class='ej'><h3>Ejercicio "+(i+1)+". "+e[0]+"</h3><p>"+e[1]+"</p><div class='an'><b>Preguntas de análisis</b><ol><li>"+e[2].join("</li><li>")+"</li></ol></div><details><summary>Ver solución</summary>"+e[3]+"</details></div>"});
+ o.innerHTML=h}
+$("gen").addEventListener("click",dibuja);
+$("cod").addEventListener("keydown",function(e){if(e.key==="Enter")dibuja()});
+})();
+</script>
+</body>
+</html>
