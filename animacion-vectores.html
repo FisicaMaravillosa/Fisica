@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magnitudes vectoriales y su descomposición</title>
+</head>
+<body style="margin:0; overflow:hidden; background:transparent;">
+
+<!-- ===== INICIO DE LA ANIMACIÓN (copiar desde aquí) ===== -->
+<div class="vec-contenedor" style="width:100%;margin:0;">
+  <canvas id="vec-canvas" style="width:100%;height:auto;display:block;" aria-label="Animación de vectores y su descomposición en componentes"></canvas>
+</div>
+<script>
+(function () {
+  // ---------------- AJUSTES ----------------
+  var SEGUNDOS_POR_ESCENA = 5;      // tiempo de cada ejemplo
+  var SEGUNDOS_FUNDIDO = 1.2;       // duración de la aparición y desaparición
+  var MOSTRAR_NOMBRES = true;       // nombre de cada ejemplo debajo del dibujo
+  var MOSTRAR_FORMULAS = true;      // recuadro con las fórmulas de cada escena
+  var COLOR_TEXTO = '#4a4a4a';      // cámbialo si tu fondo es oscuro (p. ej. '#e0e0e0')
+  // colores de los vectores
+  var C_TOTAL = '#d62828', C_X = '#1f6fd1', C_Y = '#1f9a3a', C_OTRO = '#6b6f75';
+  // -----------------------------------------
+
+  var cv = document.getElementById('vec-canvas');
+  var ctx = cv.getContext('2d');
+  var W = 640, H = 490, TAU = Math.PI * 2, G = 250;
+
+  function ajustar() {
+    var r = window.devicePixelRatio || 1, ancho = cv.clientWidth || W;
+    cv.width = ancho * r; cv.height = ancho * (H / W) * r;
+  }
+  ajustar();
+  window.addEventListener('resize', ajustar);
+
+  function limitar(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function suave(x) { x = limitar(x, 0, 1); return x * x * (3 - 2 * x); }
+  function mezclaP(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+  function lienzo(a, h) { var c = document.createElement('canvas'); c.width = a; c.height = h; return c; }
+  function aleatorio(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function oscurecer(hex, k) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgb(' + Math.round(((n >> 16) & 255) * k) + ',' + Math.round(((n >> 8) & 255) * k) + ',' + Math.round((n & 255) * k) + ')';
+  }
+  function enLienzo(fn) {
+    var c = lienzo(W * 2, H * 2), principal = ctx;
+    ctx = c.getContext('2d'); ctx.scale(2, 2);
+    fn(aleatorio(4242));
+    ctx = principal;
+    return c;
+  }
+  function grano(x, y, a, h, n, rnd, claro, oscuro) {
+    for (var i = 0; i < n; i++) { ctx.fillStyle = rnd() < 0.5 ? claro : oscuro; ctx.fillRect(x + rnd() * a, y + rnd() * h, 1, 1); }
+  }
+
+  // ================= VECTORES Y TEXTO =================
+  // flecha desde (x1,y1) hasta (x2,y2); k = fracción dibujada (para que "crezca")
+  function flecha(x1, y1, x2, y2, color, ancho, k, punteada) {
+    k = k === undefined ? 1 : k;
+    if (k <= 0.001) return;
+    var dx = (x2 - x1) * k, dy = (y2 - y1) * k, l = Math.hypot(dx, dy);
+    if (l < 2) return;
+    var ux = dx / l, uy = dy / l, cab = Math.min(13, l * 0.45), w = ancho || 3.2;
+    var bx = x1 + dx - ux * cab, by = y1 + dy - uy * cab;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (punteada) ctx.setLineDash([6, 5]);
+    // contorno claro para que se lea sobre cualquier fondo
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = w + 3;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x1 + dx, y1 + dy);
+    ctx.lineTo(bx - uy * cab * 0.45, by + ux * cab * 0.45);
+    ctx.lineTo(bx + uy * cab * 0.45, by - ux * cab * 0.45);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = color; ctx.fill();
+    ctx.restore();
+  }
+  function proyeccion(a, b, alfa) {
+    if (alfa <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alfa;
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(60,60,60,0.75)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.restore();
+  }
+  // texto con subíndices: partes = [['F'], ['x', 1], [' = F·cos θ']]
+  function textoRico(x, y, partes, tam, color, alinear, halo) {
+    ctx.save();
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    var ancho = 0;
+    partes.forEach(function (p) { ctx.font = (p[1] ? 'italic ' + Math.round(tam * 0.68) : (p[2] ? 'bold ' : 'italic ') + tam) + 'px Georgia, "Times New Roman", serif'; ancho += ctx.measureText(p[0]).width; });
+    var cx = alinear === 'centro' ? x - ancho / 2 : x;
+    partes.forEach(function (p) {
+      ctx.font = (p[1] ? 'italic ' + Math.round(tam * 0.68) : (p[2] ? 'bold ' : 'italic ') + tam) + 'px Georgia, "Times New Roman", serif';
+      var yy = p[1] ? y + tam * 0.28 : y;
+      if (halo) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeText(p[0], cx, yy); }
+      ctx.fillStyle = color; ctx.fillText(p[0], cx, yy);
+      cx += ctx.measureText(p[0]).width;
+    });
+    ctx.restore();
+  }
+  function rotulo(x, y, letra, sub, color, alfa, tam) {
+    if (alfa <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alfa;
+    textoRico(x, y, sub ? [[letra, 0, 1], [sub, 1]] : [[letra, 0, 1]], tam || 17, color, 'centro', true);
+    // flechita encima de la letra (notación de vector)
+    ctx.font = 'bold ' + (tam || 17) + 'px Georgia, serif';
+    var w = ctx.measureText(letra).width, x0 = x - (sub ? w * 0.75 : w / 2), yA = y - (tam || 17) * 0.85;
+    ctx.strokeStyle = color; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x0, yA); ctx.lineTo(x0 + w, yA); ctx.lineTo(x0 + w - 3, yA - 2.5); ctx.moveTo(x0 + w, yA); ctx.lineTo(x0 + w - 3, yA + 2.5); ctx.stroke();
+    ctx.restore();
+  }
+  function arcoAngulo(x, y, r, a1, a2, etiqueta, alfa) {
+    if (alfa <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alfa;
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(x, y, r, a1, a2, a2 < a1); ctx.stroke();
+    var am = (a1 + a2) / 2;
+    textoRico(x + Math.cos(am) * (r + 11), y + Math.sin(am) * (r + 11) + 5, [[etiqueta]], 15, '#222', 'centro', true);
+    ctx.restore();
+  }
+  function recuadro(lineas, alfa) {
+    if (!MOSTRAR_FORMULAS || alfa <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alfa;
+    var x = 14, y = 14, a = 212, h = 16 + lineas.length * 24;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x + 8, y); ctx.arcTo(x + a, y, x + a, y + h, 8); ctx.arcTo(x + a, y + h, x, y + h, 8); ctx.arcTo(x, y + h, x, y, 8); ctx.arcTo(x, y, x + a, y, 8); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    lineas.forEach(function (l, i) {
+      ctx.fillStyle = l.color; ctx.fillRect(x + 12, y + 18 + i * 24, 12, 3);
+      textoRico(x + 32, y + 26 + i * 24, l.partes, 15, '#222');
+    });
+    ctx.restore();
+  }
+
+  // ================= PERSONAS =================
+  function ik(p, q, l1, l2, lado) {
+    var dx = q[0] - p[0], dy = q[1] - p[1], d = Math.min(Math.hypot(dx, dy), l1 + l2 - 0.01);
+    d = Math.max(d, Math.abs(l1 - l2) + 0.01);
+    var base = Math.atan2(dy, dx), a = Math.acos(limitar((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
+    var ang = base + lado * a, m = [p[0] + Math.cos(ang) * l1, p[1] + Math.sin(ang) * l1];
+    var ex = q[0] - m[0], ey = q[1] - m[1], el = Math.hypot(ex, ey) || 1;
+    return [m, [m[0] + ex / el * l2, m[1] + ey / el * l2]];
+  }
+  function miembro(a, b, ancho, color) {
+    ctx.lineCap = 'round'; ctx.strokeStyle = color; ctx.lineWidth = ancho;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = ancho * 0.35;
+    ctx.beginPath(); ctx.moveTo(a[0] - ancho * 0.2, a[1] - ancho * 0.15); ctx.lineTo(b[0] - ancho * 0.2, b[1] - ancho * 0.15); ctx.stroke();
+  }
+  function cabeza(x, y, r, piel, pelo, mirada) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(limitar(mirada, -1.4, 1.2) * 0.3);
+    var g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.2, 0, 0, r);
+    g.addColorStop(0, piel); g.addColorStop(1, oscurecer(piel, 0.75));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = oscurecer(piel, 0.9);
+    ctx.beginPath(); ctx.moveTo(r * 0.92, -r * 0.1); ctx.lineTo(r * 1.15, r * 0.18); ctx.lineTo(r * 0.9, r * 0.25); ctx.fill();
+    ctx.fillStyle = pelo;
+    ctx.beginPath(); ctx.arc(-r * 0.15, -r * 0.15, r * 1.03, Math.PI * 0.95, Math.PI * 2.02); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(-r * 0.55, r * 0.05, r * 0.52, 0, TAU); ctx.fill();
+    ctx.fillStyle = oscurecer(piel, 0.85); ctx.beginPath(); ctx.ellipse(-r * 0.1, r * 0.12, r * 0.2, r * 0.28, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(r * 0.58, -r * 0.08, r * 0.1, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function torso(cadera, hombro, ancho, color) {
+    var ang = Math.atan2(hombro[1] - cadera[1], hombro[0] - cadera[0]), l = Math.hypot(hombro[0] - cadera[0], hombro[1] - cadera[1]);
+    ctx.save(); ctx.translate(cadera[0], cadera[1]); ctx.rotate(ang);
+    var g = ctx.createLinearGradient(0, -ancho / 2, 0, ancho / 2);
+    g.addColorStop(0, color); g.addColorStop(0.35, color); g.addColorStop(1, oscurecer(color, 0.6));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-2, -ancho * 0.45); ctx.lineTo(l, -ancho * 0.5); ctx.quadraticCurveTo(l + ancho * 0.35, 0, l, ancho * 0.5);
+    ctx.lineTo(-2, ancho * 0.45); ctx.quadraticCurveTo(-ancho * 0.3, 0, -2, -ancho * 0.45); ctx.fill();
+    ctx.restore();
+  }
+  function zapato(p, color, tam) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(p[0] - tam * 0.35, p[1] - tam * 0.45); ctx.lineTo(p[0] + tam * 0.6, p[1] - tam * 0.25);
+    ctx.quadraticCurveTo(p[0] + tam * 0.95, p[1] - tam * 0.1, p[0] + tam * 0.85, p[1] + tam * 0.05);
+    ctx.lineTo(p[0] - tam * 0.35, p[1] + tam * 0.05); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(p[0] - tam * 0.35, p[1] - tam * 0.08, tam * 1.2, tam * 0.12);
+  }
+  function sombraSuelo(x, y, rx, alfa, ry) {
+    ctx.save(); ctx.filter = 'blur(3px)';
+    ctx.fillStyle = 'rgba(0,0,0,' + (alfa || 0.35) + ')';
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry || 4, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function persona(o) {
+    var R = o.ropa, cadera = o.cadera || [o.x, o.suelo - 50], inc = o.inclina || 0;
+    var hombro = [cadera[0] + Math.sin(inc) * 34, cadera[1] - Math.cos(inc) * 34];
+    var pies = o.pies || [[o.x - 6, o.suelo], [o.x + 7, o.suelo]];
+    function pierna(p, k) {
+      var r = ik(cadera, p, 25, 25, -1);
+      miembro(cadera, r[0], 10, oscurecer(R.pantalon, k)); miembro(r[0], r[1], 8.5, oscurecer(R.pantalon, k));
+      zapato(r[1], oscurecer(R.zapato, k), 11);
+    }
+    function brazo(hm, mano, k) {
+      var r = ik(hm, mano, 16, 15, 1);
+      miembro(hm, r[0], 7.5, oscurecer(R.camisa, k)); miembro(r[0], r[1], 6, oscurecer(R.manga ? R.camisa : R.piel, k));
+      ctx.fillStyle = oscurecer(R.piel, k); ctx.beginPath(); ctx.arc(r[1][0], r[1][1], 3.6, 0, TAU); ctx.fill();
+      return r[1];
+    }
+    sombraSuelo(o.x + 3, o.suelo + 1, 22, 0.35);
+    brazo([hombro[0] - 2, hombro[1] + 2], o.manos[0], 0.75);
+    pierna(pies[0], 0.75); pierna(pies[1], 1);
+    torso(cadera, hombro, 19, R.camisa);
+    cabeza(hombro[0] + 4, hombro[1] - 14, 10, R.piel, R.pelo, o.mirada || 0);
+    return brazo(hombro, o.manos[1], 1);
+  }
+
+  // ================= FONDOS =================
+  function pisoMadera(y0, y1, rnd) {
+    var tabla = 13;
+    for (var y = y0, i = 0; y < y1; y += tabla, i++) {
+      for (var x = -(i * 53 % 140); x < W; x += 140) {
+        var k = 0.85 + rnd() * 0.25;
+        var g = ctx.createLinearGradient(0, y, 0, y + tabla);
+        g.addColorStop(0, 'rgb(' + Math.round(196 * k) + ',' + Math.round(146 * k) + ',' + Math.round(94 * k) + ')');
+        g.addColorStop(1, 'rgb(' + Math.round(160 * k) + ',' + Math.round(112 * k) + ',' + Math.round(66 * k) + ')');
+        ctx.fillStyle = g; ctx.fillRect(x + 0.5, y + 0.5, 139, tabla - 1);
+        for (var v = 0; v < 5; v++) {
+          ctx.strokeStyle = 'rgba(90,50,20,' + (0.08 + rnd() * 0.12) + ')'; ctx.lineWidth = 0.6;
+          var yy = y + 2 + rnd() * (tabla - 4);
+          ctx.beginPath(); ctx.moveTo(x, yy); ctx.bezierCurveTo(x + 40, yy + rnd() * 2 - 1, x + 90, yy + rnd() * 2 - 1, x + 140, yy); ctx.stroke();
+        }
+      }
+    }
+    var gs = ctx.createLinearGradient(0, y0, 0, y1);
+    gs.addColorStop(0, 'rgba(0,0,0,0.25)'); gs.addColorStop(0.3, 'rgba(0,0,0,0)'); gs.addColorStop(0.8, 'rgba(255,255,255,0)'); gs.addColorStop(1, 'rgba(255,255,255,0.9)');
+    ctx.fillStyle = gs; ctx.fillRect(0, y0, W, y1 - y0);
+  }
+  function pared(y0, y1, rnd, c1, c2) {
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    ctx.fillStyle = g; ctx.fillRect(0, y0, W, y1 - y0);
+    grano(0, y0, W, y1 - y0, W * (y1 - y0) / 8, rnd, 'rgba(255,255,255,0.18)', 'rgba(80,70,50,0.12)');
+    ctx.fillStyle = '#f1ece4'; ctx.fillRect(0, y1 - 14, W, 14);
+    ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(0, y1 - 14, W, 1.5); ctx.fillRect(0, y1 - 1, W, 1);
+  }
+  function arbol(x, base, tam, rnd) {
+    var tg = ctx.createLinearGradient(x - 6 * tam, 0, x + 6 * tam, 0);
+    tg.addColorStop(0, '#3e2a18'); tg.addColorStop(0.4, '#7a5534'); tg.addColorStop(1, '#2c1d10');
+    ctx.fillStyle = tg;
+    ctx.beginPath(); ctx.moveTo(x - 7 * tam, base); ctx.lineTo(x - 3 * tam, base - 60 * tam); ctx.lineTo(x + 3 * tam, base - 60 * tam); ctx.lineTo(x + 7 * tam, base); ctx.fill();
+    for (var i = 0; i < 26; i++) {
+      var a = rnd() * TAU, d = Math.sqrt(rnd());
+      var cx = x + Math.cos(a) * d * 40 * tam, cy = base - 86 * tam + Math.sin(a) * d * 36 * tam, r = (10 + rnd() * 13) * tam;
+      var l = (cy > base - 76 * tam) ? 0.75 : 1;
+      var g = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.4, r * 0.1, cx, cy, r);
+      g.addColorStop(0, 'rgb(' + Math.round(130 * l) + ',' + Math.round(182 * l) + ',' + Math.round(80 * l) + ')');
+      g.addColorStop(0.6, 'rgb(' + Math.round(62 * l) + ',' + Math.round(118 * l) + ',' + Math.round(44 * l) + ')');
+      g.addColorStop(1, 'rgb(' + Math.round(30 * l) + ',' + Math.round(68 * l) + ',' + Math.round(24 * l) + ')');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    }
+  }
+
+  var fondoBodega = enLienzo(function (rnd) {
+    pared(110, 362, rnd, '#e9dfcf', '#d8cbb5');
+    // ventana
+    ctx.fillStyle = '#f6f2ea'; ctx.fillRect(430, 150, 130, 110);
+    var gv = ctx.createLinearGradient(436, 156, 554, 254);
+    gv.addColorStop(0, '#cfe6f2'); gv.addColorStop(1, '#8fb6cc');
+    ctx.fillStyle = gv; ctx.fillRect(436, 156, 118, 98);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(436, 230); ctx.lineTo(500, 156); ctx.lineTo(520, 156); ctx.lineTo(436, 254); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f6f2ea'; ctx.fillRect(493, 156, 4, 98); ctx.fillRect(436, 203, 118, 4);
+    ctx.fillStyle = '#e4dccf'; ctx.fillRect(424, 260, 142, 7);
+    pisoMadera(362, 452, rnd);
+  });
+
+  var fondoCancha = enLienzo(function (rnd) {
+    // árboles y tribuna lejana
+    for (var s = -10; s < W + 20; s += 9) {
+      var hs = 14 + rnd() * 6, gs = ctx.createRadialGradient(s - 2, 236 - hs, 1, s, 240 - hs / 2, hs);
+      gs.addColorStop(0, '#5f9a3e'); gs.addColorStop(1, '#244a1a');
+      ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(s, 244 - hs / 2, hs * 0.75, 0, TAU); ctx.fill();
+    }
+    [[30, 0.9], [210, 1.0], [600, 0.95]].forEach(function (a) { arbol(a[0], 246, a[1], rnd); });
+    // césped con franjas de corte
+    for (var i = 0; i < 12; i++) {
+      ctx.fillStyle = i % 2 ? '#5f9e3c' : '#6dac47';
+      ctx.beginPath(); ctx.moveTo(i * 60 - 20, 244); ctx.lineTo(i * 60 + 40, 244); ctx.lineTo(i * 60 + 10, 452); ctx.lineTo(i * 60 - 50, 452); ctx.closePath(); ctx.fill();
+    }
+    for (var b = 0; b < 9000; b++) {
+      var bx = rnd() * W, by = 246 + rnd() * 204;
+      ctx.strokeStyle = rnd() < 0.5 ? 'rgba(160,210,95,0.5)' : 'rgba(30,70,20,0.4)'; ctx.lineWidth = 0.6;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + (rnd() - 0.5) * 2, by - 2 - rnd() * 4); ctx.stroke();
+    }
+    var gf = ctx.createLinearGradient(0, 420, 0, 452);
+    gf.addColorStop(0, 'rgba(255,255,255,0)'); gf.addColorStop(1, 'rgba(255,255,255,1)');
+    ctx.fillStyle = gf; ctx.fillRect(0, 420, W, 32);
+    // línea de cal
+    ctx.fillStyle = 'rgba(250,250,245,0.85)'; ctx.fillRect(0, 410, W, 3);
+    // arco (portería)
+    var px = 540, py = 300;
+    ctx.strokeStyle = 'rgba(240,240,240,0.5)'; ctx.lineWidth = 0.6;
+    for (var nx = px + 4; nx < px + 80; nx += 6) { ctx.beginPath(); ctx.moveTo(nx, py); ctx.lineTo(nx + 12, 412); ctx.stroke(); }
+    for (var ny = py + 4; ny < 412; ny += 6) { ctx.beginPath(); ctx.moveTo(px, ny); ctx.lineTo(px + 88, ny + 6); ctx.stroke(); }
+    var gp = ctx.createLinearGradient(px - 3, 0, px + 3, 0);
+    gp.addColorStop(0, '#bfc3c7'); gp.addColorStop(0.5, '#ffffff'); gp.addColorStop(1, '#a9aeb3');
+    ctx.fillStyle = gp; ctx.fillRect(px - 3, py, 6, 112);
+    ctx.fillRect(px - 3, py - 3, 100, 6);
+  });
+
+  var fondoCalle = enLienzo(function (rnd) {
+    for (var s = -10; s < W + 20; s += 9) {
+      var hs = 14 + rnd() * 6, gs = ctx.createRadialGradient(s - 2, 296 - hs, 1, s, 300 - hs / 2, hs);
+      gs.addColorStop(0, '#5f9a3e'); gs.addColorStop(1, '#244a1a');
+      ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(s, 304 - hs / 2, hs * 0.75, 0, TAU); ctx.fill();
+    }
+    [[140, 1.0], [470, 1.1]].forEach(function (a) { arbol(a[0], 306, a[1], rnd); });
+    var ga = ctx.createLinearGradient(0, 306, 0, 322);
+    ga.addColorStop(0, '#c9c7c1'); ga.addColorStop(1, '#a9a7a1');
+    ctx.fillStyle = ga; ctx.fillRect(0, 306, W, 16);
+    ctx.fillStyle = '#9a9892'; ctx.fillRect(0, 322, W, 6);
+    var gr = ctx.createLinearGradient(0, 328, 0, 452);
+    gr.addColorStop(0, '#3f4245'); gr.addColorStop(0.7, '#55585b'); gr.addColorStop(1, 'rgba(85,88,91,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 328, W, 124);
+    grano(0, 328, W, 100, 16000, rnd, 'rgba(200,200,200,0.35)', 'rgba(10,10,10,0.35)');
+    ctx.fillStyle = 'rgba(245,200,40,0.9)';
+    for (var x = 0; x < W; x += 64) ctx.fillRect(x, 384, 38, 3);
+    // postes metálicos
+    [[44, 96], [590, 106]].forEach(function (p) {
+      var g = ctx.createLinearGradient(p[0] - 6, 0, p[0] + 6, 0);
+      g.addColorStop(0, '#3d4247'); g.addColorStop(0.4, '#b8bfc5'); g.addColorStop(1, '#2d3135');
+      ctx.fillStyle = g; ctx.fillRect(p[0] - 6, p[1] - 6, 12, 330 - p[1]);
+      ctx.fillStyle = '#2d3135'; ctx.fillRect(p[0] - 10, 322, 20, 8);
+      ctx.fillStyle = '#5a6067'; ctx.beginPath(); ctx.arc(p[0], p[1] - 6, 7, Math.PI, 0); ctx.fill();
+    });
+  });
+
+  var fondoAula = enLienzo(function (rnd) {
+    pared(90, 372, rnd, '#e3e8e1', '#cdd5cb');
+    // tablero verde con fórmulas a tiza
+    ctx.fillStyle = '#7a5534'; ctx.fillRect(296, 110, 316, 160);
+    var gt = ctx.createLinearGradient(0, 118, 0, 262);
+    gt.addColorStop(0, '#2f5c45'); gt.addColorStop(1, '#244a37');
+    ctx.fillStyle = gt; ctx.fillRect(304, 118, 300, 144);
+    grano(304, 118, 300, 144, 6000, rnd, 'rgba(255,255,255,0.08)', 'rgba(0,0,0,0.1)');
+    ctx.fillStyle = 'rgba(240,240,230,0.55)'; ctx.font = 'italic 15px Georgia, serif'; ctx.textAlign = 'left';
+    ctx.fillText('x = v₀ · t', 330, 160); ctx.fillText('y = ½ g t²', 330, 190);
+    ctx.fillText('ΣF = m a', 470, 160);
+    ctx.strokeStyle = 'rgba(240,240,230,0.4)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(470, 200); ctx.quadraticCurveTo(520, 196, 570, 246); ctx.stroke();
+    ctx.fillStyle = '#8a6a48'; ctx.fillRect(300, 270, 308, 6);
+    ctx.fillStyle = '#f0f0ea'; ctx.fillRect(360, 266, 18, 4);
+    pisoMadera(372, 452, rnd);
+    // mesa de laboratorio
+    var top = 232, x0 = 30, x1 = 222;
+    var gm = ctx.createLinearGradient(0, top - 4, 0, top + 12);
+    gm.addColorStop(0, '#3a3f45'); gm.addColorStop(0.3, '#23272b'); gm.addColorStop(1, '#141618');
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+    ctx.fillStyle = gm; ctx.fillRect(x0, top - 2, x1 - x0, 14); ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x0, top - 2, x1 - x0, 1.5);
+    [x0 + 10, x1 - 22].forEach(function (lx) {
+      var gl = ctx.createLinearGradient(lx, 0, lx + 12, 0);
+      gl.addColorStop(0, '#5d646b'); gl.addColorStop(0.4, '#d9dde1'); gl.addColorStop(1, '#4a5056');
+      ctx.fillStyle = gl; ctx.fillRect(lx, top + 12, 12, 394 - top - 12);
+    });
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x0 + 10, 300, x1 - x0 - 20, 6);
+  });
+
+  // ================= OBJETOS =================
+  function caja(x, y, a, h) {
+    var rnd = aleatorio(9);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#a77a45'; ctx.fillRect(x, y, a, h); ctx.restore();
+    var tablas = 4, th = h / tablas;
+    for (var i = 0; i < tablas; i++) {
+      var g = ctx.createLinearGradient(0, y + i * th, 0, y + (i + 1) * th);
+      var k = 0.9 + rnd() * 0.18;
+      g.addColorStop(0, 'rgb(' + Math.round(214 * k) + ',' + Math.round(168 * k) + ',' + Math.round(112 * k) + ')');
+      g.addColorStop(1, 'rgb(' + Math.round(170 * k) + ',' + Math.round(124 * k) + ',' + Math.round(74 * k) + ')');
+      ctx.fillStyle = g; ctx.fillRect(x + 1, y + i * th + 1, a - 2, th - 2);
+      for (var v = 0; v < 4; v++) {
+        ctx.strokeStyle = 'rgba(100,60,25,0.18)'; ctx.lineWidth = 0.6;
+        var yy = y + i * th + 3 + rnd() * (th - 6);
+        ctx.beginPath(); ctx.moveTo(x, yy); ctx.quadraticCurveTo(x + a / 2, yy + rnd() * 3 - 1.5, x + a, yy); ctx.stroke();
+      }
+    }
+    // travesaños en diagonal y marco
+    ctx.fillStyle = '#8c6234';
+    ctx.fillRect(x, y, 9, h); ctx.fillRect(x + a - 9, y, 9, h);
+    ctx.save(); ctx.beginPath(); ctx.rect(x + 9, y, a - 18, h); ctx.clip();
+    ctx.translate(x + a / 2, y + h / 2); ctx.rotate(-Math.atan2(h, a - 18)); ctx.fillRect(-a, -4.5, 2 * a, 9); ctx.restore();
+    ctx.strokeStyle = 'rgba(50,25,8,0.6)'; ctx.lineWidth = 0.8; ctx.strokeRect(x + 0.5, y + 0.5, a - 1, h - 1);
+    [[x + 4.5, y + 5], [x + a - 4.5, y + 5], [x + 4.5, y + h - 5], [x + a - 4.5, y + h - 5]].forEach(function (p) {
+      ctx.fillStyle = '#3a3f45'; ctx.beginPath(); ctx.arc(p[0], p[1], 1.6, 0, TAU); ctx.fill();
+    });
+  }
+  function balonFutbol(x, y, r, giro) {
+    ctx.save(); ctx.translate(x, y);
+    var g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#e6e6e6'); g.addColorStop(1, '#8e8e8e');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip(); ctx.rotate(giro);
+    function pent(cx, cy, s, rot) {
+      ctx.beginPath();
+      for (var i = 0; i < 5; i++) { var a = rot + i * TAU / 5 - Math.PI / 2; ctx[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * s, cy + Math.sin(a) * s); }
+      ctx.closePath(); ctx.fillStyle = '#1b1b1b'; ctx.fill();
+    }
+    pent(0, 0, r * 0.36, 0);
+    for (var k = 0; k < 5; k++) { var a = k * TAU / 5 - Math.PI / 2; pent(Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.95, r * 0.3, Math.PI / 5 + a); }
+    ctx.strokeStyle = 'rgba(60,60,60,0.5)'; ctx.lineWidth = 0.6;
+    for (var m = 0; m < 5; m++) { var b = m * TAU / 5 - Math.PI / 2; ctx.beginPath(); ctx.moveTo(Math.cos(b) * r * 0.36, Math.sin(b) * r * 0.36); ctx.lineTo(Math.cos(b) * r * 0.7, Math.sin(b) * r * 0.7); ctx.stroke(); }
+    ctx.restore();
+    var gs = ctx.createRadialGradient(-r * 0.4, -r * 0.45, 0, -r * 0.4, -r * 0.45, r * 0.5);
+    gs.addColorStop(0, 'rgba(255,255,255,0.7)'); gs.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function pelotaGoma(x, y, r) {
+    var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    g.addColorStop(0, '#ff9a8a'); g.addColorStop(0.4, '#d8322a'); g.addColorStop(1, '#5a0c08');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.15, -0.6, 0, TAU); ctx.fill();
+  }
+  function semaforo(cx, top, t) {
+    var a = 34, h = 96, x = cx - a / 2;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+    var g = ctx.createLinearGradient(x, 0, x + a, 0);
+    g.addColorStop(0, '#c99a00'); g.addColorStop(0.35, '#ffd23a'); g.addColorStop(1, '#a87700');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x + 6, top); ctx.lineTo(x + a - 6, top); ctx.quadraticCurveTo(x + a, top, x + a, top + 6);
+    ctx.lineTo(x + a, top + h - 6); ctx.quadraticCurveTo(x + a, top + h, x + a - 6, top + h); ctx.lineTo(x + 6, top + h);
+    ctx.quadraticCurveTo(x, top + h, x, top + h - 6); ctx.lineTo(x, top + 6); ctx.quadraticCurveTo(x, top, x + 6, top); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#1b1d20'; ctx.fillRect(x + 4, top + 4, a - 8, h - 8);
+    var fase = Math.floor((t * 0.8) % 3), colores = [['#ff3020', '#4a0e0a'], ['#ffc020', '#4a3a08'], ['#30e060', '#0a3a18']];
+    for (var i = 0; i < 3; i++) {
+      var ly = top + 18 + i * 30, on = (i === 0 && fase === 0) || (i === 1 && fase === 1) || (i === 2 && fase === 2);
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.moveTo(x + 4, ly - 12); ctx.lineTo(x + a - 2, ly - 12); ctx.lineTo(x + a - 4, ly - 4); ctx.lineTo(x + 6, ly - 4); ctx.fill();
+      var gl = ctx.createRadialGradient(cx - 3, ly - 3, 1, cx, ly, 10);
+      gl.addColorStop(0, on ? '#ffffff' : oscurecer(colores[i][1], 1.6)); gl.addColorStop(0.4, on ? colores[i][0] : colores[i][1]); gl.addColorStop(1, colores[i][1]);
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, ly, 9.5, 0, TAU); ctx.fill();
+      if (on) {
+        var gh = ctx.createRadialGradient(cx, ly, 4, cx, ly, 22);
+        gh.addColorStop(0, 'rgba(255,255,220,0.35)'); gh.addColorStop(1, 'rgba(255,255,200,0)');
+        ctx.fillStyle = gh; ctx.beginPath(); ctx.arc(cx, ly, 22, 0, TAU); ctx.fill();
+      }
+    }
+  }
+  function cable(a, b, comba) {
+    var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + (comba || 0);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(mx, my, b[0], b[1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1] - 0.8); ctx.quadraticCurveTo(mx, my - 0.8, b[0], b[1] - 0.8); ctx.stroke();
+  }
+
+  // ================= 1. FUERZA EN DIAGONAL SOBRE UNA CAJA =================
+  function escenaFuerza(t) {
+    ctx.drawImage(fondoBodega, 0, 0, W, H);
+    var suelo = 404, a = 30, t0 = 0.7;
+    var dt = Math.max(0, t - t0), dx = 0.5 * a * dt * dt;
+    var bx = 70 + dx, ba = 92, bh = 72, by = suelo - bh;
+    var ang = 30 * Math.PI / 180;
+    var amarre = [bx + ba, suelo - 12];
+    var lCuerda = 120;
+    var mano = [amarre[0] + Math.cos(ang) * lCuerda, amarre[1] - Math.sin(ang) * lCuerda];
+    var xp = mano[0] + 12;
+    // persona que hala (camina hacia la derecha, inclinada)
+    var fase = (dx) / 20 * Math.PI;
+    var andar = dt > 0 ? 1 : 0;
+    var pieL = [xp - 6 + Math.sin(fase + Math.PI) * 12 * andar - 8, suelo];
+    var pieC = [xp + 8 + Math.sin(fase) * 12 * andar - 4, suelo];
+    sombraSuelo(bx + ba / 2 + 4, suelo + 1, ba / 2 + 6, 0.45, 4);
+    caja(bx, by, ba, bh);
+    // gancho y cuerda
+    ctx.fillStyle = '#5a6067'; ctx.fillRect(amarre[0] - 1, amarre[1] - 4, 6, 8);
+    ctx.strokeStyle = '#c8a86a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(amarre[0] + 4, amarre[1]); ctx.lineTo(mano[0], mano[1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(110,80,30,0.7)'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(amarre[0] + 4, amarre[1]); ctx.lineTo(mano[0], mano[1]); ctx.stroke(); ctx.setLineDash([]);
+    var ropa = { camisa: '#2f6fd1', pantalon: '#3a3a3a', zapato: '#8a5a2b', piel: '#c98d62', pelo: '#1d140d' };
+    persona({ x: xp, suelo: suelo, ropa: ropa, inclina: 0.32, cadera: [xp + 2, suelo - 48], pies: [pieL, pieC], mirada: 0.1,
+      manos: [[mano[0] + 2, mano[1] + 2], mano] });
+
+    // vectores desde el centro de la caja
+    var c = [bx + ba / 2, by + bh / 2], F = 150;
+    var tip = [c[0] + F * Math.cos(ang), c[1] - F * Math.sin(ang)];
+    var kF = suave((t - 0.3) / 0.5), kC = suave((t - 0.9) / 0.5), kP = suave((t - 1.4) / 0.4);
+    proyeccion(tip, [tip[0], c[1]], kP);
+    proyeccion(tip, [c[0], tip[1]], kP);
+    flecha(c[0], c[1], tip[0], c[1], C_X, 3.2, kC);
+    flecha(c[0], c[1], c[0], tip[1], C_Y, 3.2, kC);
+    flecha(c[0], c[1], tip[0], tip[1], C_TOTAL, 4, kF);
+    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(c[0], c[1], 3, 0, TAU); ctx.fill();
+    arcoAngulo(c[0], c[1], 34, 0, -ang, 'θ', kP);
+    rotulo(c[0] + F * 0.55 * Math.cos(ang) - 4, c[1] - F * 0.55 * Math.sin(ang) - 12, 'F', '', C_TOTAL, kF);
+    rotulo(c[0] + F * Math.cos(ang) * 0.6, c[1] + 22, 'F', 'x', C_X, kC);
+    rotulo(c[0] - 18, c[1] - F * Math.sin(ang) * 0.6, 'F', 'y', C_Y, kC);
+    recuadro([
+      { color: C_X, partes: [['F'], ['x', 1], [' = F · cos θ']] },
+      { color: C_Y, partes: [['F'], ['y', 1], [' = F · sen θ']] }
+    ], suave((t - 1.6) / 0.5));
+  }
+
+  // ================= 2. BALÓN EN MOVIMIENTO PARABÓLICO =================
+  function escenaParabolico(t) {
+    ctx.drawImage(fondoCancha, 0, 0, W, H);
+    var suelo = 404, R = 11, x0 = 110, y0 = suelo - R;
+    var tS = 0.9, vx = 128, vy0 = 290, esc = 0.34;
+    var tVuelo = 2 * vy0 / G;
+    var dt = t - tS, pos, v = null;
+    if (dt < 0) pos = [x0, y0];
+    else if (dt < tVuelo) { pos = [x0 + vx * dt, y0 - (vy0 * dt - 0.5 * G * dt * dt)]; v = [vx, vy0 - G * dt]; }
+    else {
+      var tr = dt - tVuelo, dec = 120, vr = 70;
+      var dr = Math.min(vr * tr - 0.5 * dec * tr * tr, vr * vr / (2 * dec));
+      pos = [x0 + vx * tVuelo + dr, y0];
+    }
+    // jugador que patea
+    var xj = x0 - 34;
+    var patada = suave((t - 0.55) / 0.35);
+    var pieAtras = [xj - 18, suelo - 10], pieGolpe = [x0 - 6, suelo - 8];
+    var pieC = t < 0.55 ? [xj + 8, suelo] : (t < tS ? mezclaP(pieAtras, pieGolpe, suave((t - 0.7) / 0.2)) : mezclaP(pieGolpe, [xj + 12, suelo], suave((t - tS - 0.2) / 0.5)));
+    if (t >= 0.55 && t < 0.7) pieC = mezclaP([xj + 8, suelo], pieAtras, suave((t - 0.55) / 0.15));
+    var ropa = { camisa: '#c8102e', pantalon: '#f2f2f2', zapato: '#111111', piel: '#a8704a', pelo: '#120c08' };
+    persona({ x: xj, suelo: suelo, ropa: ropa, inclina: -0.05 + 0.1 * patada, mirada: v ? Math.atan2(pos[1] - 300, pos[0] - xj) : 0.4,
+      pies: [[xj - 6, suelo], pieC], manos: [[xj + 18, suelo - 64], [xj - 14, suelo - 60]] });
+
+    // trayectoria punteada y "fotos" anteriores del balón con su velocidad
+    if (dt > 0) {
+      ctx.save(); ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (var s = 0; s <= Math.min(dt, tVuelo); s += 0.03) { var px = x0 + vx * s, py = y0 - (vy0 * s - 0.5 * G * s * s); s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+      ctx.stroke(); ctx.restore();
+      for (var f = 0.4; f < Math.min(dt, tVuelo) - 0.05; f += 0.4) {
+        var gx = x0 + vx * f, gy = y0 - (vy0 * f - 0.5 * G * f * f), gvy = vy0 - G * f;
+        ctx.save(); ctx.globalAlpha *= 0.35;
+        balonFutbol(gx, gy, R, f * 6);
+        flecha(gx, gy, gx + vx * esc, gy, C_X, 2, 1);
+        flecha(gx, gy, gx, gy - gvy * esc, C_Y, 2, 1);
+        ctx.restore();
+      }
+    }
+    // sombra
+    var alto = y0 - pos[1];
+    ctx.save(); ctx.filter = 'blur(2px)'; ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.08, 0.4 - alto / 500) + ')';
+    ctx.beginPath(); ctx.ellipse(pos[0] + 4, suelo + 1, 10 + alto / 25, 2.6, 0, 0, TAU); ctx.fill(); ctx.restore();
+    balonFutbol(pos[0], pos[1], R, Math.max(0, dt) * 6);
+
+    if (v) {
+      var k = suave(dt / 0.25);
+      var tip = [pos[0] + v[0] * esc, pos[1] - v[1] * esc];
+      proyeccion(tip, [tip[0], pos[1]], k);
+      proyeccion(tip, [pos[0], tip[1]], k);
+      flecha(pos[0], pos[1], tip[0], pos[1], C_X, 3, k);
+      if (Math.abs(v[1]) * esc > 4) flecha(pos[0], pos[1], pos[0], tip[1], C_Y, 3, k);
+      flecha(pos[0], pos[1], tip[0], tip[1], C_TOTAL, 3.8, k);
+      rotulo(tip[0] + 14, tip[1] + (v[1] > 0 ? -2 : 14), 'v', '', C_TOTAL, k);
+      rotulo(pos[0] + v[0] * esc * 0.55, pos[1] + 22, 'v', 'x', C_X, k);
+      if (Math.abs(v[1]) * esc > 14) rotulo(pos[0] - 16, pos[1] - v[1] * esc * 0.55 + 5, 'v', 'y', C_Y, k);
+      else { ctx.save(); textoRico(pos[0] - 6, pos[1] - 20, [['v'], ['y', 1], [' = 0']], 15, C_Y, 'centro', true); ctx.restore(); }
+    }
+    recuadro([
+      { color: C_X, partes: [['v'], ['x', 1], [' = v'], ['0', 1], ['·cos θ  (constante)']] },
+      { color: C_Y, partes: [['v'], ['y', 1], [' = v'], ['0', 1], ['·sen θ − g·t']] }
+    ], suave((t - 1.2) / 0.5));
+  }
+
+  // ================= 3. SEMÁFORO SUSPENDIDO POR DOS CABLES =================
+  function escenaTensiones(t) {
+    ctx.drawImage(fondoCalle, 0, 0, W, H);
+    var A = [44, 92], B = [590, 102], N = [300, 178];
+    cable(A, N, 4); cable(B, N, 4);
+    // cable corto y semáforo
+    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(N[0], N[1]); ctx.lineTo(N[0], N[1] + 18); ctx.stroke();
+    ctx.fillStyle = '#5a6067'; ctx.beginPath(); ctx.arc(N[0], N[1], 3.5, 0, TAU); ctx.fill();
+    semaforo(N[0], N[1] + 18, t);
+    sombraSuelo(N[0] + 10, 400, 22, 0.25, 4);
+
+    var a1 = Math.atan2(N[1] - A[1], N[0] - A[0]), a2 = Math.atan2(N[1] - B[1], B[0] - N[0]);
+    var Pm = 105;
+    var T1 = Pm * Math.cos(a2) / Math.sin(a1 + a2), T2 = Pm * Math.cos(a1) / Math.sin(a1 + a2);
+    var t1 = [N[0] - T1 * Math.cos(a1), N[1] - T1 * Math.sin(a1)];
+    var t2 = [N[0] + T2 * Math.cos(a2), N[1] - T2 * Math.sin(a2)];
+    var kP = suave((t - 0.3) / 0.45), k1 = suave((t - 0.75) / 0.45), k2 = suave((t - 1.2) / 0.45);
+    var kC = suave((t - 1.7) / 0.5), kR = suave((t - 2.2) / 0.4);
+    // peso hacia abajo (desde el nudo)
+    flecha(N[0], N[1], N[0], N[1] + Pm, C_TOTAL, 3.6, kP);
+    // tensiones
+    flecha(N[0], N[1], t1[0], t1[1], C_TOTAL, 3.6, k1);
+    flecha(N[0], N[1], t2[0], t2[1], C_TOTAL, 3.6, k2);
+    // componentes
+    proyeccion(t1, [t1[0], N[1]], kR); proyeccion(t1, [N[0], t1[1]], kR);
+    proyeccion(t2, [t2[0], N[1]], kR); proyeccion(t2, [N[0], t2[1]], kR);
+    flecha(N[0], N[1], t1[0], N[1], C_X, 3, kC);
+    flecha(N[0], N[1], t2[0], N[1], C_X, 3, kC);
+    flecha(N[0] - 3, N[1], N[0] - 3, t1[1], C_Y, 3, kC);
+    flecha(N[0] + 3, N[1], N[0] + 3, t2[1], C_Y, 3, kC);
+    rotulo(N[0] + 24, N[1] + Pm - 6, 'P', '', C_TOTAL, kP);
+    rotulo((N[0] + t1[0]) / 2 - 6, (N[1] + t1[1]) / 2 - 12, 'T', '1', C_TOTAL, k1);
+    rotulo((N[0] + t2[0]) / 2 + 6, (N[1] + t2[1]) / 2 - 12, 'T', '2', C_TOTAL, k2);
+    rotulo((N[0] + t1[0]) / 2, N[1] + 22, 'T', '1x', C_X, kC);
+    rotulo((N[0] + t2[0]) / 2, N[1] + 22, 'T', '2x', C_X, kC);
+    rotulo(N[0] - 24, t1[1] + 4, 'T', '1y', C_Y, kC);
+    rotulo(N[0] + 28, t2[1] + 2, 'T', '2y', C_Y, kC);
+    arcoAngulo(N[0], N[1], 44, Math.PI, Math.PI + a1, 'α', kR);
+    arcoAngulo(N[0], N[1], 52, 0, -a2, 'β', kR);
+    recuadro([
+      { color: C_X, partes: [['T'], ['1x', 1], [' = T'], ['2x', 1], ['  (equilibrio en x)']] },
+      { color: C_Y, partes: [['T'], ['1y', 1], [' + T'], ['2y', 1], [' = P']] }
+    ], suave((t - 2.4) / 0.5));
+  }
+
+  // ================= 4. LANZAMIENTO HORIZONTAL (SEMIPARABÓLICO) =================
+  function escenaSemiparabolico(t) {
+    ctx.drawImage(fondoAula, 0, 0, W, H);
+    var R = 9, mesaY = 230, piso = 404, borde = 222, vx = 112;
+    var yMesa = mesaY - R, yPiso = piso - R;
+    var tB = (borde - 50) / vx + 0.2;          // instante en que deja la mesa
+    var tCaida = Math.sqrt(2 * (yPiso - yMesa) / G), tL = tB + tCaida;
+    var pos, v = null, enMesa = false;
+    if (t < 0.2) { pos = [50, yMesa]; enMesa = true; }
+    else if (t < tB) { pos = [50 + vx * (t - 0.2), yMesa]; enMesa = true; }
+    else if (t < tL) { var dt = t - tB; pos = [borde + vx * dt, yMesa + 0.5 * G * dt * dt]; v = [vx, G * dt]; }
+    else {
+      var tr = t - tL, e = 0.35, vb = G * tCaida * e, tv = 2 * vb / G;
+      var y = tr < tv ? yPiso - (vb * tr - 0.5 * G * tr * tr) : yPiso;
+      pos = [borde + vx * tCaida + vx * 0.6 * Math.min(tr, 1.2) - 0.5 * 50 * Math.pow(Math.min(tr, 1.2), 2), y];
+    }
+    // trayectoria
+    if (t > tB) {
+      ctx.save(); ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(60,60,60,0.55)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(borde, yMesa);
+      for (var s = 0; s <= Math.min(t - tB, tCaida); s += 0.03) ctx.lineTo(borde + vx * s, yMesa + 0.5 * G * s * s);
+      ctx.stroke(); ctx.restore();
+    }
+    // sombras
+    if (enMesa) sombraSuelo(pos[0] + 2, mesaY + 1, 9, 0.45, 2.5);
+    else { var alto = yPiso - pos[1]; sombraSuelo(pos[0] + 4, piso + 1, 9 + alto / 30, Math.max(0.08, 0.4 - alto / 500), 2.6); }
+    pelotaGoma(pos[0], pos[1], R);
+
+    var Pm = 82, c = pos;
+    var k = suave((t - 0.25) / 0.4);
+    // peso (siempre vertical)
+    if (enMesa) {
+      flecha(c[0], c[1], c[0], c[1] + Pm, C_TOTAL, 3.6, k);
+      flecha(c[0], c[1], c[0], c[1] - Pm, C_OTRO, 3.2, k);
+      rotulo(c[0] + 16, c[1] + Pm - 4, 'P', '', C_TOTAL, k);
+      rotulo(c[0] + 16, c[1] - Pm + 12, 'N', '', C_OTRO, k);
+    } else if (v) {
+      var sp = Math.hypot(v[0], v[1]), ux = v[0] / sp, uy = v[1] / sp;
+      var Pt = Pm * uy;               // P·sen α
+      var tipP = [c[0], c[1] + Pm];
+      var tipT = [c[0] + ux * Pt, c[1] + uy * Pt];
+      var tipN = [c[0] - ux * Pt, c[1] + Pm - uy * Pt];   // Pn = P − Pt (perpendicular a la velocidad)
+      // dirección de la velocidad (línea tangente)
+      ctx.save(); ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(30,30,30,0.45)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(c[0] - ux * 40, c[1] - uy * 40); ctx.lineTo(c[0] + ux * 110, c[1] + uy * 110); ctx.stroke(); ctx.restore();
+      proyeccion(tipP, tipT, 1); proyeccion(tipP, tipN, 1);
+      flecha(c[0], c[1], tipT[0], tipT[1], C_X, 3, 1);
+      flecha(c[0], c[1], tipN[0], tipN[1], C_Y, 3, 1);
+      flecha(c[0], c[1], tipP[0], tipP[1], C_TOTAL, 3.8, 1);
+      rotulo(c[0] + 16, c[1] + Pm + 2, 'P', '', C_TOTAL, 1);
+      rotulo(tipT[0] + 14, tipT[1] + 6, 'P', 't', C_X, 1);
+      rotulo(tipN[0] - 14, tipN[1] + 2, 'P', 'n', C_Y, 1);
+      // ángulo α de la velocidad bajo la horizontal
+      ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = 'rgba(30,30,30,0.4)';
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[0] + 50, c[1]); ctx.stroke(); ctx.restore();
+      arcoAngulo(c[0], c[1], 30, 0, Math.atan2(uy, ux), 'α', 1);
+    }
+    var kR = suave((t - 0.5) / 0.5);
+    recuadro([
+      { color: C_TOTAL, partes: [['Fuerza neta = P  (F'], ['x', 1], [' = 0)']] },
+      { color: C_X, partes: [['P'], ['t', 1], [' = P · sen α  (tangencial)']] },
+      { color: C_Y, partes: [['P'], ['n', 1], [' = P · cos α  (normal)']] }
+    ], kR);
+  }
+
+  var escenas = [
+    { nombre: 'Fuerza en diagonal y sus componentes horizontal y vertical', dibujar: escenaFuerza },
+    { nombre: 'Movimiento parabólico: velocidad y sus componentes', dibujar: escenaParabolico },
+    { nombre: 'Cuerpo en equilibrio: tensiones y sus componentes', dibujar: escenaTensiones },
+    { nombre: 'Lanzamiento horizontal: el peso y sus componentes', dibujar: escenaSemiparabolico }
+  ];
+
+  // ================= CICLO PRINCIPAL =================
+  var bufer = lienzo(1, 1), bctx = bufer.getContext('2d'), principal = ctx;
+  var visible = true;
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(cv);
+  }
+  function ciclo(ahora) {
+    if (!visible) { requestAnimationFrame(ciclo); return; }
+    var tGlobal = ahora / 1000;
+    var bloque = Math.floor(tGlobal / SEGUNDOS_POR_ESCENA);
+    var actual = bloque % escenas.length;
+    var t = tGlobal - bloque * SEGUNDOS_POR_ESCENA;
+    var lineal = Math.max(0, Math.min(1, t / SEGUNDOS_FUNDIDO, (SEGUNDOS_POR_ESCENA - t) / SEGUNDOS_FUNDIDO));
+    var alfa = lineal * lineal * (3 - 2 * lineal);
+    principal.setTransform(1, 0, 0, 1, 0, 0);
+    principal.globalAlpha = 1;
+    principal.clearRect(0, 0, cv.width, cv.height);
+    if (alfa > 0.001) {
+      if (bufer.width !== cv.width || bufer.height !== cv.height) { bufer.width = cv.width; bufer.height = cv.height; }
+      bctx.setTransform(1, 0, 0, 1, 0, 0);
+      bctx.clearRect(0, 0, bufer.width, bufer.height);
+      bctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+      ctx = bctx;
+      ctx.save(); escenas[actual].dibujar(t); ctx.restore();
+      if (MOSTRAR_NOMBRES) {
+        ctx.fillStyle = COLOR_TEXTO;
+        ctx.font = '17px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(escenas[actual].nombre, W / 2, H - 10);
+      }
+      ctx = principal;
+      principal.globalAlpha = alfa;
+      principal.drawImage(bufer, 0, 0);
+      principal.globalAlpha = 1;
+    }
+    requestAnimationFrame(ciclo);
+  }
+  requestAnimationFrame(ciclo);
+})();
+</script>
+<!-- ===== FIN DE LA ANIMACIÓN (copiar hasta aquí) ===== -->
+
+</body>
+</html>
