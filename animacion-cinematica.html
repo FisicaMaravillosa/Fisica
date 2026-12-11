@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movimiento rectilíneo: ejemplos animados</title>
+</head>
+<body style="margin:0; overflow:hidden; background:transparent;">
+
+<!-- ===== INICIO DE LA ANIMACIÓN (copiar desde aquí) ===== -->
+<div class="cin-contenedor" style="width:100%;margin:0;">
+  <canvas id="cin-canvas" style="width:100%;height:auto;display:block;" aria-label="Animación de ejemplos de movimiento uniforme y acelerado"></canvas>
+</div>
+<script>
+(function () {
+  // ---------------- AJUSTES ----------------
+  var SEGUNDOS_POR_ESCENA = 5;      // tiempo de cada ejemplo
+  var SEGUNDOS_FUNDIDO = 1.2;       // duración de la aparición y desaparición
+  var MOSTRAR_NOMBRES = true;       // nombre de cada ejemplo debajo del dibujo
+  var COLOR_TEXTO = '#4a4a4a';      // cámbialo si tu fondo es oscuro (p. ej. '#e0e0e0')
+  // -----------------------------------------
+
+  var cv = document.getElementById('cin-canvas');
+  var ctx = cv.getContext('2d');
+  var W = 640, H = 490, TAU = Math.PI * 2;
+  var CARRIL_LEJOS = 352, CARRIL_CERCA = 398;   // donde tocan el suelo las ruedas / pies
+
+  function ajustar() {
+    var r = window.devicePixelRatio || 1, ancho = cv.clientWidth || W;
+    cv.width = ancho * r; cv.height = ancho * (H / W) * r;
+  }
+  ajustar();
+  window.addEventListener('resize', ajustar);
+
+  function limitar(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lienzo(a, h) { var c = document.createElement('canvas'); c.width = a; c.height = h; return c; }
+  function aleatorio(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+
+  // ================= FONDO (se dibuja una sola vez) =================
+  var fondo = lienzo(W * 2, H * 2);
+  (function dibujarFondo() {
+    var f = fondo.getContext('2d'), rnd = aleatorio(12345);
+    f.scale(2, 2);
+
+    // árboles
+    function arbol(x, base, tam) {
+      var tg = f.createLinearGradient(x - 5 * tam, 0, x + 5 * tam, 0);
+      tg.addColorStop(0, '#3e2a18'); tg.addColorStop(0.4, '#7a5534'); tg.addColorStop(1, '#2c1d10');
+      f.fillStyle = tg;
+      f.beginPath(); f.moveTo(x - 6 * tam, base); f.lineTo(x - 3 * tam, base - 55 * tam); f.lineTo(x + 3 * tam, base - 55 * tam); f.lineTo(x + 6 * tam, base); f.fill();
+      for (var i = 0; i < 26; i++) {
+        var a = rnd() * TAU, d = Math.sqrt(rnd());
+        var cx = x + Math.cos(a) * d * 38 * tam, cy = base - 80 * tam + Math.sin(a) * d * 34 * tam;
+        var r = (10 + rnd() * 12) * tam;
+        var sombra = (cy - (base - 80 * tam)) / (34 * tam);
+        var g = f.createRadialGradient(cx - r * 0.4, cy - r * 0.4, r * 0.1, cx, cy, r);
+        var l = sombra > 0.3 ? 0.75 : 1;
+        g.addColorStop(0, 'rgb(' + Math.round(130 * l) + ',' + Math.round(180 * l) + ',' + Math.round(80 * l) + ')');
+        g.addColorStop(0.6, 'rgb(' + Math.round(62 * l) + ',' + Math.round(118 * l) + ',' + Math.round(44 * l) + ')');
+        g.addColorStop(1, 'rgb(' + Math.round(30 * l) + ',' + Math.round(68 * l) + ',' + Math.round(24 * l) + ')');
+        f.fillStyle = g; f.beginPath(); f.arc(cx, cy, r, 0, TAU); f.fill();
+      }
+      for (var j = 0; j < 160; j++) {
+        var a2 = rnd() * TAU, d2 = Math.sqrt(rnd());
+        f.fillStyle = rnd() < 0.5 ? 'rgba(170,215,110,0.5)' : 'rgba(20,50,15,0.35)';
+        f.beginPath(); f.arc(x + Math.cos(a2) * d2 * 44 * tam, base - 80 * tam + Math.sin(a2) * d2 * 38 * tam, 1.4 * tam, 0, TAU); f.fill();
+      }
+    }
+    // seto al fondo
+    for (var s = -10; s < W + 20; s += 9) {
+      var hs = 14 + rnd() * 6;
+      var gs = f.createRadialGradient(s - 2, 262 - hs, 1, s, 266 - hs / 2, hs);
+      gs.addColorStop(0, '#5f9a3e'); gs.addColorStop(1, '#244a1a');
+      f.fillStyle = gs; f.beginPath(); f.arc(s, 268 - hs / 2, hs * 0.75, 0, TAU); f.fill();
+    }
+    [[30, 0.95], [140, 1.1], [290, 0.9], [410, 1.15], [545, 1.0], [640, 0.9]].forEach(function (t) { arbol(t[0], 270, t[1]); });
+
+    // césped del fondo
+    var gc = f.createLinearGradient(0, 264, 0, 294);
+    gc.addColorStop(0, '#4e8a32'); gc.addColorStop(1, '#6aa443');
+    f.fillStyle = gc; f.fillRect(0, 264, W, 30);
+    for (var b = 0; b < 2200; b++) {
+      var bx = rnd() * W, by = 266 + rnd() * 28;
+      f.strokeStyle = rnd() < 0.5 ? 'rgba(150,200,90,0.55)' : 'rgba(30,70,20,0.45)';
+      f.lineWidth = 0.6;
+      f.beginPath(); f.moveTo(bx, by); f.lineTo(bx + (rnd() - 0.5) * 2, by - 2 - rnd() * 4); f.stroke();
+    }
+
+    // faroles
+    [215, 505].forEach(function (x) {
+      var gp = f.createLinearGradient(x - 3, 0, x + 3, 0);
+      gp.addColorStop(0, '#3d4247'); gp.addColorStop(0.4, '#a9b0b6'); gp.addColorStop(1, '#2d3135');
+      f.fillStyle = gp; f.fillRect(x - 2.5, 150, 5, 146);
+      f.fillRect(x - 4, 290, 8, 6);
+      f.strokeStyle = '#4a5056'; f.lineWidth = 3;
+      f.beginPath(); f.moveTo(x, 154); f.quadraticCurveTo(x + 4, 140, x + 26, 142); f.stroke();
+      f.fillStyle = '#2a2e33'; f.beginPath(); f.moveTo(x + 16, 140); f.lineTo(x + 38, 140); f.lineTo(x + 34, 148); f.lineTo(x + 20, 148); f.closePath(); f.fill();
+      f.fillStyle = 'rgba(255,245,210,0.9)'; f.fillRect(x + 21, 147, 12, 2);
+    });
+
+    // andén de concreto
+    var ga = f.createLinearGradient(0, 294, 0, 310);
+    ga.addColorStop(0, '#c9c7c1'); ga.addColorStop(1, '#a9a7a1');
+    f.fillStyle = ga; f.fillRect(0, 294, W, 16);
+    for (var p = 0; p < 1500; p++) {
+      f.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.25)' : 'rgba(60,55,50,0.2)';
+      f.fillRect(rnd() * W, 294 + rnd() * 16, 1, 1);
+    }
+    f.strokeStyle = 'rgba(80,78,72,0.45)'; f.lineWidth = 0.8;
+    for (var j2 = 20; j2 < W; j2 += 46) { f.beginPath(); f.moveTo(j2, 294); f.lineTo(j2 - 4, 310); f.stroke(); }
+    // bordillo
+    var gb = f.createLinearGradient(0, 310, 0, 317);
+    gb.addColorStop(0, '#dedcd6'); gb.addColorStop(1, '#8e8c86');
+    f.fillStyle = gb; f.fillRect(0, 310, W, 7);
+
+    // asfalto
+    var gr = f.createLinearGradient(0, 317, 0, 414);
+    gr.addColorStop(0, '#3f4245'); gr.addColorStop(1, '#55585b');
+    f.fillStyle = gr; f.fillRect(0, 317, W, 97);
+    var img = f.getImageData(0, 317 * 2, W * 2, 97 * 2), d = img.data;
+    for (var k = 0; k < d.length; k += 4) {
+      var n = (rnd() - 0.5) * 38;
+      d[k] += n; d[k + 1] += n; d[k + 2] += n;
+      if (rnd() < 0.004) { d[k] += 60; d[k + 1] += 60; d[k + 2] += 60; }
+    }
+    f.putImageData(img, 0, 317 * 2);
+    // manchas de uso
+    for (var m = 0; m < 18; m++) {
+      var mx = rnd() * W, my = 330 + rnd() * 75;
+      var gm = f.createRadialGradient(mx, my, 0, mx, my, 20 + rnd() * 30);
+      gm.addColorStop(0, 'rgba(20,20,22,0.18)'); gm.addColorStop(1, 'rgba(20,20,22,0)');
+      f.fillStyle = gm; f.fillRect(mx - 50, my - 50, 100, 100);
+    }
+    // líneas de la vía (pintura gastada)
+    f.fillStyle = 'rgba(240,240,232,0.85)';
+    f.fillRect(0, 321, W, 2.5); f.fillRect(0, 407, W, 2.5);
+    f.fillStyle = 'rgba(245,200,40,0.9)';
+    for (var x = 0; x < W; x += 64) f.fillRect(x, 373, 38, 3);
+    for (var q = 0; q < 900; q++) {
+      f.fillStyle = 'rgba(60,62,64,0.6)';
+      f.fillRect(rnd() * W, [321, 322, 373, 374, 407, 408][Math.floor(rnd() * 6)], 1, 1);
+    }
+    // bordillo delantero y césped
+    var gb2 = f.createLinearGradient(0, 414, 0, 422);
+    gb2.addColorStop(0, '#dcdad4'); gb2.addColorStop(1, '#9a9892');
+    f.fillStyle = gb2; f.fillRect(0, 414, W, 8);
+    var gc2 = f.createLinearGradient(0, 422, 0, 452);
+    gc2.addColorStop(0, '#5e9a3b'); gc2.addColorStop(1, 'rgba(94,154,59,0)');
+    f.fillStyle = gc2; f.fillRect(0, 422, W, 30);
+    for (var b2 = 0; b2 < 1600; b2++) {
+      var cx2 = rnd() * W, cy2 = 424 + rnd() * 18;
+      f.strokeStyle = rnd() < 0.5 ? 'rgba(150,205,95,' + (0.6 - (cy2 - 424) / 40) + ')' : 'rgba(30,75,20,' + (0.5 - (cy2 - 424) / 40) + ')';
+      f.lineWidth = 0.7;
+      f.beginPath(); f.moveTo(cx2, cy2); f.lineTo(cx2 + (rnd() - 0.5) * 2, cy2 - 3 - rnd() * 5); f.stroke();
+    }
+  })();
+
+  // ================= AYUDAS =================
+  function sombraSuelo(x, y, rx, alfa) {
+    ctx.save(); ctx.filter = 'blur(3px)';
+    ctx.fillStyle = 'rgba(0,0,0,' + (alfa || 0.4) + ')';
+    ctx.beginPath(); ctx.ellipse(x, y, rx, 4, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  // extremidad con volumen
+  function miembro(a, b, ancho, color, luz) {
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = color; ctx.lineWidth = ancho;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    if (luz !== false) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = ancho * 0.35;
+      ctx.beginPath(); ctx.moveTo(a[0] - ancho * 0.2, a[1] - ancho * 0.15); ctx.lineTo(b[0] - ancho * 0.2, b[1] - ancho * 0.15); ctx.stroke();
+    }
+  }
+  // cinemática inversa de dos segmentos (para piernas y brazos)
+  function articulacion(p, q, l1, l2, lado) {
+    var dx = q[0] - p[0], dy = q[1] - p[1], d = Math.min(Math.hypot(dx, dy), l1 + l2 - 0.01);
+    var base = Math.atan2(dy, dx);
+    var a = Math.acos(limitar((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
+    var ang = base + lado * a;
+    return [p[0] + Math.cos(ang) * l1, p[1] + Math.sin(ang) * l1];
+  }
+  function oscurecer(hex, k) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function cabeza(x, y, r, piel, pelo) {
+    var g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.2, x, y, r);
+    g.addColorStop(0, piel); g.addColorStop(1, oscurecer(piel, 0.75));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = pelo;
+    ctx.beginPath(); ctx.arc(x - r * 0.15, y - r * 0.15, r * 1.02, Math.PI * 0.95, Math.PI * 2.05); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(x - r * 0.55, y + r * 0.05, r * 0.5, 0, TAU); ctx.fill();
+    // oreja y ojo
+    ctx.fillStyle = oscurecer(piel, 0.85); ctx.beginPath(); ctx.ellipse(x - r * 0.1, y + r * 0.1, r * 0.2, r * 0.28, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(x + r * 0.6, y - r * 0.05, r * 0.1, 0, TAU); ctx.fill();
+  }
+  function torso(cadera, hombro, ancho, color) {
+    var ang = Math.atan2(hombro[1] - cadera[1], hombro[0] - cadera[0]);
+    var l = Math.hypot(hombro[0] - cadera[0], hombro[1] - cadera[1]);
+    ctx.save();
+    ctx.translate(cadera[0], cadera[1]); ctx.rotate(ang);
+    var g = ctx.createLinearGradient(0, -ancho / 2, 0, ancho / 2);
+    g.addColorStop(0, oscurecer(color, 1.15 > 1 ? 1 : 1)); g.addColorStop(0.3, color); g.addColorStop(1, oscurecer(color, 0.6));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-2, -ancho * 0.45); ctx.lineTo(l, -ancho * 0.5); ctx.quadraticCurveTo(l + ancho * 0.35, 0, l, ancho * 0.5);
+    ctx.lineTo(-2, ancho * 0.45); ctx.quadraticCurveTo(-ancho * 0.3, 0, -2, -ancho * 0.45); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.fillRect(l * 0.25, -ancho * 0.48, 1, ancho * 0.96);
+    ctx.restore();
+  }
+  function zapato(p, dir, color, tam) {
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(dir);
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(-tam * 0.35, -tam * 0.35); ctx.lineTo(tam * 0.75, -tam * 0.15); ctx.quadraticCurveTo(tam, tam * 0.25, tam * 0.7, tam * 0.35);
+    ctx.lineTo(-tam * 0.35, tam * 0.35); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(-tam * 0.35, tam * 0.22, tam * 1.05, tam * 0.13);
+    ctx.restore();
+  }
+
+  // ================= RUEDAS =================
+  function ruedaBici(x, y, r, giro, vel) {
+    ctx.strokeStyle = '#151515'; ctx.lineWidth = 4.2;
+    ctx.beginPath(); ctx.arc(x, y, r - 2, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, r - 3.2, Math.PI * 1.1, Math.PI * 1.6); ctx.stroke();
+    ctx.strokeStyle = '#b9bfc5'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(x, y, r - 4.5, 0, TAU); ctx.stroke();
+    var alfa = limitar(1 - vel / 260, 0.25, 0.8);
+    ctx.strokeStyle = 'rgba(200,205,210,' + alfa + ')'; ctx.lineWidth = 0.6;
+    for (var i = 0; i < 16; i++) {
+      var a = giro + i * TAU / 16;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 2, y + Math.sin(a) * 2); ctx.lineTo(x + Math.cos(a + 0.3) * (r - 5), y + Math.sin(a + 0.3) * (r - 5)); ctx.stroke();
+    }
+    if (vel > 60) {
+      ctx.fillStyle = 'rgba(190,195,200,' + limitar((vel - 60) / 400, 0, 0.25) + ')';
+      ctx.beginPath(); ctx.arc(x, y, r - 5, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = '#8a9096'; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, TAU); ctx.fill();
+  }
+  function ruedaAuto(x, y, r, giro, rin) {
+    var gt = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.3, x, y, r);
+    gt.addColorStop(0, '#3a3a3a'); gt.addColorStop(1, '#0a0a0a');
+    ctx.fillStyle = gt; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, r * 0.85, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke();
+    var rr = r * rin;
+    var gr = ctx.createRadialGradient(x - rr * 0.3, y - rr * 0.4, 1, x, y, rr);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#b4bbc2'); gr.addColorStop(1, '#5b6269');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#2a2e33';
+    for (var i = 0; i < 5; i++) {
+      var a = giro + i * TAU / 5;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a - 0.22) * rr * 0.35, y + Math.sin(a - 0.22) * rr * 0.35);
+      ctx.lineTo(x + Math.cos(a - 0.3) * rr * 0.85, y + Math.sin(a - 0.3) * rr * 0.85);
+      ctx.lineTo(x + Math.cos(a + 0.3) * rr * 0.85, y + Math.sin(a + 0.3) * rr * 0.85);
+      ctx.lineTo(x + Math.cos(a + 0.22) * rr * 0.35, y + Math.sin(a + 0.22) * rr * 0.35);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#9aa1a8'; ctx.beginPath(); ctx.arc(x, y, rr * 0.25, 0, TAU); ctx.fill();
+  }
+
+  // ================= 1. NIÑA EN BICICLETA (velocidad constante) =================
+  function escenaBicicleta(t) {
+    var v = 110, x = 60 + v * t, y = CARRIL_CERCA;
+    var r = 25, giro = (x - 60) / r, manivela = giro / 2.4;
+    var R = [x - 34, y - r], F = [x + 36, y - r];
+    var BB = [x - 4, y - 22], S = [x - 14, y - 60], Ht = [x + 22, y - 64], Hb = [x + 26, y - 50];
+    var sillin = [x - 16, y - 66], manubrio = [x + 14, y - 78];
+    var cadera = [x - 14, y - 72];
+    var hombro = [x + 4, y - 106];
+    var p1 = [BB[0] + Math.cos(manivela) * 9, BB[1] + Math.sin(manivela) * 9];
+    var p2 = [BB[0] - Math.cos(manivela) * 9, BB[1] - Math.sin(manivela) * 9];
+    var piel = '#e6b48e', camisa = '#e2557f', short = '#3d5f95', pelo = '#4a2a14';
+
+    sombraSuelo(x, y + 1, 62, 0.38);
+    // pierna lejana
+    var r2 = articulacion(cadera, p2, 23, 23, -1);
+    miembro(cadera, r2, 7.5, oscurecer(piel, 0.78));
+    miembro(r2, p2, 6, oscurecer(piel, 0.78));
+    zapato(p2, 0, '#c9c9c9', 9);
+    // brazo lejano
+    var c2 = articulacion([hombro[0] + 2, hombro[1] + 1], [manubrio[0] + 3, manubrio[1]], 16, 16, 1);
+    miembro([hombro[0] + 2, hombro[1] + 1], c2, 5.5, oscurecer(piel, 0.78));
+    miembro(c2, [manubrio[0] + 3, manubrio[1]], 5, oscurecer(piel, 0.78));
+
+    ruedaBici(R[0], R[1], r, giro, v);
+    ruedaBici(F[0], F[1], r, giro, v);
+    // cuadro de la bicicleta (turquesa)
+    var col = '#1aa6a0';
+    ctx.lineCap = 'round';
+    function tubo(a, b, w) {
+      ctx.strokeStyle = oscurecer(col, 0.65); ctx.lineWidth = w + 1;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = w * 0.3;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1] - w * 0.25); ctx.lineTo(b[0], b[1] - w * 0.25); ctx.stroke();
+    }
+    tubo(BB, R, 3); tubo([S[0] + 1, S[1] + 6], R, 2.6);
+    tubo(BB, S, 3.6); tubo(BB, Hb, 4.2); tubo([S[0] + 2, S[1] + 8], Hb, 3.4);
+    tubo(Ht, Hb, 4.4);
+    ctx.strokeStyle = '#c3c9cf'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(Hb[0], Hb[1]); ctx.lineTo(F[0], F[1]); ctx.stroke();
+    // guardabarros
+    ctx.strokeStyle = '#d8dde2'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(R[0], R[1], r + 3, Math.PI * 1.05, Math.PI * 1.75); ctx.stroke();
+    ctx.beginPath(); ctx.arc(F[0], F[1], r + 3, Math.PI * 1.25, Math.PI * 1.9); ctx.stroke();
+    // poste del sillín, sillín y manubrio
+    ctx.strokeStyle = '#9aa1a8'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(S[0], S[1]); ctx.lineTo(sillin[0] + 1, sillin[1]); ctx.stroke();
+    ctx.fillStyle = '#1f1f1f';
+    ctx.beginPath(); ctx.ellipse(sillin[0], sillin[1] - 1, 10, 3.2, -0.05, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(Ht[0], Ht[1]); ctx.quadraticCurveTo(Ht[0] - 2, manubrio[1] - 2, manubrio[0], manubrio[1]); ctx.stroke();
+    // canasta
+    ctx.fillStyle = '#c8a26a';
+    ctx.beginPath(); ctx.moveTo(x + 27, y - 74); ctx.lineTo(x + 47, y - 74); ctx.lineTo(x + 45, y - 60); ctx.lineTo(x + 29, y - 60); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(110,80,40,0.7)'; ctx.lineWidth = 0.6;
+    for (var k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x + 27.5, y - 72 + k * 3.5); ctx.lineTo(x + 46.5, y - 72 + k * 3.5); ctx.stroke(); }
+    for (var k2 = 0; k2 < 6; k2++) { ctx.beginPath(); ctx.moveTo(x + 30 + k2 * 3.2, y - 74); ctx.lineTo(x + 30 + k2 * 3, y - 60); ctx.stroke(); }
+    // plato y cadena
+    ctx.strokeStyle = '#5b6168'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(BB[0], BB[1] - 7); ctx.lineTo(R[0], R[1] - 3); ctx.moveTo(BB[0], BB[1] + 7); ctx.lineTo(R[0], R[1] + 3); ctx.stroke();
+    ctx.fillStyle = '#9aa1a8'; ctx.beginPath(); ctx.arc(BB[0], BB[1], 7, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#4a5056'; ctx.lineWidth = 0.8; ctx.stroke();
+    // bielas
+    ctx.strokeStyle = '#c3c9cf'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(p2[0], p2[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+    ctx.fillStyle = '#222'; ctx.fillRect(p1[0] - 4, p1[1] - 1.5, 8, 3);
+
+    // pierna cercana
+    var r1 = articulacion(cadera, p1, 23, 23, -1);
+    // short
+    miembro(cadera, [cadera[0] + (r1[0] - cadera[0]) * 0.55, cadera[1] + (r1[1] - cadera[1]) * 0.55], 10, short);
+    miembro([cadera[0] + (r1[0] - cadera[0]) * 0.5, cadera[1] + (r1[1] - cadera[1]) * 0.5], r1, 7.5, piel);
+    miembro(r1, p1, 6.2, piel);
+    zapato(p1, 0, '#f2f2f2', 9);
+    // torso, cabeza y cola de caballo
+    torso(cadera, hombro, 15, camisa);
+    var cab = [hombro[0] + 5, hombro[1] - 13];
+    var vaiven = Math.sin(t * 9) * 3;
+    ctx.strokeStyle = pelo; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cab[0] - 7, cab[1] - 4); ctx.quadraticCurveTo(cab[0] - 18, cab[1] - 2 + vaiven, cab[0] - 22, cab[1] + 8 + vaiven); ctx.stroke();
+    cabeza(cab[0], cab[1], 9.5, piel, pelo);
+    ctx.fillStyle = '#f5d33a'; ctx.beginPath(); ctx.arc(cab[0] - 8, cab[1] - 4, 2, 0, TAU); ctx.fill();
+    // brazo cercano
+    var c1 = articulacion(hombro, manubrio, 16, 16, 1);
+    miembro(hombro, c1, 6.5, camisa);
+    miembro(c1, manubrio, 5.2, piel);
+    ctx.fillStyle = '#2b2b2b'; ctx.fillRect(manubrio[0] - 3, manubrio[1] - 2, 7, 4);
+  }
+
+  // ================= 2. CARRO QUE ACELERA DESDE EL REPOSO =================
+  function escenaCarro(t) {
+    var t0 = 0.9, a = 74;
+    var dt = Math.max(0, t - t0);
+    var x = 40 + 0.5 * a * dt * dt, v = a * dt;
+    var y = CARRIL_CERCA, rr = 17;
+    var giro = (x - 40) / rr;
+    sombraSuelo(x + 80, y + 1, 84, 0.5);
+    // humo del escape al arrancar
+    for (var i = 0; i < 6; i++) {
+      var edad = (t - t0) - i * 0.12;
+      if (edad > 0 && edad < 1.1 && t > t0) {
+        var px = 40 + 0.5 * a * Math.pow(Math.max(0, t0 + i * 0.12 - t0), 2) - 6 - edad * 30;
+        ctx.fillStyle = 'rgba(150,150,150,' + (0.35 * (1 - edad / 1.1)) + ')';
+        ctx.beginPath(); ctx.arc(px, y - 14 - edad * 14, 5 + edad * 16, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.save(); ctx.translate(x, y);
+    // carrocería
+    function cuerpo() {
+      ctx.beginPath();
+      ctx.moveTo(2, -10); ctx.lineTo(0, -32); ctx.quadraticCurveTo(1, -42, 12, -44);
+      ctx.lineTo(38, -47); ctx.quadraticCurveTo(50, -66, 66, -73); ctx.quadraticCurveTo(86, -78, 104, -73);
+      ctx.quadraticCurveTo(116, -64, 126, -52); ctx.lineTo(154, -47); ctx.quadraticCurveTo(164, -44, 164, -32);
+      ctx.lineTo(162, -10); ctx.closePath();
+    }
+    var g = ctx.createLinearGradient(0, -78, 0, -8);
+    g.addColorStop(0, '#e2464a'); g.addColorStop(0.28, '#b8141a'); g.addColorStop(0.42, '#f37a7c');
+    g.addColorStop(0.5, '#c01a20'); g.addColorStop(0.85, '#7a0a0e'); g.addColorStop(1, '#4a0507');
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = g; cuerpo(); ctx.fill(); ctx.restore();
+    // reflejo del cielo en la parte alta
+    ctx.save(); cuerpo(); ctx.clip();
+    var gr = ctx.createLinearGradient(0, 0, 164, 0);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.2)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+    gr.addColorStop(0.7, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, -46, 164, 8);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(0, -16, 164, 8);
+    ctx.restore();
+    // ventanas
+    ctx.beginPath(); ctx.moveTo(44, -49); ctx.quadraticCurveTo(54, -64, 68, -69); ctx.lineTo(102, -69);
+    ctx.quadraticCurveTo(112, -61, 119, -51); ctx.closePath();
+    var gv = ctx.createLinearGradient(0, -70, 0, -49);
+    gv.addColorStop(0, '#5b6b78'); gv.addColorStop(1, '#1b232a');
+    ctx.fillStyle = gv; ctx.fill();
+    // conductor
+    ctx.fillStyle = 'rgba(20,15,12,0.8)';
+    ctx.beginPath(); ctx.arc(96, -60, 6, 0, TAU); ctx.fill();
+    ctx.fillRect(88, -55, 12, 6);
+    // reflejo en el vidrio
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.beginPath(); ctx.moveTo(62, -67); ctx.lineTo(72, -67); ctx.lineTo(60, -50); ctx.lineTo(50, -50); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(104, -67); ctx.lineTo(108, -67); ctx.lineTo(100, -50); ctx.lineTo(96, -50); ctx.closePath(); ctx.fill();
+    // parante central y marcos
+    ctx.fillStyle = '#121212'; ctx.fillRect(81, -69, 4, 20);
+    ctx.strokeStyle = '#121212'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(44, -49); ctx.quadraticCurveTo(54, -64, 68, -69); ctx.lineTo(102, -69); ctx.quadraticCurveTo(112, -61, 119, -51); ctx.closePath(); ctx.stroke();
+    // puertas y manijas
+    ctx.strokeStyle = 'rgba(40,0,0,0.6)'; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(44, -47); ctx.lineTo(42, -14); ctx.moveTo(83, -48); ctx.lineTo(84, -14); ctx.moveTo(121, -49); ctx.lineTo(118, -14); ctx.stroke();
+    ctx.fillStyle = '#d7dbdf'; ctx.fillRect(68, -41, 9, 2.2); ctx.fillRect(106, -41, 9, 2.2);
+    // espejo
+    ctx.fillStyle = '#8f0e13'; ctx.beginPath(); ctx.ellipse(121, -52, 5, 3.5, 0.3, 0, TAU); ctx.fill();
+    // faros
+    var gf = ctx.createLinearGradient(152, -42, 164, -34);
+    gf.addColorStop(0, '#fffbe6'); gf.addColorStop(1, '#c9c4a8');
+    ctx.fillStyle = gf; ctx.beginPath(); ctx.moveTo(150, -44); ctx.lineTo(160, -42); ctx.lineTo(163, -35); ctx.lineTo(152, -37); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ff2a1a'; ctx.fillRect(0, -38, 5, 8);
+    ctx.fillStyle = 'rgba(255,120,100,0.6)'; ctx.fillRect(1, -37, 2, 6);
+    // parachoques
+    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(-1, -20, 8, 8); ctx.fillRect(156, -20, 8, 8);
+    ctx.fillStyle = '#111'; ctx.fillRect(150, -28, 12, 4);
+    // pasos de rueda
+    ctx.fillStyle = '#0d0d0d';
+    ctx.beginPath(); ctx.arc(36, -12, rr + 3, Math.PI, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(128, -12, rr + 3, Math.PI, TAU); ctx.fill();
+    ctx.restore();
+    ruedaAuto(x + 36, y - rr, rr, giro, 0.62);
+    ruedaAuto(x + 128, y - rr, rr, giro, 0.62);
+    // líneas de velocidad sutiles cuando va rápido
+    if (v > 120) {
+      ctx.strokeStyle = 'rgba(255,255,255,' + limitar((v - 120) / 600, 0, 0.35) + ')'; ctx.lineWidth = 1;
+      for (var s = 0; s < 4; s++) { ctx.beginPath(); ctx.moveTo(x - 10 - s * 6, y - 60 + s * 12); ctx.lineTo(x - 40 - s * 10 - v * 0.1, y - 60 + s * 12); ctx.stroke(); }
+    }
+  }
+
+  // ================= 3. MOTO QUE FRENA HASTA DETENERSE =================
+  function escenaMoto(t) {
+    var tParada = 3.6, xParada = 470, a = 88;
+    var falta = Math.max(0, tParada - t);
+    var x = xParada - 0.5 * a * falta * falta, v = a * falta;
+    var y = CARRIL_CERCA, rr = 21;
+    var giro = x / rr;
+    var frenando = v > 0.5;
+    var pie = suave((t - tParada) / 0.45);
+    var RW = [x - 40, y - rr], FW = [x + 42, y - rr];
+    var piel = '#d9a37c';
+
+    sombraSuelo(x, y + 1, 66, 0.45);
+    // pierna lejana del piloto
+    var cadera = [x - 12, y - 64];
+    miembro(cadera, [x + 8, y - 50], 9, '#1d2230');
+    miembro([x + 8, y - 50], [x - 2, y - 32], 7.5, '#1d2230');
+    ruedaAuto(RW[0], RW[1], rr, giro, 0.55);
+    ruedaAuto(FW[0], FW[1], rr, giro, 0.55);
+    // disco de freno
+    ctx.strokeStyle = 'rgba(200,205,210,0.8)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(FW[0], FW[1], 8, 0, TAU); ctx.stroke();
+    // basculante y horquilla
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#2a2e33'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(RW[0], RW[1]); ctx.lineTo(x - 8, y - 32); ctx.stroke();
+    var gh = ctx.createLinearGradient(FW[0] - 3, 0, FW[0] + 3, 0);
+    gh.addColorStop(0, '#6b7279'); gh.addColorStop(0.5, '#f1f3f5'); gh.addColorStop(1, '#5b6269');
+    ctx.strokeStyle = gh; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(FW[0], FW[1]); ctx.lineTo(x + 28, y - 72); ctx.stroke();
+    // motor
+    var gm = ctx.createLinearGradient(0, y - 52, 0, y - 22);
+    gm.addColorStop(0, '#8d949b'); gm.addColorStop(0.4, '#d4d9de'); gm.addColorStop(1, '#3a3f45');
+    ctx.fillStyle = gm;
+    ctx.beginPath(); ctx.moveTo(x - 16, y - 48); ctx.lineTo(x + 14, y - 50); ctx.lineTo(x + 18, y - 30); ctx.lineTo(x - 2, y - 22); ctx.lineTo(x - 18, y - 30); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 0.6;
+    for (var k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x - 12 + k * 6, y - 46); ctx.lineTo(x - 10 + k * 6, y - 30); ctx.stroke(); }
+    // escape cromado
+    var ge = ctx.createLinearGradient(0, y - 30, 0, y - 22);
+    ge.addColorStop(0, '#6b7279'); ge.addColorStop(0.4, '#ffffff'); ge.addColorStop(1, '#4a5056');
+    ctx.strokeStyle = ge; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(x + 6, y - 26); ctx.lineTo(x - 50, y - 30); ctx.stroke();
+    // carenado: tanque, sillín y cola
+    var gt = ctx.createLinearGradient(0, y - 76, 0, y - 46);
+    gt.addColorStop(0, '#5aa0f0'); gt.addColorStop(0.25, '#c6e0ff'); gt.addColorStop(0.4, '#1f63c4'); gt.addColorStop(1, '#0b2a5a');
+    ctx.fillStyle = gt;
+    ctx.beginPath(); ctx.moveTo(x - 6, y - 60); ctx.quadraticCurveTo(x + 4, y - 76, x + 22, y - 72); ctx.lineTo(x + 26, y - 56); ctx.quadraticCurveTo(x + 10, y - 48, x - 6, y - 52); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 30, y - 58); ctx.lineTo(x - 56, y - 64); ctx.lineTo(x - 54, y - 56); ctx.lineTo(x - 28, y - 48); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#151515';
+    ctx.beginPath(); ctx.moveTo(x - 32, y - 60); ctx.quadraticCurveTo(x - 18, y - 66, x - 4, y - 62); ctx.lineTo(x - 6, y - 56); ctx.lineTo(x - 30, y - 54); ctx.closePath(); ctx.fill();
+    // guardabarros
+    ctx.strokeStyle = '#0d2a55'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(FW[0], FW[1], rr + 4, Math.PI * 1.15, Math.PI * 1.75); ctx.stroke();
+    // luz trasera (se enciende al frenar)
+    ctx.fillStyle = frenando ? '#ff2a1a' : '#7a1510';
+    ctx.fillRect(x - 59, y - 63, 5, 5);
+    if (frenando) {
+      var gl = ctx.createRadialGradient(x - 57, y - 60, 0, x - 57, y - 60, 14);
+      gl.addColorStop(0, 'rgba(255,60,30,0.7)'); gl.addColorStop(1, 'rgba(255,60,30,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x - 57, y - 60, 14, 0, TAU); ctx.fill();
+    }
+    // faro delantero
+    ctx.fillStyle = '#fff8dc'; ctx.beginPath(); ctx.ellipse(x + 34, y - 66, 3.5, 5, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#222'; ctx.fillRect(x + 22, y - 80, 4, 8);
+    // manubrio
+    var agarre = [x + 20, y - 80];
+    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x + 26, y - 74); ctx.lineTo(agarre[0], agarre[1]); ctx.stroke();
+
+    // piloto
+    var hombro = [x + 4 - 4 * pie, y - 98 - 2 * pie];
+    // pierna cercana (al detenerse baja el pie al suelo)
+    var pieCerca = [x - 2 + 6 * pie, y - 32 + 32 * pie];
+    var rodilla = articulacion(cadera, pieCerca, 24, 24, -1);
+    miembro(cadera, rodilla, 10, '#262c3c');
+    miembro(rodilla, pieCerca, 8.5, '#262c3c');
+    ctx.save(); ctx.translate(pieCerca[0], pieCerca[1]);
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.moveTo(-5, -6); ctx.lineTo(9, -3); ctx.lineTo(9, 1); ctx.lineTo(-5, 1); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // chaqueta
+    torso(cadera, hombro, 18, '#2b2f36');
+    ctx.strokeStyle = '#d33a2c'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cadera[0] + 4, cadera[1] - 6); ctx.lineTo(hombro[0] + 2, hombro[1] + 6); ctx.stroke();
+    // brazo
+    var codo = articulacion(hombro, agarre, 17, 17, 1);
+    miembro(hombro, codo, 8, '#2b2f36');
+    miembro(codo, agarre, 7, '#2b2f36');
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(agarre[0], agarre[1], 4, 0, TAU); ctx.fill();
+    // casco integral
+    var hc = [hombro[0] + 9, hombro[1] - 13];
+    var gc = ctx.createRadialGradient(hc[0] - 4, hc[1] - 5, 1, hc[0], hc[1], 13);
+    gc.addColorStop(0, '#ffffff'); gc.addColorStop(0.25, '#f4f4f4'); gc.addColorStop(0.8, '#b8bcc0'); gc.addColorStop(1, '#6a6e72');
+    ctx.fillStyle = gc;
+    ctx.beginPath(); ctx.arc(hc[0], hc[1], 13, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#d33a2c';
+    ctx.beginPath(); ctx.arc(hc[0], hc[1], 13, Math.PI * 1.1, Math.PI * 1.45); ctx.lineTo(hc[0], hc[1]); ctx.closePath(); ctx.fill();
+    // visera ahumada con reflejo
+    var gv = ctx.createLinearGradient(hc[0], hc[1] - 6, hc[0] + 13, hc[1] + 4);
+    gv.addColorStop(0, '#3a4a5a'); gv.addColorStop(0.5, '#0e141a'); gv.addColorStop(1, '#2a3a4a');
+    ctx.fillStyle = gv;
+    ctx.beginPath(); ctx.moveTo(hc[0] + 2, hc[1] - 5); ctx.quadraticCurveTo(hc[0] + 13, hc[1] - 6, hc[0] + 13.5, hc[1] + 1);
+    ctx.lineTo(hc[0] + 4, hc[1] + 3); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(hc[0] + 5, hc[1] - 3.5); ctx.lineTo(hc[0] + 11, hc[1] - 3.5); ctx.stroke();
+    ctx.fillStyle = '#2a2a2a';
+    ctx.beginPath(); ctx.moveTo(hc[0] + 4, hc[1] + 4); ctx.lineTo(hc[0] + 13, hc[1] + 3); ctx.lineTo(hc[0] + 10, hc[1] + 10); ctx.lineTo(hc[0] + 2, hc[1] + 11); ctx.closePath(); ctx.fill();
+  }
+  function suave(x) { x = limitar(x, 0, 1); return x * x * (3 - 2 * x); }
+
+  // ================= 4. DOS CORREDORES =================
+  function corredor(x, base, dist, vel, esc, ropa) {
+    var amp = limitar(vel / 115, 0, 1.15);
+    var fase = dist / 32 * Math.PI;
+    var L1 = 24 * esc, L2 = 25 * esc;
+    var rebote = -Math.abs(Math.sin(fase)) * 3 * amp * esc;
+    var inclina = 0.2 * amp;
+    var cadera = [x, base - (L1 + L2 * 0.99) + rebote + 2 * amp * esc];
+    var hombro = [cadera[0] + Math.sin(inclina) * 32 * esc, cadera[1] - Math.cos(inclina) * 32 * esc];
+    function pierna(f, color, zap) {
+      var muslo = amp * 0.75 * Math.sin(f);
+      var flex = 0.12 + amp * (0.7 + 0.7 * Math.cos(f + 0.6)) * 0.85;
+      var rod = [cadera[0] + Math.sin(muslo) * L1, cadera[1] + Math.cos(muslo) * L1];
+      var a2 = muslo - flex;
+      var pie = [rod[0] + Math.sin(a2) * L2, rod[1] + Math.cos(a2) * L2];
+      miembro(cadera, rod, 9 * esc, color);
+      miembro(rod, pie, 7.5 * esc, color === ropa.short ? ropa.piel : color);
+      zapato(pie, -a2 * 0.5 + (amp > 0 ? -0.1 : 0), zap, 10 * esc);
+      return rod;
+    }
+    function piernaCompleta(f, oscuro) {
+      var muslo = amp * 0.75 * Math.sin(f);
+      var flex = 0.12 + amp * (0.7 + 0.7 * Math.cos(f + 0.6)) * 0.85;
+      var rod = [cadera[0] + Math.sin(muslo) * L1, cadera[1] + Math.cos(muslo) * L1];
+      var a2 = muslo - flex;
+      var pie = [rod[0] + Math.sin(a2) * L2, rod[1] + Math.cos(a2) * L2];
+      var k = oscuro ? 0.75 : 1;
+      var medio = [cadera[0] + (rod[0] - cadera[0]) * 0.6, cadera[1] + (rod[1] - cadera[1]) * 0.6];
+      miembro(medio, rod, 8 * esc, oscurecer(ropa.piel, k));
+      miembro(rod, pie, 7 * esc, oscurecer(ropa.piel, k));
+      miembro(cadera, medio, 10.5 * esc, oscurecer(ropa.short, k));
+      zapato(pie, a2 * -0.6, oscuro ? oscurecer(ropa.zapato, 0.75) : ropa.zapato, 11 * esc);
+    }
+    function brazo(f, oscuro) {
+      var sup = -amp * 0.85 * Math.sin(f) + 0.05;
+      var flex = 0.35 + 1.1 * amp;
+      var codo = [hombro[0] + Math.sin(sup) * 15 * esc, hombro[1] + Math.cos(sup) * 15 * esc];
+      var a2 = sup + flex;
+      var mano = [codo[0] + Math.sin(a2) * 14 * esc, codo[1] + Math.cos(a2) * 14 * esc];
+      var k = oscuro ? 0.75 : 1;
+      miembro(hombro, codo, 7 * esc, oscurecer(ropa.camisa, k));
+      miembro(codo, mano, 5.8 * esc, oscurecer(ropa.piel, k));
+    }
+    sombraSuelo(x + 4, base + 1, 20 * esc, 0.35);
+    brazo(fase + Math.PI, true);
+    piernaCompleta(fase + Math.PI, true);
+    piernaCompleta(fase, false);
+    torso(cadera, hombro, 17 * esc, ropa.camisa);
+    // número del dorsal
+    ctx.save(); ctx.translate((cadera[0] + hombro[0]) / 2, (cadera[1] + hombro[1]) / 2); ctx.rotate(inclina);
+    ctx.fillStyle = '#f4f4f4'; ctx.fillRect(-5 * esc, -5 * esc, 10 * esc, 9 * esc);
+    ctx.fillStyle = '#222'; ctx.font = 'bold ' + (7 * esc) + 'px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(ropa.num, 0, -0.5 * esc);
+    ctx.restore();
+    cabeza(hombro[0] + 4 * esc, hombro[1] - 12 * esc, 9 * esc, ropa.piel, ropa.pelo);
+    brazo(fase, false);
+  }
+  function escenaCorredores(t) {
+    var t0 = 0.9, x0 = 70;
+    var dt = Math.max(0, t - t0);
+    var vA = 112, aB = 78;
+    var dA = vA * dt, dB = 0.5 * aB * dt * dt;
+    // línea de salida
+    ctx.fillStyle = 'rgba(245,245,240,0.9)';
+    ctx.beginPath(); ctx.moveTo(x0 + 8, 322); ctx.lineTo(x0 + 13, 322); ctx.lineTo(x0 + 17, 408); ctx.lineTo(x0 + 12, 408); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(245,245,240,0.85)'; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'left';
+    ctx.fillText('SALIDA', x0 - 30, 418 - 2);
+    corredor(x0 + dA, CARRIL_LEJOS, dA, dt > 0 ? vA : 0, 0.92,
+      { camisa: '#2f6fd1', short: '#1c1c1c', piel: '#c98d62', pelo: '#1d140d', zapato: '#f0f0f0', num: '1' });
+    corredor(x0 + dB, CARRIL_CERCA, dB, aB * dt, 1.0,
+      { camisa: '#e04a2f', short: '#5a5f66', piel: '#f0c7a2', pelo: '#7a4a1e', zapato: '#2b7de0', num: '2' });
+  }
+
+  var escenas = [
+    { nombre: 'Velocidad constante: niña en bicicleta', dibujar: escenaBicicleta },
+    { nombre: 'Movimiento acelerado: carro que parte del reposo', dibujar: escenaCarro },
+    { nombre: 'Movimiento desacelerado: moto que frena hasta detenerse', dibujar: escenaMoto },
+    { nombre: 'Dos corredores: uno a velocidad constante y otro que acelera', dibujar: escenaCorredores }
+  ];
+
+  // ================= CICLO PRINCIPAL =================
+  var visible = true;
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(cv);
+  }
+  function ciclo(ahora) {
+    if (!visible) { requestAnimationFrame(ciclo); return; }
+    var tGlobal = ahora / 1000;
+    var bloque = Math.floor(tGlobal / SEGUNDOS_POR_ESCENA);
+    var actual = bloque % escenas.length;
+    var t = tGlobal - bloque * SEGUNDOS_POR_ESCENA;
+    var lineal = Math.max(0, Math.min(1, t / SEGUNDOS_FUNDIDO, (SEGUNDOS_POR_ESCENA - t) / SEGUNDOS_FUNDIDO));
+    var alfa = lineal * lineal * (3 - 2 * lineal);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (alfa > 0.001) {
+      ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+      ctx.globalAlpha = alfa;
+      ctx.drawImage(fondo, 0, 0, W, H);
+      ctx.save();
+      escenas[actual].dibujar(t);
+      ctx.restore();
+      if (MOSTRAR_NOMBRES) {
+        ctx.fillStyle = COLOR_TEXTO;
+        ctx.font = '17px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(escenas[actual].nombre, W / 2, H - 10);
+      }
+    }
+    requestAnimationFrame(ciclo);
+  }
+  requestAnimationFrame(ciclo);
+})();
+</script>
+<!-- ===== FIN DE LA ANIMACIÓN (copiar hasta aquí) ===== -->
+
+</body>
+</html>
