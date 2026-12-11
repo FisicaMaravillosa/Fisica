@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movimiento parabólico y semiparabólico</title>
+</head>
+<body style="margin:0; overflow:hidden; background:transparent;">
+
+<!-- ===== INICIO DE LA ANIMACIÓN (copiar desde aquí) ===== -->
+<div class="par-contenedor" style="width:100%;margin:0;">
+  <canvas id="par-canvas" style="width:100%;height:auto;display:block;" aria-label="Animación de movimiento parabólico y semiparabólico con vectores de velocidad"></canvas>
+</div>
+<script>
+(function () {
+  // ---------------- AJUSTES ----------------
+  var SEGUNDOS_POR_ESCENA = 5;      // tiempo de cada ejemplo
+  var SEGUNDOS_FUNDIDO = 1.2;       // duración de la aparición y desaparición
+  var MOSTRAR_NOMBRES = true;       // nombre de cada ejemplo debajo del dibujo
+  var MOSTRAR_FORMULAS = true;      // recuadro con las fórmulas de cada escena
+  var INTERVALO_VECTORES = 0.3;     // cada cuántos segundos queda marcado un vector en la trayectoria
+  var COLOR_TEXTO = '#4a4a4a';      // cámbialo si tu fondo es oscuro (p. ej. '#e0e0e0')
+  // colores de los vectores
+  var C_TOTAL = '#d62828', C_X = '#1f6fd1', C_Y = '#1f9a3a', C_OTRO = '#6b6f75';
+  // -----------------------------------------
+
+  var cv = document.getElementById('par-canvas');
+  var ctx = cv.getContext('2d');
+  var W = 640, H = 490, TAU = Math.PI * 2, G = 250;
+
+  function ajustar() {
+    var r = window.devicePixelRatio || 1, ancho = cv.clientWidth || W;
+    cv.width = ancho * r; cv.height = ancho * (H / W) * r;
+  }
+  ajustar();
+  window.addEventListener('resize', ajustar);
+
+  function limitar(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function suave(x) { x = limitar(x, 0, 1); return x * x * (3 - 2 * x); }
+  function mezclaP(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+  function lienzo(a, h) { var c = document.createElement('canvas'); c.width = a; c.height = h; return c; }
+  function aleatorio(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function oscurecer(hex, k) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgb(' + Math.round(((n >> 16) & 255) * k) + ',' + Math.round(((n >> 8) & 255) * k) + ',' + Math.round((n & 255) * k) + ')';
+  }
+  function enLienzo(fn) {
+    var c = lienzo(W * 2, H * 2), principal = ctx;
+    ctx = c.getContext('2d'); ctx.scale(2, 2);
+    fn(aleatorio(4242));
+    ctx = principal;
+    return c;
+  }
+  function grano(x, y, a, h, n, rnd, claro, oscuro) {
+    for (var i = 0; i < n; i++) { ctx.fillStyle = rnd() < 0.5 ? claro : oscuro; ctx.fillRect(x + rnd() * a, y + rnd() * h, 1, 1); }
+  }
+
+  // ================= VECTORES Y TEXTO =================
+  // flecha desde (x1,y1) hasta (x2,y2); k = fracción dibujada (para que "crezca")
+  function flecha(x1, y1, x2, y2, color, ancho, k, punteada) {
+    k = k === undefined ? 1 : k;
+    if (k <= 0.001) return;
+    var dx = (x2 - x1) * k, dy = (y2 - y1) * k, l = Math.hypot(dx, dy);
+    if (l < 2) return;
+    var ux = dx / l, uy = dy / l, cab = Math.min(13, l * 0.45), w = ancho || 3.2;
+    var bx = x1 + dx - ux * cab, by = y1 + dy - uy * cab;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (punteada) ctx.setLineDash([6, 5]);
+    // contorno claro para que se lea sobre cualquier fondo
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = w + 3;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x1 + dx, y1 + dy);
+    ctx.lineTo(bx - uy * cab * 0.45, by + ux * cab * 0.45);
+    ctx.lineTo(bx + uy * cab * 0.45, by - ux * cab * 0.45);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = color; ctx.fill();
+    ctx.restore();
+  }
+  function proyeccion(a, b, alfa) {
+    if (alfa <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alfa;
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(60,60,60,0.75)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.restore();
+  }
+  // texto con subíndices: partes = [['F'], ['x', 1], [' = F·cos θ']]
+  function textoRico(x, y, partes, tam, color, alinear, halo) {
+    ctx.save();
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    var ancho = 0;
+    partes.forEach(function (p) { ctx.font = (p[1] ? 'italic ' + Math.round(tam * 0.68) : (p[2] ? 'bold ' : 'italic ') + tam) + 'px Georgia, "Times New Roman", serif'; ancho += ctx.measureText(p[0]).width; });
+    var cx = alinear === 'centro' ? x - ancho / 2 : x;
+    partes.forEach(function (p) {
+      ctx.font = (p[1] ? 'italic ' + Math.round(tam * 0.68) : (p[2] ? 'bold ' : 'italic ') + tam) + 'px Georgia, "Times New Roman", serif';
+      var yy = p[1] ? y + tam * 0.28 : y;
+      if (halo) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeText(p[0], cx, yy); }
+      ctx.fillStyle = color; ctx.fillText(p[0], cx, yy);
+      cx += ctx.measureText(p[0]).width;
+    });
+    ctx.restore();
+  }
+  function rotulo(x, y, letra, sub, color, alfa, tam) {
+    if (alfa <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alfa;
+    textoRico(x, y, sub ? [[letra, 0, 1], [sub, 1]] : [[letra, 0, 1]], tam || 17, color, 'centro', true);
+    // flechita encima de la letra (notación de vector)
+    ctx.font = 'bold ' + (tam || 17) + 'px Georgia, serif';
+    var w = ctx.measureText(letra).width, x0 = x - (sub ? w * 0.75 : w / 2), yA = y - (tam || 17) * 0.85;
+    ctx.strokeStyle = color; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x0, yA); ctx.lineTo(x0 + w, yA); ctx.lineTo(x0 + w - 3, yA - 2.5); ctx.moveTo(x0 + w, yA); ctx.lineTo(x0 + w - 3, yA + 2.5); ctx.stroke();
+    ctx.restore();
+  }
+  function arcoAngulo(x, y, r, a1, a2, etiqueta, alfa) {
+    if (alfa <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alfa;
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(x, y, r, a1, a2, a2 < a1); ctx.stroke();
+    var am = (a1 + a2) / 2;
+    textoRico(x + Math.cos(am) * (r + 11), y + Math.sin(am) * (r + 11) + 5, [[etiqueta]], 15, '#222', 'centro', true);
+    ctx.restore();
+  }
+  function recuadro(lineas, alfa, px, py) {
+    if (!MOSTRAR_FORMULAS || alfa <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alfa;
+    var x = px || 14, y = py || 14, a = 212, h = 16 + lineas.length * 24;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x + 8, y); ctx.arcTo(x + a, y, x + a, y + h, 8); ctx.arcTo(x + a, y + h, x, y + h, 8); ctx.arcTo(x, y + h, x, y, 8); ctx.arcTo(x, y, x + a, y, 8); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    lineas.forEach(function (l, i) {
+      ctx.fillStyle = l.color; ctx.fillRect(x + 12, y + 18 + i * 24, 12, 3);
+      textoRico(x + 32, y + 26 + i * 24, l.partes, 15, '#222');
+    });
+    ctx.restore();
+  }
+
+  // ================= PERSONAS =================
+  function ik(p, q, l1, l2, lado) {
+    var dx = q[0] - p[0], dy = q[1] - p[1], d = Math.min(Math.hypot(dx, dy), l1 + l2 - 0.01);
+    d = Math.max(d, Math.abs(l1 - l2) + 0.01);
+    var base = Math.atan2(dy, dx), a = Math.acos(limitar((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
+    var ang = base + lado * a, m = [p[0] + Math.cos(ang) * l1, p[1] + Math.sin(ang) * l1];
+    var ex = q[0] - m[0], ey = q[1] - m[1], el = Math.hypot(ex, ey) || 1;
+    return [m, [m[0] + ex / el * l2, m[1] + ey / el * l2]];
+  }
+  function miembro(a, b, ancho, color) {
+    ctx.lineCap = 'round'; ctx.strokeStyle = color; ctx.lineWidth = ancho;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = ancho * 0.35;
+    ctx.beginPath(); ctx.moveTo(a[0] - ancho * 0.2, a[1] - ancho * 0.15); ctx.lineTo(b[0] - ancho * 0.2, b[1] - ancho * 0.15); ctx.stroke();
+  }
+  function cabeza(x, y, r, piel, pelo, mirada) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(limitar(mirada, -1.4, 1.2) * 0.3);
+    var g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.2, 0, 0, r);
+    g.addColorStop(0, piel); g.addColorStop(1, oscurecer(piel, 0.75));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = oscurecer(piel, 0.9);
+    ctx.beginPath(); ctx.moveTo(r * 0.92, -r * 0.1); ctx.lineTo(r * 1.15, r * 0.18); ctx.lineTo(r * 0.9, r * 0.25); ctx.fill();
+    ctx.fillStyle = pelo;
+    ctx.beginPath(); ctx.arc(-r * 0.15, -r * 0.15, r * 1.03, Math.PI * 0.95, Math.PI * 2.02); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(-r * 0.55, r * 0.05, r * 0.52, 0, TAU); ctx.fill();
+    ctx.fillStyle = oscurecer(piel, 0.85); ctx.beginPath(); ctx.ellipse(-r * 0.1, r * 0.12, r * 0.2, r * 0.28, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(r * 0.58, -r * 0.08, r * 0.1, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function torso(cadera, hombro, ancho, color, rayas) {
+    var ang = Math.atan2(hombro[1] - cadera[1], hombro[0] - cadera[0]), l = Math.hypot(hombro[0] - cadera[0], hombro[1] - cadera[1]);
+    ctx.save(); ctx.translate(cadera[0], cadera[1]); ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(-2, -ancho * 0.45); ctx.lineTo(l, -ancho * 0.5); ctx.quadraticCurveTo(l + ancho * 0.35, 0, l, ancho * 0.5);
+    ctx.lineTo(-2, ancho * 0.45); ctx.quadraticCurveTo(-ancho * 0.3, 0, -2, -ancho * 0.45);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.save(); ctx.clip();
+    if (rayas) {   // rayas verticales de la camiseta (a lo largo del torso)
+      ctx.fillStyle = rayas;
+      for (var r = -ancho * 0.5 + 1; r < ancho * 0.6; r += 7) ctx.fillRect(-6, r, l + 12, 3.5);
+    }
+    var g = ctx.createLinearGradient(0, -ancho / 2, 0, ancho / 2);
+    g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(0.4, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.4)');
+    ctx.fillStyle = g; ctx.fillRect(-10, -ancho, l + 20, ancho * 2);
+    ctx.restore();
+    ctx.restore();
+  }
+  function zapato(p, color, tam) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(p[0] - tam * 0.35, p[1] - tam * 0.45); ctx.lineTo(p[0] + tam * 0.6, p[1] - tam * 0.25);
+    ctx.quadraticCurveTo(p[0] + tam * 0.95, p[1] - tam * 0.1, p[0] + tam * 0.85, p[1] + tam * 0.05);
+    ctx.lineTo(p[0] - tam * 0.35, p[1] + tam * 0.05); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(p[0] - tam * 0.35, p[1] - tam * 0.08, tam * 1.2, tam * 0.12);
+  }
+  function sombraSuelo(x, y, rx, alfa, ry) {
+    ctx.save(); ctx.filter = 'blur(3px)';
+    ctx.fillStyle = 'rgba(0,0,0,' + (alfa || 0.35) + ')';
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry || 4, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function persona(o) {
+    var R = o.ropa, cadera = o.cadera || [o.x, o.suelo - 50], inc = o.inclina || 0;
+    var hombro = [cadera[0] + Math.sin(inc) * 34, cadera[1] - Math.cos(inc) * 34];
+    var pies = o.pies || [[o.x - 6, o.suelo], [o.x + 7, o.suelo]];
+    function pierna(p, k) {
+      var r = ik(cadera, p, 25, 25, -1);
+      if (R.medias) {   // pantaloneta, piel y medias
+        var m1 = mezclaP(cadera, r[0], 0.6), m2 = mezclaP(r[0], r[1], 0.25);
+        miembro(m1, r[0], 8.5, oscurecer(R.piel, k));
+        miembro(r[0], m2, 7.5, oscurecer(R.piel, k));
+        miembro(m2, r[1], 8, oscurecer(R.medias, k));
+        miembro(cadera, m1, 11.5, oscurecer(R.pantalon, k));
+      } else {
+        miembro(cadera, r[0], 10, oscurecer(R.pantalon, k)); miembro(r[0], r[1], 8.5, oscurecer(R.pantalon, k));
+      }
+      zapato(r[1], oscurecer(R.zapato, k), 11);
+    }
+    function brazo(hm, mano, k) {
+      var r = ik(hm, mano, 16, 15, 1);
+      miembro(hm, r[0], 7.5, oscurecer(R.camisa, k)); miembro(r[0], r[1], 6, oscurecer(R.manga ? R.camisa : R.piel, k));
+      ctx.fillStyle = oscurecer(R.piel, k); ctx.beginPath(); ctx.arc(r[1][0], r[1][1], 3.6, 0, TAU); ctx.fill();
+      return r[1];
+    }
+    sombraSuelo(o.x + 3, o.suelo + 1, 22, 0.35);
+    brazo([hombro[0] - 2, hombro[1] + 2], o.manos[0], 0.75);
+    pierna(pies[0], 0.75); pierna(pies[1], 1);
+    torso(cadera, hombro, 19, R.camisa, R.rayas);
+    cabeza(hombro[0] + 4, hombro[1] - 14, 10, R.piel, R.pelo, o.mirada || 0);
+    return brazo(hombro, o.manos[1], 1);
+  }
+
+  // ================= FONDOS =================
+  function pisoMadera(y0, y1, rnd) {
+    var tabla = 13;
+    for (var y = y0, i = 0; y < y1; y += tabla, i++) {
+      for (var x = -(i * 53 % 140); x < W; x += 140) {
+        var k = 0.85 + rnd() * 0.25;
+        var g = ctx.createLinearGradient(0, y, 0, y + tabla);
+        g.addColorStop(0, 'rgb(' + Math.round(196 * k) + ',' + Math.round(146 * k) + ',' + Math.round(94 * k) + ')');
+        g.addColorStop(1, 'rgb(' + Math.round(160 * k) + ',' + Math.round(112 * k) + ',' + Math.round(66 * k) + ')');
+        ctx.fillStyle = g; ctx.fillRect(x + 0.5, y + 0.5, 139, tabla - 1);
+        for (var v = 0; v < 5; v++) {
+          ctx.strokeStyle = 'rgba(90,50,20,' + (0.08 + rnd() * 0.12) + ')'; ctx.lineWidth = 0.6;
+          var yy = y + 2 + rnd() * (tabla - 4);
+          ctx.beginPath(); ctx.moveTo(x, yy); ctx.bezierCurveTo(x + 40, yy + rnd() * 2 - 1, x + 90, yy + rnd() * 2 - 1, x + 140, yy); ctx.stroke();
+        }
+      }
+    }
+    var gs = ctx.createLinearGradient(0, y0, 0, y1);
+    gs.addColorStop(0, 'rgba(0,0,0,0.25)'); gs.addColorStop(0.3, 'rgba(0,0,0,0)'); gs.addColorStop(0.8, 'rgba(255,255,255,0)'); gs.addColorStop(1, 'rgba(255,255,255,0.9)');
+    ctx.fillStyle = gs; ctx.fillRect(0, y0, W, y1 - y0);
+  }
+  function pared(y0, y1, rnd, c1, c2) {
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    ctx.fillStyle = g; ctx.fillRect(0, y0, W, y1 - y0);
+    grano(0, y0, W, y1 - y0, W * (y1 - y0) / 8, rnd, 'rgba(255,255,255,0.18)', 'rgba(80,70,50,0.12)');
+    ctx.fillStyle = '#f1ece4'; ctx.fillRect(0, y1 - 14, W, 14);
+    ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(0, y1 - 14, W, 1.5); ctx.fillRect(0, y1 - 1, W, 1);
+  }
+  function arbol(x, base, tam, rnd) {
+    var tg = ctx.createLinearGradient(x - 6 * tam, 0, x + 6 * tam, 0);
+    tg.addColorStop(0, '#3e2a18'); tg.addColorStop(0.4, '#7a5534'); tg.addColorStop(1, '#2c1d10');
+    ctx.fillStyle = tg;
+    ctx.beginPath(); ctx.moveTo(x - 7 * tam, base); ctx.lineTo(x - 3 * tam, base - 60 * tam); ctx.lineTo(x + 3 * tam, base - 60 * tam); ctx.lineTo(x + 7 * tam, base); ctx.fill();
+    for (var i = 0; i < 26; i++) {
+      var a = rnd() * TAU, d = Math.sqrt(rnd());
+      var cx = x + Math.cos(a) * d * 40 * tam, cy = base - 86 * tam + Math.sin(a) * d * 36 * tam, r = (10 + rnd() * 13) * tam;
+      var l = (cy > base - 76 * tam) ? 0.75 : 1;
+      var g = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.4, r * 0.1, cx, cy, r);
+      g.addColorStop(0, 'rgb(' + Math.round(130 * l) + ',' + Math.round(182 * l) + ',' + Math.round(80 * l) + ')');
+      g.addColorStop(0.6, 'rgb(' + Math.round(62 * l) + ',' + Math.round(118 * l) + ',' + Math.round(44 * l) + ')');
+      g.addColorStop(1, 'rgb(' + Math.round(30 * l) + ',' + Math.round(68 * l) + ',' + Math.round(24 * l) + ')');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    }
+  }
+
+  // ================= ESCENARIOS =================
+  function montanas(y, rnd, c1, c2) {
+    ctx.fillStyle = c1;
+    ctx.beginPath(); ctx.moveTo(0, y);
+    for (var x = 0; x <= W; x += 20) ctx.lineTo(x, y - 40 - Math.sin(x * 0.012) * 28 - Math.sin(x * 0.031 + 1) * 12 - rnd() * 4);
+    ctx.lineTo(W, y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c2;
+    ctx.beginPath(); ctx.moveTo(0, y);
+    for (var x2 = 0; x2 <= W; x2 += 16) ctx.lineTo(x2, y - 18 - Math.sin(x2 * 0.02 + 2) * 14 - rnd() * 3);
+    ctx.lineTo(W, y); ctx.closePath(); ctx.fill();
+  }
+  function prado(y0, y1, rnd) {
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, '#5c9a3a'); g.addColorStop(0.7, '#6eaa47'); g.addColorStop(1, 'rgba(110,170,71,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, y0, W, y1 - y0);
+    for (var b = 0; b < (y1 - y0) * 60; b++) {
+      var bx = rnd() * W, by = y0 + 2 + rnd() * (y1 - y0 - 8), al = 1 - (by - y0) / (y1 - y0);
+      ctx.strokeStyle = rnd() < 0.5 ? 'rgba(160,210,95,' + 0.5 * al + ')' : 'rgba(30,70,20,' + 0.4 * al + ')'; ctx.lineWidth = 0.6;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + (rnd() - 0.5) * 2, by - 2 - rnd() * 4); ctx.stroke();
+    }
+  }
+
+  var fondoCancha = enLienzo(function (rnd) {
+    // árboles y tribuna lejana
+    for (var s = -10; s < W + 20; s += 9) {
+      var hs = 14 + rnd() * 6, gs = ctx.createRadialGradient(s - 2, 236 - hs, 1, s, 240 - hs / 2, hs);
+      gs.addColorStop(0, '#5f9a3e'); gs.addColorStop(1, '#244a1a');
+      ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(s, 244 - hs / 2, hs * 0.75, 0, TAU); ctx.fill();
+    }
+    [[30, 0.9], [210, 1.0], [600, 0.95]].forEach(function (a) { arbol(a[0], 246, a[1], rnd); });
+    // césped con franjas de corte
+    for (var i = 0; i < 12; i++) {
+      ctx.fillStyle = i % 2 ? '#5f9e3c' : '#6dac47';
+      ctx.beginPath(); ctx.moveTo(i * 60 - 20, 244); ctx.lineTo(i * 60 + 40, 244); ctx.lineTo(i * 60 + 10, 452); ctx.lineTo(i * 60 - 50, 452); ctx.closePath(); ctx.fill();
+    }
+    for (var b = 0; b < 9000; b++) {
+      var bx = rnd() * W, by = 246 + rnd() * 204;
+      ctx.strokeStyle = rnd() < 0.5 ? 'rgba(160,210,95,0.5)' : 'rgba(30,70,20,0.4)'; ctx.lineWidth = 0.6;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + (rnd() - 0.5) * 2, by - 2 - rnd() * 4); ctx.stroke();
+    }
+    var gf = ctx.createLinearGradient(0, 420, 0, 452);
+    gf.addColorStop(0, 'rgba(255,255,255,0)'); gf.addColorStop(1, 'rgba(255,255,255,1)');
+    ctx.fillStyle = gf; ctx.fillRect(0, 420, W, 32);
+    // línea de cal
+    ctx.fillStyle = 'rgba(250,250,245,0.85)'; ctx.fillRect(0, 410, W, 3);
+    // arco (portería)
+    var px = 540, py = 300;
+    ctx.strokeStyle = 'rgba(240,240,240,0.5)'; ctx.lineWidth = 0.6;
+    for (var nx = px + 4; nx < px + 80; nx += 6) { ctx.beginPath(); ctx.moveTo(nx, py); ctx.lineTo(nx + 12, 412); ctx.stroke(); }
+    for (var ny = py + 4; ny < 412; ny += 6) { ctx.beginPath(); ctx.moveTo(px, ny); ctx.lineTo(px + 88, ny + 6); ctx.stroke(); }
+    var gp = ctx.createLinearGradient(px - 3, 0, px + 3, 0);
+    gp.addColorStop(0, '#bfc3c7'); gp.addColorStop(0.5, '#ffffff'); gp.addColorStop(1, '#a9aeb3');
+    ctx.fillStyle = gp; ctx.fillRect(px - 3, py, 6, 112);
+    ctx.fillRect(px - 3, py - 3, 100, 6);
+  });
+
+
+  var fondoCanon = enLienzo(function (rnd) {
+    montanas(300, rnd, '#9fb3c4', '#7f9a8a');
+    prado(296, 452, rnd);
+    // muralla de piedra del fuerte (izquierda)
+    for (var fy = 290; fy < 404; fy += 11) {
+      for (var fx = -((fy / 11) % 2) * 12; fx < 64; fx += 24) {
+        var k = 0.78 + rnd() * 0.3;
+        ctx.fillStyle = 'rgb(' + Math.round(170 * k) + ',' + Math.round(160 * k) + ',' + Math.round(142 * k) + ')';
+        ctx.fillRect(Math.max(0, fx + 1), fy + 1, 22, 9);
+      }
+    }
+    for (var c = 0; c < 64; c += 20) { ctx.fillStyle = '#9c9482'; ctx.fillRect(c, 278, 12, 13); }
+    ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(60, 278, 5, 126);
+    grano(0, 278, 64, 126, 1500, rnd, 'rgba(255,250,235,0.3)', 'rgba(40,35,25,0.3)');
+    // camino de tierra
+    var gt = ctx.createLinearGradient(0, 398, 0, 412);
+    gt.addColorStop(0, '#b59f78'); gt.addColorStop(1, '#9c8662');
+    ctx.fillStyle = gt; ctx.fillRect(60, 398, 200, 12);
+    grano(60, 398, 200, 12, 900, rnd, 'rgba(255,240,210,0.5)', 'rgba(60,40,20,0.35)');
+  });
+
+  var fondoCiudad = enLienzo(function (rnd) {
+    // edificios lejanos
+    for (var i = 0; i < 7; i++) {
+      var bx = 230 + i * 62 + rnd() * 10, bw = 50 + rnd() * 20, bt = 210 + rnd() * 80;
+      var g = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      g.addColorStop(0, '#c9ced6'); g.addColorStop(1, '#aab1bb');
+      ctx.fillStyle = g; ctx.fillRect(bx, bt, bw, 402 - bt);
+      ctx.fillStyle = 'rgba(90,110,130,0.45)';
+      for (var wy = bt + 10; wy < 380; wy += 18) for (var wx = bx + 6; wx < bx + bw - 8; wx += 12) ctx.fillRect(wx, wy, 6, 9);
+    }
+    arbol(560, 404, 1.1, rnd);
+    // edificio principal de 5 pisos
+    var x0 = 20, x1 = 205, top = 150, base = 404;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetX = 5;
+    ctx.fillStyle = '#d8d2c6'; ctx.fillRect(x0, top, x1 - x0, base - top); ctx.restore();
+    var gf = ctx.createLinearGradient(x0, 0, x1, 0);
+    gf.addColorStop(0, '#e8e2d6'); gf.addColorStop(1, '#c9c1b2');
+    ctx.fillStyle = gf; ctx.fillRect(x0, top, x1 - x0, base - top);
+    grano(x0, top, x1 - x0, base - top, 9000, rnd, 'rgba(255,255,255,0.3)', 'rgba(80,70,55,0.2)');
+    for (var p = 0; p < 5; p++) {
+      var yp = top + 16 + p * 48;
+      ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(x0, yp + 40, x1 - x0, 3);
+      for (var v = 0; v < 3; v++) {
+        var vx = x0 + 18 + v * 58, vy = yp + 4;
+        var gv = ctx.createLinearGradient(vx, vy, vx + 36, vy + 28);
+        gv.addColorStop(0, '#9fc0d6'); gv.addColorStop(1, '#3e5c72');
+        ctx.fillStyle = '#f4f0e8'; ctx.fillRect(vx - 3, vy - 3, 42, 34);
+        ctx.fillStyle = gv; ctx.fillRect(vx, vy, 36, 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(vx, vy + 20); ctx.lineTo(vx + 18, vy); ctx.lineTo(vx + 26, vy); ctx.lineTo(vx, vy + 28); ctx.closePath(); ctx.fill();
+      }
+    }
+    // azotea y baranda
+    ctx.fillStyle = '#b9b2a4'; ctx.fillRect(x0 - 4, top - 4, x1 - x0 + 8, 8);
+    ctx.strokeStyle = '#4a5056'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, top - 22); ctx.lineTo(x1 - 50, top - 22); ctx.stroke();
+    for (var b = x0; b <= x1 - 50; b += 15) { ctx.beginPath(); ctx.moveTo(b, top - 22); ctx.lineTo(b, top - 4); ctx.stroke(); }
+    // andén y calle
+    var ga = ctx.createLinearGradient(0, 404, 0, 420);
+    ga.addColorStop(0, '#c9c7c1'); ga.addColorStop(1, '#a9a7a1');
+    ctx.fillStyle = ga; ctx.fillRect(0, 404, W, 16);
+    grano(0, 404, W, 16, 3000, rnd, 'rgba(255,255,255,0.3)', 'rgba(60,55,50,0.25)');
+    var gr = ctx.createLinearGradient(0, 420, 0, 452);
+    gr.addColorStop(0, '#45484b'); gr.addColorStop(1, 'rgba(69,72,75,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 420, W, 32);
+  });
+
+  var fondoCielo = enLienzo(function (rnd) {
+    var g = ctx.createLinearGradient(0, 0, 0, 380);
+    g.addColorStop(0, '#6fa6dc'); g.addColorStop(1, '#d4e7f4');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 380);
+    montanas(382, rnd, '#93a9b8', '#7d9a7c');
+    // campos de cultivo
+    var colores = ['#7fae4e', '#a9b65a', '#6c9c42', '#c2b26a', '#8bb556'];
+    for (var i = 0; i < 9; i++) {
+      ctx.fillStyle = colores[i % 5];
+      ctx.beginPath(); ctx.moveTo(i * 80 - 40, 380); ctx.lineTo(i * 80 + 40, 380); ctx.lineTo(i * 80 + 20, 452); ctx.lineTo(i * 80 - 70, 452); ctx.closePath(); ctx.fill();
+    }
+    grano(0, 380, W, 40, 6000, rnd, 'rgba(255,255,220,0.3)', 'rgba(30,50,10,0.3)');
+    var gf = ctx.createLinearGradient(0, 420, 0, 452);
+    gf.addColorStop(0, 'rgba(255,255,255,0)'); gf.addColorStop(1, 'rgba(255,255,255,1)');
+    ctx.fillStyle = gf; ctx.fillRect(0, 420, W, 32);
+  });
+
+  // ================= OBJETOS =================
+  function balonFutbol(x, y, r, giro) {
+    ctx.save(); ctx.translate(x, y);
+    var g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#e6e6e6'); g.addColorStop(1, '#8e8e8e');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip(); ctx.rotate(giro);
+    function pent(cx, cy, s, rot) {
+      ctx.beginPath();
+      for (var i = 0; i < 5; i++) { var a = rot + i * TAU / 5 - Math.PI / 2; ctx[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * s, cy + Math.sin(a) * s); }
+      ctx.closePath(); ctx.fillStyle = '#1b1b1b'; ctx.fill();
+    }
+    pent(0, 0, r * 0.36, 0);
+    for (var k = 0; k < 5; k++) { var a = k * TAU / 5 - Math.PI / 2; pent(Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.95, r * 0.3, Math.PI / 5 + a); }
+    ctx.strokeStyle = 'rgba(60,60,60,0.5)'; ctx.lineWidth = 0.6;
+    for (var m = 0; m < 5; m++) { var b = m * TAU / 5 - Math.PI / 2; ctx.beginPath(); ctx.moveTo(Math.cos(b) * r * 0.36, Math.sin(b) * r * 0.36); ctx.lineTo(Math.cos(b) * r * 0.7, Math.sin(b) * r * 0.7); ctx.stroke(); }
+    ctx.restore();
+    var gs = ctx.createRadialGradient(-r * 0.4, -r * 0.45, 0, -r * 0.4, -r * 0.45, r * 0.5);
+    gs.addColorStop(0, 'rgba(255,255,255,0.7)'); gs.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function bolaHierro(x, y, r) {
+    var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    g.addColorStop(0, '#8a8f95'); g.addColorStop(0.4, '#3a3d41'); g.addColorStop(1, '#0e0f10');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.14, -0.6, 0, TAU); ctx.fill();
+  }
+  function pelotaTenis(x, y, r, giro) {
+    var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    g.addColorStop(0, '#f6ff9a'); g.addColorStop(0.5, '#cde23a'); g.addColorStop(1, '#6b7a10');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(giro); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(-r * 1.1, 0, r * 0.8, -1, 1); ctx.stroke();
+    ctx.beginPath(); ctx.arc(r * 1.1, 0, r * 0.8, Math.PI - 1, Math.PI + 1); ctx.stroke();
+    ctx.restore();
+  }
+  function paquete(x, y, giro) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(giro);
+    var g = ctx.createLinearGradient(-13, -10, 13, 10);
+    g.addColorStop(0, '#d9b27a'); g.addColorStop(0.5, '#c49a5e'); g.addColorStop(1, '#94703e');
+    ctx.fillStyle = g; ctx.fillRect(-13, -10, 26, 20);
+    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(-13, -10, 26, 3);
+    ctx.fillStyle = '#b08a52'; ctx.fillRect(-2, -10, 4, 20); ctx.fillRect(-13, -1.5, 26, 3);
+    ctx.fillStyle = '#f2efe6'; ctx.fillRect(4, 2, 7, 5);
+    ctx.strokeStyle = 'rgba(80,55,25,0.6)'; ctx.lineWidth = 0.8; ctx.strokeRect(-13, -10, 26, 20);
+    ctx.restore();
+  }
+  function nubes(t, desp) {
+    [[80, 70, 1.1], [300, 50, 0.8], [520, 95, 1.2], [700, 60, 0.9]].forEach(function (n) {
+      var x = ((n[0] - t * desp) % 820 + 820) % 820 - 90, y = n[1], s = n[2];
+      [[0, 0, 22], [22, -8, 26], [46, 0, 20], [22, 6, 22], [-18, 6, 14], [64, 6, 13]].forEach(function (c) {
+        var cx = x + c[0] * s, cy = y + c[1] * s, r = c[2] * s;
+        var g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.4, r * 0.2, cx, cy, r);
+        g.addColorStop(0, 'rgba(255,255,255,0.98)'); g.addColorStop(0.7, 'rgba(240,244,248,0.92)'); g.addColorStop(1, 'rgba(205,215,228,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+      });
+    });
+  }
+  function avion(x, y, t) {
+    ctx.save(); ctx.translate(x, y);
+    // ala lejana
+    ctx.fillStyle = '#8a9298';
+    ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(34, -6); ctx.lineTo(18, -26); ctx.lineTo(6, -26); ctx.closePath(); ctx.fill();
+    // fuselaje
+    var g = ctx.createLinearGradient(0, -16, 0, 18);
+    g.addColorStop(0, '#f4f6f8'); g.addColorStop(0.35, '#dfe4e8'); g.addColorStop(0.8, '#9aa3ab'); g.addColorStop(1, '#6b747c');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-92, -6); ctx.lineTo(-70, -12); ctx.lineTo(60, -14); ctx.quadraticCurveTo(92, -12, 96, 2);
+    ctx.quadraticCurveTo(92, 14, 60, 15); ctx.lineTo(-60, 12); ctx.quadraticCurveTo(-80, 8, -92, -6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,50,60,0.35)'; ctx.lineWidth = 0.8; ctx.stroke();
+    // franja
+    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(-78, 0); ctx.lineTo(80, -1); ctx.lineTo(80, 3); ctx.lineTo(-74, 4); ctx.closePath(); ctx.fill();
+    // ventanas y cabina
+    ctx.fillStyle = '#2b3a48';
+    for (var w = -50; w < 50; w += 13) { ctx.beginPath(); ctx.ellipse(w, -6, 3, 3.5, 0, 0, TAU); ctx.fill(); }
+    var gc = ctx.createLinearGradient(70, -12, 92, 0);
+    gc.addColorStop(0, '#5f86a8'); gc.addColorStop(1, '#1d2d3c');
+    ctx.fillStyle = gc; ctx.beginPath(); ctx.moveTo(68, -11); ctx.quadraticCurveTo(84, -12, 90, -4); ctx.lineTo(70, -4); ctx.closePath(); ctx.fill();
+    // compuerta de carga abierta (debajo)
+    ctx.fillStyle = '#3a4148'; ctx.fillRect(-12, 12, 24, 4);
+    ctx.fillStyle = '#7f878f'; ctx.beginPath(); ctx.moveTo(-12, 15); ctx.lineTo(-22, 24); ctx.lineTo(-20, 25); ctx.lineTo(-10, 16); ctx.fill();
+    // cola
+    ctx.fillStyle = '#d5dbe0';
+    ctx.beginPath(); ctx.moveTo(-70, -12); ctx.lineTo(-92, -44); ctx.lineTo(-80, -44); ctx.lineTo(-50, -13); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(-84, -34); ctx.lineTo(-91, -44); ctx.lineTo(-80, -44); ctx.lineTo(-74, -35); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#9aa3ab'; ctx.beginPath(); ctx.moveTo(-84, -4); ctx.lineTo(-104, -2); ctx.lineTo(-100, 2); ctx.lineTo(-70, 2); ctx.closePath(); ctx.fill();
+    // ala cercana y motor
+    var ga = ctx.createLinearGradient(0, -2, 0, 14);
+    ga.addColorStop(0, '#c9d0d6'); ga.addColorStop(1, '#7a838b');
+    ctx.fillStyle = ga;
+    ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(36, 2); ctx.lineTo(10, 30); ctx.lineTo(-4, 30); ctx.closePath(); ctx.fill();
+    var gm = ctx.createLinearGradient(0, 6, 0, 22);
+    gm.addColorStop(0, '#e4e8eb'); gm.addColorStop(1, '#6b747c');
+    ctx.fillStyle = gm; ctx.beginPath(); ctx.ellipse(28, 14, 16, 6.5, 0, 0, TAU); ctx.fill();
+    // hélice girando
+    ctx.fillStyle = 'rgba(60,60,60,0.18)'; ctx.beginPath(); ctx.ellipse(45, 14, 2.5, 15, 0, 0, TAU); ctx.fill();
+    var a = t * 60;
+    ctx.strokeStyle = 'rgba(40,40,40,0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(45, 14 + Math.sin(a) * 15); ctx.lineTo(45, 14 - Math.sin(a) * 15); ctx.stroke();
+    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(45, 14, 2.5, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function canon(px, py, ang, retroceso) {
+    ctx.save(); ctx.translate(px - retroceso, py);
+    // cureña de madera
+    var gw = ctx.createLinearGradient(0, -14, 0, 14);
+    gw.addColorStop(0, '#8c5e34'); gw.addColorStop(1, '#4f3218');
+    ctx.fillStyle = gw;
+    ctx.beginPath(); ctx.moveTo(-46, 18); ctx.lineTo(-40, 6); ctx.lineTo(8, -8); ctx.lineTo(22, -6); ctx.lineTo(26, 10); ctx.lineTo(-30, 22); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(30,15,5,0.6)'; ctx.lineWidth = 0.8; ctx.stroke();
+    // tubo de bronce oscuro
+    ctx.save(); ctx.rotate(-ang);
+    var gt = ctx.createLinearGradient(0, -12, 0, 12);
+    gt.addColorStop(0, '#6e6a5e'); gt.addColorStop(0.3, '#2c2b27'); gt.addColorStop(0.6, '#4a463d'); gt.addColorStop(1, '#141412');
+    ctx.fillStyle = gt;
+    ctx.beginPath(); ctx.moveTo(-26, -12); ctx.lineTo(62, -8); ctx.lineTo(62, 8); ctx.lineTo(-26, 12); ctx.quadraticCurveTo(-38, 0, -26, -12); ctx.fill();
+    ctx.fillStyle = '#3a372f';
+    [[-14, 13], [18, 11], [56, 9.5]].forEach(function (b) { ctx.fillRect(b[0], -b[1], 5, b[1] * 2); });
+    ctx.fillStyle = '#4a463d'; ctx.fillRect(60, -10, 6, 20);
+    ctx.fillStyle = '#0a0a0a'; ctx.beginPath(); ctx.ellipse(66, 0, 2, 6, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-20, -8, 80, 2);
+    ctx.restore();
+    // ruedas de madera con radios
+    [[-30, 20, 16], [14, 14, 14]].forEach(function (w) {
+      ctx.strokeStyle = '#3a2410'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(w[0], w[1], w[2], 0, TAU); ctx.stroke();
+      ctx.strokeStyle = '#7a5230'; ctx.lineWidth = 2;
+      for (var i = 0; i < 8; i++) { var aa = i * TAU / 8 + retroceso * 0.1; ctx.beginPath(); ctx.moveTo(w[0], w[1]); ctx.lineTo(w[0] + Math.cos(aa) * w[2], w[1] + Math.sin(aa) * w[2]); ctx.stroke(); }
+      ctx.fillStyle = '#2a2a2a'; ctx.beginPath(); ctx.arc(w[0], w[1], 3.5, 0, TAU); ctx.fill();
+    });
+    ctx.restore();
+  }
+  function humo(x, y, ang, dt, semilla) {
+    if (dt < 0 || dt > 2.6) return;
+    var rnd = aleatorio(semilla);
+    for (var i = 0; i < 16; i++) {
+      var sp = 30 + rnd() * 70, dir = ang + (rnd() - 0.5) * 1.2;
+      var avance = sp * (1 - Math.exp(-dt * 2.2)) / 2.2 * 2.2;
+      var cx = x + Math.cos(dir) * avance + dt * 10, cy = y - Math.sin(dir) * avance - dt * 12;
+      var r = 6 + dt * (14 + rnd() * 10);
+      var al = Math.max(0, 0.5 * (1 - dt / 2.6));
+      var g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 1, cx, cy, r);
+      g.addColorStop(0, 'rgba(235,235,232,' + al + ')'); g.addColorStop(0.6, 'rgba(190,190,186,' + al * 0.8 + ')'); g.addColorStop(1, 'rgba(160,160,156,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    }
+    if (dt < 0.12) {
+      var gf = ctx.createRadialGradient(x, y, 0, x, y, 26);
+      gf.addColorStop(0, 'rgba(255,250,200,1)'); gf.addColorStop(0.3, 'rgba(255,170,40,0.9)'); gf.addColorStop(1, 'rgba(255,90,0,0)');
+      ctx.fillStyle = gf; ctx.beginPath(); ctx.arc(x + Math.cos(ang) * 8, y - Math.sin(ang) * 8, 26, 0, TAU); ctx.fill();
+    }
+  }
+  function polvo(x, y, dt) {
+    if (dt < 0 || dt > 1.4) return;
+    var rnd = aleatorio(31);
+    for (var i = 0; i < 10; i++) {
+      var dir = Math.PI * (0.1 + rnd() * 0.8), sp = 20 + rnd() * 50;
+      var cx = x + Math.cos(dir) * sp * dt * 1.5 * (rnd() < 0.5 ? -1 : 1), cy = y - Math.sin(dir) * sp * dt;
+      var r = 4 + dt * 16, al = 0.4 * (1 - dt / 1.4);
+      ctx.fillStyle = 'rgba(150,125,90,' + al + ')'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    }
+  }
+
+  // ================= VECTORES DE VELOCIDAD =================
+  // vs = velocidad en pantalla [vx, vy] (vy positivo hacia abajo)
+  function vectoresVel(p, vs, esc, k, rotular, grosor) {
+    var gro = grosor || 1;
+    var tip = [p[0] + vs[0] * esc, p[1] + vs[1] * esc];
+    proyeccion(tip, [tip[0], p[1]], k * 0.9);
+    proyeccion(tip, [p[0], tip[1]], k * 0.9);
+    flecha(p[0], p[1], tip[0], p[1], C_X, 2.6 * gro, k);
+    if (Math.abs(vs[1]) * esc > 4) flecha(p[0], p[1], p[0], tip[1], C_Y, 2.6 * gro, k);
+    flecha(p[0], p[1], tip[0], tip[1], C_TOTAL, 3.2 * gro, k);
+    if (rotular) {
+      rotulo(tip[0] + 12, tip[1] + (vs[1] < 0 ? -2 : 14), 'v', '', C_TOTAL, k);
+      rotulo(p[0] + vs[0] * esc * 0.55, p[1] + (vs[1] < 0 ? 20 : -8), 'v', 'x', C_X, k);
+      if (Math.abs(vs[1]) * esc > 16) rotulo(p[0] - 15, p[1] + vs[1] * esc * 0.55 + 5, 'v', 'y', C_Y, k);
+      else textoRico(p[0] - 8, p[1] - 16, [['v'], ['y', 1], [' = 0']], 15, C_Y, 'centro', true);
+    }
+  }
+  // marcas de la trayectoria cada INTERVALO_VECTORES segundos
+  function rastro(t0, tAhora, tFin, posEn, velEn, esc, dibujarObjeto) {
+    var lim = Math.min(tAhora, tFin);
+    if (lim <= t0) return;
+    ctx.save(); ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(40,40,40,0.45)'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (var s = t0; s <= lim; s += 0.02) { var p = posEn(s); s === t0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); }
+    ctx.stroke(); ctx.restore();
+    for (var f = t0; f < lim - 0.06; f += INTERVALO_VECTORES) {
+      var q = posEn(f);
+      ctx.save(); ctx.globalAlpha *= 0.4; dibujarObjeto(q[0], q[1], f); ctx.restore();
+      ctx.save(); ctx.globalAlpha *= 0.75; vectoresVel(q, velEn(f), esc, 1, false, 0.75); ctx.restore();
+    }
+  }
+
+  // ================= 1. BALÓN PATEADO (camiseta rojinegra) =================
+  function escenaBalon(t) {
+    ctx.drawImage(fondoCancha, 0, 0, W, H);
+    var suelo = 404, R = 11, x0 = 112, y0 = suelo - R;
+    var tS = 0.9, vx = 132, vy0 = 300, esc = 0.3, tV = 2 * vy0 / G;
+    function posEn(s) { var d = s - tS; return [x0 + vx * d, y0 - (vy0 * d - 0.5 * G * d * d)]; }
+    function velEn(s) { var d = s - tS; return [vx, -(vy0 - G * d)]; }
+    var pos, enVuelo = t >= tS && t < tS + tV;
+    if (t < tS) pos = [x0, y0];
+    else if (enVuelo) pos = posEn(t);
+    else { var tr = t - tS - tV, dr = Math.min(70 * tr - 60 * tr * tr, 70 * 70 / 240); pos = [x0 + vx * tV + dr, y0]; }
+    // jugador
+    var xj = x0 - 34;
+    var pieAtras = [xj - 18, suelo - 10], pieGolpe = [x0 - 6, suelo - 8], pieC;
+    if (t < 0.55) pieC = [xj + 8, suelo];
+    else if (t < 0.7) pieC = mezclaP([xj + 8, suelo], pieAtras, suave((t - 0.55) / 0.15));
+    else if (t < tS) pieC = mezclaP(pieAtras, pieGolpe, suave((t - 0.7) / 0.2));
+    else pieC = mezclaP(pieGolpe, [xj + 12, suelo], suave((t - tS - 0.2) / 0.5));
+    var ropa = { camisa: '#c8102e', rayas: '#151515', pantalon: '#151515', medias: '#c8102e', zapato: '#111111', piel: '#a8704a', pelo: '#120c08' };
+    persona({ x: xj, suelo: suelo, ropa: ropa, inclina: 0.05, mirada: enVuelo ? Math.atan2(pos[1] - 300, pos[0] - xj) : 0.4,
+      pies: [[xj - 6, suelo], pieC], manos: [[xj + 18, suelo - 64], [xj - 14, suelo - 60]] });
+    rastro(tS, t, tS + tV, posEn, velEn, esc, function (x, y, f) { balonFutbol(x, y, R, (f - tS) * 6); });
+    var alto = y0 - pos[1];
+    sombraSuelo(pos[0] + 4, suelo + 1, 10 + alto / 25, Math.max(0.08, 0.4 - alto / 500), 2.6);
+    balonFutbol(pos[0], pos[1], R, Math.max(0, t - tS) * 6);
+    if (enVuelo) vectoresVel(pos, velEn(t), esc, suave((t - tS) / 0.2), true);
+    recuadro([
+      { color: C_X, partes: [['v'], ['x', 1], [' = v'], ['0', 1], [' · cos θ  (constante)']] },
+      { color: C_Y, partes: [['v'], ['y', 1], [' = v'], ['0', 1], [' · sen θ − g · t']] }
+    ], suave((t - 1.1) / 0.5));
+  }
+
+  // ================= 2. BALA DE CAÑÓN =================
+  function escenaCanon(t) {
+    ctx.drawImage(fondoCanon, 0, 0, W, H);
+    var suelo = 404, R = 7, ang = 45 * Math.PI / 180;
+    var piv = [110, 372];
+    var tS = 0.8, v0 = 300, vx = v0 * Math.cos(ang), vy0 = v0 * Math.sin(ang), esc = 0.22;
+    var boca = [piv[0] + Math.cos(ang) * 66, piv[1] - Math.sin(ang) * 66];
+    var yS = suelo - R;
+    var tV = (vy0 + Math.sqrt(vy0 * vy0 + 2 * G * (yS - boca[1]))) / G;
+    function posEn(s) { var d = s - tS; return [boca[0] + vx * d, boca[1] - (vy0 * d - 0.5 * G * d * d)]; }
+    function velEn(s) { var d = s - tS; return [vx, -(vy0 - G * d)]; }
+    var retro = t > tS ? 16 * Math.exp(-(t - tS) * 3) * Math.min(1, (t - tS) / 0.05) : 0;
+    sombraSuelo(piv[0] - 10, suelo + 1, 46, 0.4, 4);
+    canon(piv[0], piv[1], ang, retro);
+    // artillero con mecha
+    var ropa = { camisa: '#2f3f5f', pantalon: '#3a2c20', zapato: '#2a1a0e', piel: '#d9a37c', pelo: '#3a2414', manga: true };
+    persona({ x: 52, suelo: suelo, ropa: ropa, inclina: 0.05, mirada: t > tS ? -0.5 : 0.2, manos: [[58, suelo - 56], [76, suelo - 48 - (t > tS ? 10 : 0)]] });
+    ctx.strokeStyle = '#5a3a1c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(76, suelo - 48 - (t > tS ? 10 : 0)); ctx.lineTo(96, suelo - 60); ctx.stroke();
+    if (t < tS) { ctx.fillStyle = 'rgba(255,160,40,0.9)'; ctx.beginPath(); ctx.arc(96, suelo - 60, 2.2 + Math.sin(t * 40), 0, TAU); ctx.fill(); }
+    rastro(tS, t, tS + tV, posEn, velEn, esc, function (x, y) { bolaHierro(x, y, R); });
+    var enVuelo = t >= tS && t < tS + tV;
+    if (enVuelo) {
+      var pos = posEn(t), alto = yS - pos[1];
+      sombraSuelo(pos[0] + 4, suelo + 1, 7 + alto / 30, Math.max(0.06, 0.35 - alto / 600), 2.2);
+      bolaHierro(pos[0], pos[1], R);
+      vectoresVel(pos, velEn(t), esc, suave((t - tS) / 0.2), true);
+    } else if (t >= tS + tV) {
+      var pf = posEn(tS + tV);
+      ctx.fillStyle = 'rgba(70,50,25,0.6)'; ctx.beginPath(); ctx.ellipse(pf[0], suelo + 2, 12, 3, 0, 0, TAU); ctx.fill();
+      bolaHierro(pf[0], yS + 3, R);
+      polvo(pf[0], suelo, t - tS - tV);
+    }
+    humo(boca[0] - retro, boca[1], ang, t - tS, 7);
+    recuadro([
+      { color: C_X, partes: [['v'], ['x', 1], [' = v'], ['0', 1], [' · cos θ  (constante)']] },
+      { color: C_Y, partes: [['v'], ['y', 1], [' = v'], ['0', 1], [' · sen θ − g · t']] }
+    ], suave((t - 1.1) / 0.5));
+  }
+
+  // ================= 3. OBJETO LANZADO DESDE UN EDIFICIO =================
+  function escenaEdificio(t) {
+    ctx.drawImage(fondoCiudad, 0, 0, W, H);
+    var azotea = 150, suelo = 404, R = 7, xp = 160;
+    var tS = 0.95, vx = 150, esc = 0.2;
+    var atras = [xp - 4, azotea - 58], suelta = [xp + 24, azotea - 66];
+    var mano;
+    if (t < 0.55) mano = [xp + 16, azotea - 60];
+    else if (t < 0.8) mano = mezclaP([xp + 16, azotea - 60], atras, suave((t - 0.55) / 0.25));
+    else if (t < tS) mano = mezclaP(atras, suelta, suave((t - 0.8) / 0.15));
+    else mano = mezclaP(suelta, [xp + 14, azotea - 56], suave((t - tS - 0.2) / 0.6));
+    var y0 = suelta[1] - 2, yS = suelo - R;
+    var tV = Math.sqrt(2 * (yS - y0) / G);
+    function posEn(s) { var d = s - tS; return [suelta[0] + vx * d, y0 + 0.5 * G * d * d]; }
+    function velEn(s) { var d = s - tS; return [vx, G * d]; }
+    var ropa = { camisa: '#e0a21c', pantalon: '#2a3550', zapato: '#f0f0f0', piel: '#c98d62', pelo: '#1d140d' };
+    var enVuelo = t >= tS && t < tS + tV;
+    var pos = t < tS ? [mano[0] + 2, mano[1] - 4] : (enVuelo ? posEn(t) : null);
+    persona({ x: xp, suelo: azotea, ropa: ropa, mirada: pos ? Math.atan2(pos[1] - (azotea - 98), pos[0] - xp) : 1.0,
+      manos: [[xp + 6, azotea - 52], mano] });
+    rastro(tS, t, tS + tV, posEn, velEn, esc, function (x, y, f) { pelotaTenis(x, y, R, f * 8); });
+    if (pos) {
+      if (enVuelo) { var alto = yS - pos[1]; sombraSuelo(pos[0] + 4, suelo + 1, 6 + alto / 40, Math.max(0.06, 0.35 - alto / 700), 2.2); }
+      pelotaTenis(pos[0], pos[1], R, Math.max(0, t - tS) * 8);
+      if (enVuelo) vectoresVel(pos, velEn(t), esc, suave((t - tS) / 0.2), true);
+    } else {
+      // rebote corto al llegar al andén
+      var tr = t - tS - tV, vb = G * tV * 0.4, y = yS - Math.max(0, vb * tr - 0.5 * G * tr * tr);
+      var pf = [posEn(tS + tV)[0] + 60 * Math.min(tr, 0.8), y];
+      sombraSuelo(pf[0] + 3, suelo + 1, 7, 0.35, 2.2);
+      pelotaTenis(pf[0], pf[1], R, (t - tS) * 8);
+    }
+    recuadro([
+      { color: C_X, partes: [['v'], ['x', 1], [' = v'], ['0', 1], ['  (constante)']] },
+      { color: C_Y, partes: [['v'], ['y', 1], [' = g · t  (hacia abajo)']] }
+    ], suave((t - 1.1) / 0.5), W - 226, 14);
+  }
+
+  // ================= 4. AVIÓN QUE DEJA CAER UN PAQUETE =================
+  function escenaAvion(t) {
+    ctx.drawImage(fondoCielo, 0, 0, W, H);
+    nubes(t, 12);
+    var yA = 92, vA = 112, tS = 1.0, xS = 200, suelo = 404, esc = 0.2;
+    var xa = xS + vA * (t - tS);
+    var y0 = yA + 22, yS = suelo - 10;
+    var tV = Math.sqrt(2 * (yS - y0) / G);
+    function posEn(s) { var d = s - tS; return [xS + vA * d, y0 + 0.5 * G * d * d]; }
+    function velEn(s) { var d = s - tS; return [vA, G * d]; }
+    var enVuelo = t >= tS && t < tS + tV;
+    // línea vertical: el paquete siempre queda debajo del avión
+    if (enVuelo) {
+      var p = posEn(t);
+      ctx.save(); ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(xa, yA + 16); ctx.lineTo(p[0], p[1] - 12); ctx.stroke(); ctx.restore();
+    }
+    rastro(tS, t, tS + tV, posEn, velEn, esc, function (x, y, f) { paquete(x, y, (f - tS) * 0.6); });
+    if (t < tS) paquete(xa, y0, 0);
+    else if (enVuelo) {
+      var pos = posEn(t);
+      paquete(pos[0], pos[1], (t - tS) * 0.6);
+      vectoresVel(pos, velEn(t), esc, suave((t - tS) / 0.2), true);
+    } else {
+      var pf = posEn(tS + tV);
+      sombraSuelo(pf[0] + 3, suelo + 1, 16, 0.4, 3);
+      paquete(pf[0], suelo - 10, 0);
+      polvo(pf[0], suelo, t - tS - tV);
+    }
+    avion(xa, yA, t);
+    recuadro([
+      { color: C_X, partes: [['v'], ['x', 1], [' = v'], ['avión', 1], ['  (constante)']] },
+      { color: C_Y, partes: [['v'], ['y', 1], [' = g · t  (hacia abajo)']] }
+    ], suave((t - 1.1) / 0.5), 14, 290);
+  }
+
+  var escenas = [
+    { nombre: 'Movimiento parabólico: balón pateado', dibujar: escenaBalon },
+    { nombre: 'Movimiento parabólico: bala de cañón', dibujar: escenaCanon },
+    { nombre: 'Movimiento semiparabólico: lanzamiento desde un edificio', dibujar: escenaEdificio },
+    { nombre: 'Movimiento semiparabólico: paquete que cae de un avión', dibujar: escenaAvion }
+  ];
+
+  // ================= CICLO PRINCIPAL =================
+  var bufer = lienzo(1, 1), bctx = bufer.getContext('2d'), principal = ctx;
+  var visible = true;
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(cv);
+  }
+  function ciclo(ahora) {
+    if (!visible) { requestAnimationFrame(ciclo); return; }
+    var tGlobal = ahora / 1000;
+    var bloque = Math.floor(tGlobal / SEGUNDOS_POR_ESCENA);
+    var actual = bloque % escenas.length;
+    var t = tGlobal - bloque * SEGUNDOS_POR_ESCENA;
+    var lineal = Math.max(0, Math.min(1, t / SEGUNDOS_FUNDIDO, (SEGUNDOS_POR_ESCENA - t) / SEGUNDOS_FUNDIDO));
+    var alfa = lineal * lineal * (3 - 2 * lineal);
+    principal.setTransform(1, 0, 0, 1, 0, 0);
+    principal.globalAlpha = 1;
+    principal.clearRect(0, 0, cv.width, cv.height);
+    if (alfa > 0.001) {
+      if (bufer.width !== cv.width || bufer.height !== cv.height) { bufer.width = cv.width; bufer.height = cv.height; }
+      bctx.setTransform(1, 0, 0, 1, 0, 0);
+      bctx.clearRect(0, 0, bufer.width, bufer.height);
+      bctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+      ctx = bctx;
+      ctx.save(); escenas[actual].dibujar(t); ctx.restore();
+      if (MOSTRAR_NOMBRES) {
+        ctx.fillStyle = COLOR_TEXTO;
+        ctx.font = '17px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(escenas[actual].nombre, W / 2, H - 10);
+      }
+      ctx = principal;
+      principal.globalAlpha = alfa;
+      principal.drawImage(bufer, 0, 0);
+      principal.globalAlpha = 1;
+    }
+    requestAnimationFrame(ciclo);
+  }
+  requestAnimationFrame(ciclo);
+})();
+</script>
+<!-- ===== FIN DE LA ANIMACIÓN (copiar hasta aquí) ===== -->
+
+</body>
+</html>
