@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magnitudes escalares y vectoriales</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f6fb;color:#222;line-height:1.6}
+header{background:#2d5bff;color:#fff;padding:1.2rem 1rem;text-align:center}
+header h1{margin:0 0 .3rem;font-size:1.7rem}header p{margin:0}
+.w{max-width:1000px;margin:0 auto;padding:16px}
+.volver{display:inline-block;margin:0 0 12px;padding:.55rem 1rem;background:#fff;color:#1f44c4;font-weight:600;text-decoration:none;border:1px solid #c9d3f5;border-radius:10px}
+nav.ind{background:#fff;border-radius:12px;padding:10px 16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+nav.ind a{display:inline-block;margin:4px 12px 4px 0;color:#1f44c4;font-weight:600;text-decoration:none}
+section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{margin:0 0 .6rem;color:#1f44c4;font-size:1.4rem}h3{margin:1.1rem 0 .4rem;font-size:1.1rem}
+.guia{border-left:6px solid #ffd500}.guia .q{font-size:1.15rem;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.t{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:12px}.t b{color:#1f44c4}
+.nota{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:10px 14px;margin:10px 0}
+.f{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.r{background:#e1f5ee;border-left:5px solid #1D9E75;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.ts{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:440px}
+th,td{border:1px solid #dfe5f7;padding:7px 10px;text-align:left}th{background:#2d5bff;color:#fff}
+tr:nth-child(even) td{background:#f8f9fd}
+ol.p{padding-left:1.3rem;margin:.4rem 0}ol.p li{margin:.35rem 0}
+figure{margin:10px auto;max-width:460px;background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:8px;text-align:center}
+figure svg{width:100%;height:auto;display:block}figcaption{font-size:.9rem;color:#444}
+details{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600;color:#1f44c4}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+.inp{width:100%;padding:.6rem;font-size:1rem;border:1px solid #9fb0e8;border-radius:8px;background:#fff}
+.bt{padding:.65rem 1rem;font-size:1rem;border:0;border-radius:8px;background:#2d5bff;color:#fff;cursor:pointer;width:100%}
+.ej{border:1px solid #dfe5f7;border-radius:10px;padding:4px 14px 12px;margin:12px 0;background:#f8f9fd}
+.an{background:#eef2ff;border-radius:8px;padding:8px 12px;margin:8px 0}.an ol{margin:.3rem 0;padding-left:1.2rem}
+.sep{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,210px));justify-content:center;gap:8px;margin:10px 0}
+.sep figure{max-width:none;margin:0;padding:6px}.sep figcaption{font-size:.85rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tabs button{flex:1;min-width:140px;padding:.6rem;border:1px solid #9fb0e8;background:#fff;color:#1f44c4;font-weight:700;border-radius:8px;cursor:pointer;font-size:1rem}
+.tabs button.on{background:#2d5bff;color:#fff}
+.sim{background:#f8f9fd;border:2px solid #2d5bff;border-radius:12px;padding:14px}
+.sim select{padding:.5rem;font-size:1rem;border:1px solid #9fb0e8;border-radius:8px;background:#fff}
+.vr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 0;border-bottom:1px solid #e3e8f7}
+.vr label{font-size:.85rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.vr input[type=text]{width:84px;padding:.4rem;border:1px solid #9fb0e8;border-radius:6px;font-size:1rem}
+.req{font-size:.8rem;color:#777}
+#sv{display:block;width:100%;max-width:640px;margin:10px auto;background:#fff;border:1px solid #dfe5f7;border-radius:10px}
+@media(max-width:700px){header h1{font-size:1.4rem}.w{padding:10px}section{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>Magnitudes escalares y vectoriales</h1><p>Medir con un número... y a veces también con una flecha</p></header>
+<div class="w">
+<a class="volver" href="index.html">&#8592; Volver al inicio</a>
+<nav class="ind"><b>Contenido:</b>
+<a href="#guia">Para empezar</a><a href="#historia">Historia</a><a href="#tipos">1. Escalares y vectoriales</a><a href="#poligono">2. Método del polígono</a><a href="#componentes">3. Método de componentes</a><a href="#resolver">4. Cómo resolver</a><a href="#simulador">5. Simulador</a><a href="#ejercicios">6. Mis ejercicios</a></nav>
+
+<section id="guia" class="guia"><h2>🔎 Pregunta detonadora</h2>
+<p class="q">Caminas 3 km hacia el este y luego 4 km hacia el norte. ¿A qué distancia, en línea recta, quedaste del punto de partida? ¿Es 7 km? ¿Y si los 4 km los hubieras caminado hacia el oeste?</p>
+<p>Anota tu hipótesis. Piensa: además del número, ¿qué otra información necesitas para describir un desplazamiento? Al final de la página vuelve a esta pregunta.</p></section>
+<section id="historia"><h2>📜 Historia: de las fuerzas a los vectores</h2>
+<ul>
+<li><b>1586 y 1687 (Simon Stevin e Isaac Newton):</b> muestran que las fuerzas se combinan con la <b>regla del paralelogramo</b>: la fuerza resultante es la diagonal. Es la idea que hay detrás de la suma de vectores.</li>
+<li><b>Mediados del siglo XIX (William Rowan Hamilton):</b> introduce la palabra «vector» al estudiar los cuaterniones, un sistema de números que describe el espacio.</li>
+<li><b>Hacia 1880 (Josiah Willard Gibbs y Oliver Heaviside):</b> por separado, desarrollan el análisis vectorial moderno, con la suma, el producto escalar y el producto vectorial tal como los usamos hoy.</li>
+<li><b>Hoy:</b> los vectores se usan en navegación y GPS, ingeniería, mapas, videojuegos y gráficos por computador.</li>
+</ul></section>
+
+
+<section id="tipos"><h2>1. ¿Qué son las magnitudes escalares y vectoriales?</h2>
+<p>Una <b>magnitud</b> es cualquier propiedad que se puede medir. Según cómo se describe, puede ser de dos tipos.</p>
+<div class="g">
+<div class="t"><b>Magnitud escalar</b><br>Se describe solo con un <b>valor numérico y una unidad</b>. No tiene dirección ni sentido.<br><i>Ejemplos:</i> masa, tiempo, temperatura, distancia, rapidez, energía, volumen.</div>
+<div class="t"><b>Magnitud vectorial</b><br>Necesita <b>valor, unidad, dirección y sentido</b>. Se representa con una flecha llamada <b>vector</b>.<br><i>Ejemplos:</i> desplazamiento, velocidad, aceleración, fuerza, peso.</div></div>
+<figure><svg viewBox="0 0 360 160" role="img" aria-label="Un vector con su módulo, dirección y sentido">
+<line x1="40" y1="130" x2="330" y2="130" stroke="#aaa" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="40" y1="130" x2="300" y2="40" stroke="#2d5bff" stroke-width="4" stroke-linecap="round"/>
+<polygon points="304,38 289,52 285,38" fill="#2d5bff"/>
+<path d="M100 130 A60 60 0 0 0 97 111" fill="none" stroke="#D85A30" stroke-width="2"/>
+<text x="112" y="123" font-size="16" font-weight="700" fill="#D85A30">θ</text>
+<text x="170" y="72" font-size="14" fill="#2d5bff" font-weight="600">A</text></svg>
+<figcaption><b>Módulo:</b> longitud de la flecha (el valor). <b>Dirección:</b> el ángulo θ. <b>Sentido:</b> hacia dónde apunta la punta.</figcaption></figure>
+<p>En esta página, los vectores se escriben en <b>negrita</b> (<b>A</b>) y su módulo en letra normal (A).</p>
+<h3>Ejemplos de la vida cotidiana</h3>
+<div class="ts"><table><tr><th>Situación</th><th>Magnitud</th><th>Tipo</th></tr>
+<tr><td>«Peso 55 kg»</td><td>Masa</td><td>Escalar</td></tr>
+<tr><td>«La clase dura 45 minutos»</td><td>Tiempo</td><td>Escalar</td></tr>
+<tr><td>«Hoy hay 28 °C»</td><td>Temperatura</td><td>Escalar</td></tr>
+<tr><td>«Recorrí 5 km hasta el colegio»</td><td>Distancia</td><td>Escalar</td></tr>
+<tr><td>«El bus va a 60 km/h»</td><td>Rapidez</td><td>Escalar</td></tr>
+<tr><td>«Estoy a 3 km al este de mi casa»</td><td>Desplazamiento</td><td>Vectorial</td></tr>
+<tr><td>«El bus va a 60 km/h hacia el norte»</td><td>Velocidad</td><td>Vectorial</td></tr>
+<tr><td>«Empujo la puerta con 30 N hacia adentro»</td><td>Fuerza</td><td>Vectorial</td></tr>
+<tr><td>«La maleta pesa 50 N, hacia abajo»</td><td>Peso</td><td>Vectorial</td></tr></table></div>
+<div class="nota"><b>Ojo con las parejas parecidas:</b> la <b>distancia</b> (escalar) es todo el camino recorrido; el <b>desplazamiento</b> (vectorial) es la flecha del punto inicial al final. Lo mismo ocurre con la <b>rapidez</b> (escalar) y la <b>velocidad</b> (vectorial).</div>
+
+<h3>Ejercicios resueltos</h3>
+<h3>Ejemplo 1. Clasifica cada magnitud</h3>
+<p>20 °C<br>5 m/s hacia el este<br>3 kg<br>10 N hacia abajo<br>2 horas<br>15 m hacia el norte</p>
+<ol class="p"><li>Para cada una, pregúntate: ¿necesita dirección y sentido para quedar completa?</li></ol>
+<div class="r">20 °C → <b>escalar</b> (temperatura)<br>5 m/s al este → <b>vectorial</b> (velocidad)<br>3 kg → <b>escalar</b> (masa)<br>10 N hacia abajo → <b>vectorial</b> (fuerza)<br>2 horas → <b>escalar</b> (tiempo)<br>15 m al norte → <b>vectorial</b> (desplazamiento)</div>
+
+<h3>Ejemplo 2. Distancia y desplazamiento</h3>
+<p>Una persona camina 4 m hacia el este y luego 4 m hacia el oeste. ¿Cuál es la distancia recorrida y cuál el desplazamiento?</p>
+<ol class="p"><li><b>Datos:</b> tomamos el este como sentido positivo. Primer tramo: +4 m. Segundo tramo: −4 m.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>distancia = suma de todos los tramos (sin signo)<br>desplazamiento = posición final − posición inicial</div>
+<div class="r"><b>Reemplazo:</b><br>distancia = 4 + 4 = <b>8 m</b> (escalar)<br>posición final = 4 − 4 = 0 → desplazamiento = 0 − 0 = <b>0 m</b> (vector nulo)</div>
+<p><b>Conclusión:</b> recorrió 8 m, pero terminó en el mismo lugar, por eso su desplazamiento es cero.</p>
+
+<h3>Ejemplo 3. Rapidez media y velocidad media</h3>
+<p>Un ciclista da una vuelta completa a una pista de 400 m en 80 s. Calcula su rapidez media y su velocidad media.</p>
+<div class="f"><b>Fórmulas:</b><br>rapidez media = distancia / tiempo<br>velocidad media = desplazamiento / tiempo</div>
+<div class="r"><b>Reemplazo:</b><br>rapidez media = 400 / 80 = <b>5 m/s</b><br>Como termina donde empezó, el desplazamiento es 0: velocidad media = 0 / 80 = <b>0 m/s</b></div>
+<p><b>Conclusión:</b> tuvo rapidez durante todo el recorrido, pero su velocidad media fue nula.</p></section>
+
+<section id="poligono"><h2>2. Suma de vectores: método del polígono</h2>
+<p>Es un método <b>gráfico</b>: los vectores se dibujan a escala, <b>uno a continuación del otro</b>. El vector que cierra la figura, desde el inicio del primero hasta el final del último, es la <b>resultante R</b>, es decir, la suma.</p>
+<h3>Paso a paso</h3>
+<ol class="p">
+<li><b>Elige una escala</b> (por ejemplo, 1 cm = 2 N) y convierte el módulo de cada vector en una longitud.</li>
+<li><b>Dibuja el primer vector</b> desde un punto de origen, con la regla (longitud) y el transportador (ángulo).</li>
+<li><b>Dibuja el segundo vector</b> comenzando en la <b>punta</b> del primero, conservando su dirección y sentido.</li>
+<li><b>Repite</b> con todos los demás vectores.</li>
+<li><b>Traza la resultante R</b>: del origen (cola del primero) a la punta del último.</li>
+<li><b>Mide R</b> con la regla (y multiplica por la escala) y su ángulo con el transportador.</li></ol>
+<figure><svg data-v="10,0,A;10,55,B;9,160,C" role="img" aria-label="Suma de tres vectores A, B y C con el método del polígono"></svg>
+<figcaption>Cada vector empieza donde termina el anterior. La resultante <b style="color:#534AB7">R</b> va del inicio del primero al final del último.</figcaption></figure>
+<div class="nota">• El <b>orden</b> en que dibujes los vectores no cambia la resultante.<br>• Un vector <b>opuesto</b> (mismo módulo, sentido contrario) se dibuja apuntando al revés.<br>• Si el polígono se cierra solo, la resultante es <b>cero</b>.<br>• En las figuras, 0° es el este y 90° es el norte.</div>
+
+<h3>Ejercicios resueltos</h3>
+<h3>Ejemplo 1. Los 3 km al este y 4 km al norte</h3>
+<p>Resuelve la pregunta detonadora con el método del polígono.</p>
+<p><b>Paso previo: cada vector por separado</b> (todos con la misma escala).</p><div class="sep" data-v="3,0,A;4,90,B" data-u="km"></div>
+<p><b>Desarrollo con el método del polígono</b></p>
+
+<ol class="p"><li><b>Escala:</b> 1 cm = 1 km. Entonces A mide 3 cm y B mide 4 cm.</li><li>Dibuja A (3 cm a 0°). Desde su punta dibuja B (4 cm a 90°).</li><li>Traza R del origen a la punta de B.</li></ol>
+<figure><svg data-v="3,0,A;4,90,B" role="img" aria-label="Polígono con 3 km al este y 4 km al norte"></svg></figure>
+<div class="r"><b>Medición:</b> R mide 5,0 cm → <b>R = 5 km</b>. Con el transportador, el ángulo es ≈ 53° al norte del este.</div>
+<p><b>Comprobación:</b> R = √(3² + 4²) = √25 = 5 km y θ = arctan(4/3) ≈ 53,1°. No son 7 km, porque los vectores no apuntan en el mismo sentido.</p>
+
+<h3>Ejemplo 2. Un barco con tres tramos</h3>
+<p>Un barco navega 6 km al este, luego 8 km al norte y finalmente 6 km al oeste. ¿Cuál es su desplazamiento total?</p>
+<p><b>Paso previo: cada vector por separado</b> (todos con la misma escala).</p><div class="sep" data-v="6,0,A;8,90,B;6,180,C" data-u="km"></div>
+<p><b>Desarrollo con el método del polígono</b></p>
+
+<ol class="p"><li><b>Escala:</b> 1 cm = 2 km → A = 3 cm, B = 4 cm, C = 3 cm.</li><li>Dibuja A hacia el este, B hacia el norte desde la punta de A y C hacia el oeste desde la punta de B.</li><li>Traza R del origen a la punta de C.</li></ol>
+<figure><svg data-v="6,0,A;8,90,B;6,180,C" role="img" aria-label="Polígono de tres tramos: este, norte y oeste"></svg></figure>
+<div class="r"><b>Medición:</b> R mide 4 cm hacia el norte → <b>R = 8 km al norte</b> (90°).</div>
+<p><b>Comprobación:</b> los 6 km al este y los 6 km al oeste se anulan; queda solo el tramo de 8 km al norte. El barco recorrió 20 km (distancia), pero su desplazamiento es de 8 km.</p>
+
+<h3>Ejemplo 3. Dos fuerzas que forman un ángulo</h3>
+<p>Dos personas jalan un bloque con fuerzas de 10 N cada una: una hacia el este (0°) y la otra a 60° del este. ¿Cuál es la fuerza resultante?</p>
+<p><b>Paso previo: cada vector por separado</b> (todos con la misma escala).</p><div class="sep" data-v="10,0,F1;10,60,F2" data-u="N"></div>
+<p><b>Desarrollo con el método del polígono</b></p>
+
+<ol class="p"><li><b>Escala:</b> 1 cm = 2 N → cada fuerza mide 5 cm.</li><li>Dibuja F1 (5 cm a 0°). Desde su punta dibuja F2 (5 cm a 60° respecto a la horizontal).</li><li>Traza R del origen a la punta de F2.</li></ol>
+<figure><svg data-v="10,0,F1;10,60,F2" role="img" aria-label="Polígono de dos fuerzas de 10 newtons que forman 60 grados"></svg></figure>
+<div class="r"><b>Medición:</b> R mide ≈ 8,7 cm → 8,7 · 2 = <b>R ≈ 17,3 N</b>, con un ángulo de ≈ 30°.</div>
+<p><b>Comprobación (método de componentes, siguiente bloque):</b> Rx = 10 + 10·cos 60° = 15 N, Ry = 10·sen 60° = 8,66 N → R = √(15² + 8,66²) ≈ 17,3 N y θ = arctan(8,66/15) = 30°. Ojo: no es 20 N, que sería con las fuerzas en el mismo sentido.</p></section>
+
+<section id="componentes"><h2>3. Suma de vectores: método de componentes</h2>
+<p>Es un método <b>analítico</b>: cada vector se descompone en dos vectores perpendiculares, uno horizontal (componente x) y otro vertical (componente y). Se suman por separado las componentes y luego se reconstruye la resultante. Es más preciso que el gráfico y sirve para cualquier cantidad de vectores.</p>
+<figure><svg data-c="1" data-v="10,40,A" role="img" aria-label="Un vector A descompuesto en sus componentes Ax y Ay"></svg>
+<figcaption>El vector <b>A</b> y sus componentes <b style="color:#1D9E75">Ax</b> y <b style="color:#D85A30">Ay</b>, que forman un triángulo rectángulo.</figcaption></figure>
+<div class="f">Ax = A · cos θ<br>Ay = A · sen θ<br>θ se mide desde el eje x positivo (el este), hacia el norte.</div>
+<h3>Paso a paso</h3>
+<ol class="p">
+<li><b>Dibuja un esquema</b> y elige los ejes: este = +x, norte = +y.</li>
+<li><b>Descompón cada vector:</b> Ax = A·cos θ y Ay = A·sen θ, con su signo.</li>
+<li><b>Suma las componentes:</b> Rx = ΣAx y Ry = ΣAy.</li>
+<li><b>Calcula el módulo</b> de la resultante: R = √(Rx² + Ry²).</li>
+<li><b>Calcula el ángulo:</b> α = arctan(|Ry| / |Rx|) y ubícalo según los signos de Rx y Ry.</li></ol>
+<div class="ts"><table><tr><th>Cuadrante</th><th>Signos (Rx, Ry)</th><th>Ángulo θ de la resultante</th></tr>
+<tr><td>I</td><td>(+, +)</td><td>θ = α</td></tr><tr><td>II</td><td>(−, +)</td><td>θ = 180° − α</td></tr>
+<tr><td>III</td><td>(−, −)</td><td>θ = 180° + α</td></tr><tr><td>IV</td><td>(+, −)</td><td>θ = 360° − α</td></tr></table></div>
+
+<h3>Ejercicios resueltos</h3>
+<h3>Ejemplo 1. Descomponer una fuerza</h3>
+<p>Una fuerza de 50 N forma 37° con la horizontal. Halla sus componentes y, a partir de Fx, comprueba el módulo.</p>
+<figure><svg data-c="1" data-v="50,37,F" role="img" aria-label="Fuerza de 50 newtons a 37 grados descompuesta"></svg></figure>
+<div class="f"><b>Fórmulas:</b><br>Fx = F · cos θ<br>Fy = F · sen θ</div>
+<div class="r"><b>Reemplazo:</b><br>Fx = 50 · cos 37° = 50 · 0,799 ≈ <b>39,9 N</b><br>Fy = 50 · sen 37° = 50 · 0,602 ≈ <b>30,1 N</b></div>
+<div class="f"><b>Despeje de F</b> (si solo conocieras Fx y θ):<br>Fx = F · cos θ<br><b>F = Fx / cos θ</b></div>
+<div class="r"><b>Reemplazo:</b> F = 39,9 / 0,799 ≈ <b>50 N</b> ✓</div>
+
+<h3>Ejemplo 2. Suma de dos vectores</h3>
+<p>Un caminante recorre A = 20 m a 0° y luego B = 30 m a 60°. Halla su desplazamiento resultante.</p>
+<div class="f"><b>Fórmulas:</b><br>Rx = Ax + Bx<br>Ry = Ay + By<br>R = √(Rx² + Ry²)<br>α = arctan(Ry / Rx)</div>
+<div class="r"><b>Componentes de A:</b><br>Ax = 20·cos 0° = 20 m<br>Ay = 20·sen 0° = 0<br><b>Componentes de B:</b><br>Bx = 30·cos 60° = 15 m<br>By = 30·sen 60° ≈ 25,98 m<br><b>Suma:</b><br>Rx = 20 + 15 = 35 m<br>Ry = 0 + 25,98 = 25,98 m<br><b>Módulo:</b><br>R = √(35² + 25,98²) = √1900 ≈ <b>43,6 m</b><br><b>Ángulo:</b><br>α = arctan(25,98 / 35) ≈ 36,6°<br>Rx y Ry son positivos (cuadrante I), entonces <b>θ = 36,6°</b></div>
+
+<h3>Ejemplo 3. Tres vectores y un cuadrante distinto</h3>
+<p>Se suman A = 10 m a 30°, B = 15 m a 150° y C = 8 m a 270°. Halla la resultante.</p>
+<div class="ts"><table><tr><th>Vector</th><th>Módulo</th><th>θ</th><th>x = m·cos θ</th><th>y = m·sen θ</th></tr>
+<tr><td>A</td><td>10 m</td><td>30°</td><td>+8,66</td><td>+5,00</td></tr>
+<tr><td>B</td><td>15 m</td><td>150°</td><td>−12,99</td><td>+7,50</td></tr>
+<tr><td>C</td><td>8 m</td><td>270°</td><td>0</td><td>−8,00</td></tr></table></div>
+<div class="r"><b>Suma:</b><br>Rx = 8,66 − 12,99 + 0 = −4,33 m<br>Ry = 5,00 + 7,50 − 8,00 = 4,50 m<br><b>Módulo:</b><br>R = √((−4,33)² + 4,50²) = √39,0 ≈ <b>6,24 m</b><br><b>Ángulo:</b><br>α = arctan(4,50 / 4,33) ≈ 46,1°<br>Como Rx &lt; 0 y Ry &gt; 0 (cuadrante II):<br>θ = 180° − 46,1° = <b>133,9°</b></div>
+<p><b>Análisis:</b> la resultante apunta hacia el noroeste, no hacia el primer cuadrante, porque B tiene una componente x negativa mayor que la de A.</p></section>
+
+<section id="resolver"><h2>4. Cómo resolver un problema de vectores</h2>
+<ol class="p">
+<li><b>Identifica</b> qué magnitudes son vectoriales (tienen dirección y sentido).</li>
+<li><b>Elige los ejes</b> (este = +x, norte = +y) y haz un esquema.</li>
+<li><b>Elige el método:</b> el polígono sirve para visualizar o estimar; las componentes, para obtener valores precisos o sumar varios vectores.</li>
+<li><b>Resuelve:</b> primero escribe las fórmulas con letras (y despeja si hace falta), y después reemplaza los valores con sus signos.</li>
+<li><b>Expresa la respuesta completa:</b> módulo, unidad, dirección (ángulo) y sentido.</li>
+<li><b>Comprueba:</b> el módulo de la resultante nunca supera la suma de los módulos, y su dirección debe coincidir con el esquema.</li></ol>
+<div class="ts"><table><tr><th></th><th>Polígono (gráfico)</th><th>Componentes (analítico)</th></tr>
+<tr><td><b>Necesita</b></td><td>Regla, transportador y escala</td><td>Calculadora (seno, coseno, tangente)</td></tr>
+<tr><td><b>Precisión</b></td><td>Aproximada</td><td>Exacta</td></tr>
+<tr><td><b>Ideal para</b></td><td>Entender y estimar</td><td>Muchos vectores o ángulos cualquiera</td></tr></table></div>
+<details><summary>Vuelve a la pregunta detonadora: ¿cuál es tu respuesta ahora?</summary>
+<p>Con 3 km al este y 4 km al norte, el desplazamiento es de <b>5 km</b> (no 7), en dirección 53° al norte del este. Si los 4 km fueran hacia el oeste, los vectores serían opuestos y el desplazamiento sería de solo <b>1 km hacia el oeste</b>. Además del número, hace falta la dirección y el sentido.</p></details></section>
+<section id="simulador"><h2>5. Simulador de vectores</h2>
+<p>Elige una pestaña, escribe el <b>módulo</b> y el <b>ángulo</b> de cada vector (0° es el este y 90° el norte; usa coma o punto decimal) y observa la figura y el procedimiento.</p>
+<div class="tabs"><button type="button" data-t="p" class="on">Polígono (mín. 4 vectores)</button><button type="button" data-t="c">Componentes (mín. 3 vectores)</button><button type="button" data-t="d">Descomposición de un vector</button></div>
+<div class="sim">
+<label for="un" style="font-size:.85rem;font-weight:700">Unidad:</label> <select id="un"><option>unidades</option><option>N</option><option>m</option><option>km</option><option>m/s</option></select>
+<div id="rows"></div>
+<svg id="sv" role="img" aria-label="Figura del simulador de vectores"></svg>
+<div class="r" id="out"></div></div>
+<div class="nota"><b>Qué observar:</b> en el <b>polígono</b>, cada vector parte de la punta del anterior y R cierra la figura. En <b>componentes</b>, todos los vectores parten del origen y R se obtiene sumando las componentes x e y. En la <b>descomposición</b>, mueve el ángulo y mira cómo cambian los signos de Ax y Ay en cada cuadrante.</div></section>
+
+<section id="ejercicios"><h2>6. Mis ejercicios personalizados</h2>
+<p>Escribe tu código de estudiante (o tu documento de identidad). Se usarán sus <b>dos últimos dígitos</b> para generar números solo para ti, así que cada estudiante resuelve datos distintos. Todo ocurre en tu navegador: el número no se envía ni se guarda.</p>
+<div class="nota">En los ejercicios del método gráfico, dibuja primero <b>cada vector por separado</b> y luego el polígono. Recuerda: 0° es el este y 90° es el norte.</div>
+<div class="sim"><div class="fila"><div><label for="cod" style="display:block;font-size:.85rem;font-weight:700;margin-bottom:3px">Tu código o documento</label><input id="cod" class="inp" type="text" inputmode="numeric" placeholder="Ej.: 20231237"></div><div><button id="gen" class="bt" type="button">Generar mis ejercicios</button></div></div></div>
+<div id="ejs"></div></section>
+</div>
+
+<script>
+(function(){
+var COL=["#2d5bff","#1D9E75","#D85A30","#BA7517","#0F6E56","#993C1D"],RC="#534AB7",NM="ABCDEF";
+function $(i){return document.getElementById(i)}
+function fm(x,d){d=d==null?2:d;var n=Number(x.toFixed(d));return (n<0?"\u2212":"")+Math.abs(n).toLocaleString("es-CO",{maximumFractionDigits:d})}
+function num(s){var x=parseFloat(String(s).replace(",","."));return isNaN(x)?0:x}
+function cl(x){return Math.abs(x)<1e-9?0:x}
+function parse(s){return s.split(";").map(function(t,i){var a=t.split(",");return{m:+a[0],g:+a[1],r:+a[1]*Math.PI/180,n:a[2]||"",i:i}})}
+
+function render(sv,d,mode,op){
+ op=op||{};var W=op.W||360,H=op.H||230,PD=op.PD||38,FS=op.FS||15,P=[[0,0]],x=0,y=0,o="";
+ d.forEach(function(v){x+=v.m*Math.cos(v.r);y+=v.m*Math.sin(v.r);P.push([x,y])});
+ var Rx=x,Ry=y,pts;
+ if(mode==="c")pts=[[0,0],[P[1][0],0],P[1],[0,P[1][1]]];
+ else if(mode==="m"){pts=[[0,0],[Rx,0],[Rx,Ry]];d.forEach(function(v){pts.push([v.m*Math.cos(v.r),v.m*Math.sin(v.r)])})}
+ else pts=P;
+ var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]}),
+ x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys),
+ s=Math.min((W-2*PD)/((x1-x0)||1),(H-2*PD)/((y1-y0)||1)),
+ ox=(W-(x1-x0)*s)/2-x0*s,oy=(H+(y1-y0)*s)/2+y0*s;
+ function X(v){return ox+v*s}function Y(v){return oy-v*s}
+ function ln(a,b,c,e,k,w,da){return "<line x1='"+X(a)+"' y1='"+Y(b)+"' x2='"+X(c)+"' y2='"+Y(e)+"' stroke='"+k+"' stroke-width='"+w+"'"+(da?" stroke-dasharray='5 4'":"")+" stroke-linecap='round'/>"}
+ function hd(a,b,c,e,k){var t=Math.atan2(Y(e)-Y(b),X(c)-X(a)),px=X(c),py=Y(e),z=11;return "<polygon points='"+px+","+py+" "+(px-z*Math.cos(t-.4))+","+(py-z*Math.sin(t-.4))+" "+(px-z*Math.cos(t+.4))+","+(py-z*Math.sin(t+.4))+"' fill='"+k+"'/>"}
+ function tx(px,py,t,k,an){return "<text x='"+px+"' y='"+py+"' font-size='"+FS+"' font-weight='700' fill='"+k+"' text-anchor='"+(an||"middle")+"'>"+t+"</text>"}
+ function lab(a,b,c,e,t,k,sg){var mx=(X(a)+X(c))/2,my=(Y(b)+Y(e))/2,dx=X(c)-X(a),dy=Y(e)-Y(b),L=Math.sqrt(dx*dx+dy*dy)||1;return tx(mx+sg*14*(-dy)/L,my+sg*14*dx/L+5,t,k)}
+ function tip(a,b,t,k){var dx=X(a)-X(0),dy=Y(b)-Y(0),L=Math.sqrt(dx*dx+dy*dy)||1;return tx(X(a)+dx/L*16,Y(b)+dy/L*16+5,t,k)}
+ if(op.axes){o+="<line x1='6' y1='"+oy+"' x2='"+(W-6)+"' y2='"+oy+"' stroke='#ccc' stroke-width='1.2' stroke-dasharray='4 4'/><line x1='"+ox+"' y1='6' x2='"+ox+"' y2='"+(H-6)+"' stroke='#ccc' stroke-width='1.2' stroke-dasharray='4 4'/>"+tx(W-14,oy-6,"x","#888")+tx(ox+10,18,"y","#888")}
+ if(mode==="c"){
+  var px=P[1][0],py=P[1][1],th=d[0].r;
+  o+=ln(0,py,px,py,"#999",1.5,1)+ln(0,0,px,0,"#1D9E75",3.5)+hd(0,0,px,0,"#1D9E75")+ln(px,0,px,py,"#D85A30",3.5)+hd(px,0,px,py,"#D85A30")+ln(0,0,px,py,COL[0],3.5)+hd(0,0,px,py,COL[0]);
+  var rr=30,a2=[X(0)+rr*Math.cos(th),Y(0)-rr*Math.sin(th)],lg=((d[0].g%360)+360)%360>180?1:0;
+  if(th!==0)o+="<path d='M"+(X(0)+rr)+" "+Y(0)+" A"+rr+" "+rr+" 0 "+lg+" 0 "+a2[0]+" "+a2[1]+"' fill='none' stroke='#534AB7' stroke-width='2'/>"+tx(X(0)+rr*1.9*Math.cos(th/2),Y(0)-rr*1.9*Math.sin(th/2)+5,"θ","#534AB7");
+  o+=lab(0,0,px,py,d[0].n,COL[0],1)+tx(X(px/2),Y(0)+FS+6,d[0].n+"x","#0F6E56")+tx(X(px)+FS+8,Y(py/2)+5,d[0].n+"y","#993C1D");
+ }else if(mode==="m"){
+  d.forEach(function(v){var vx=v.m*Math.cos(v.r),vy=v.m*Math.sin(v.r),k=COL[v.i%6];o+=ln(0,0,vx,vy,k,3)+hd(0,0,vx,vy,k)+tip(vx,vy,v.n,k)});
+  if(Math.hypot(Rx,Ry)>1e-9){o+=ln(0,0,Rx,0,RC,2,1)+ln(Rx,0,Rx,Ry,RC,2,1)+ln(0,0,Rx,Ry,RC,4.5)+hd(0,0,Rx,Ry,RC)+tip(Rx,Ry,"R",RC)+tx(X(Rx/2),Y(0)+(Ry>=0?FS+6:-8),"Rx",RC)+tx(X(Rx)+(Rx>=0?FS+8:-FS-8),Y(Ry/2)+5,"Ry",RC)}
+  o+="<circle cx='"+X(0)+"' cy='"+Y(0)+"' r='4' fill='#222'/>";
+ }else{
+  d.forEach(function(v,i){var k=COL[v.i%6];o+=ln(P[i][0],P[i][1],P[i+1][0],P[i+1][1],k,3.5)+hd(P[i][0],P[i][1],P[i+1][0],P[i+1][1],k)+lab(P[i][0],P[i][1],P[i+1][0],P[i+1][1],v.n,k,1)});
+  if(Math.hypot(Rx,Ry)>1e-9){o+=ln(0,0,Rx,Ry,RC,4.5)+hd(0,0,Rx,Ry,RC)+lab(0,0,Rx,Ry,"R",RC,-1)}
+  o+="<circle cx='"+X(0)+"' cy='"+Y(0)+"' r='4' fill='#222'/>";
+ }
+ sv.setAttribute("viewBox","0 0 "+W+" "+H);sv.innerHTML=o}
+
+function mini(v,M,k){
+ var W=190,H=150,L=100*v.m/M,dx=L*Math.cos(v.r),dy=-L*Math.sin(v.r),RF=40,
+ xa=Math.min(0,dx,RF),xb=Math.max(0,dx,RF),ya=Math.min(0,dy),yb=Math.max(0,dy),
+ ox=W/2-(xa+xb)/2,oy=H/2-(ya+yb)/2,ex=ox+dx,ey=oy+dy,o="",t=Math.atan2(dy,dx),z=11,g=((v.g%360)+360)%360;
+ o+="<line x1='"+ox+"' y1='"+oy+"' x2='"+(ox+RF)+"' y2='"+oy+"' stroke='#aaa' stroke-width='1.5' stroke-dasharray='5 4'/>";
+ o+="<line x1='"+ox+"' y1='"+oy+"' x2='"+ex+"' y2='"+ey+"' stroke='"+k+"' stroke-width='3.5' stroke-linecap='round'/>";
+ o+="<polygon points='"+ex+","+ey+" "+(ex-z*Math.cos(t-.4))+","+(ey-z*Math.sin(t-.4))+" "+(ex-z*Math.cos(t+.4))+","+(ey-z*Math.sin(t+.4))+"' fill='"+k+"'/>";
+ if(g!==0){var r=24,a=g*Math.PI/180;o+="<path d='M"+(ox+r)+" "+oy+" A"+r+" "+r+" 0 "+(g>180?1:0)+" 0 "+(ox+r*Math.cos(a))+" "+(oy-r*Math.sin(a))+"' fill='none' stroke='#D85A30' stroke-width='2'/><text x='"+(ox+36*Math.cos(a/2))+"' y='"+(oy-36*Math.sin(a/2)+5)+"' font-size='14' font-weight='700' fill='#D85A30' text-anchor='middle'>θ</text>"}
+ var L2=Math.sqrt(dx*dx+dy*dy)||1;
+ o+="<text x='"+((ox+ex)/2+14*(-dy)/L2)+"' y='"+((oy+ey)/2+14*dx/L2+5)+"' font-size='15' font-weight='700' fill='"+k+"' text-anchor='middle'>"+v.n+"</text><circle cx='"+ox+"' cy='"+oy+"' r='3.5' fill='#222'/>";
+ return o}
+function sep(div){
+ var d=parse(div.getAttribute("data-v")),u=div.getAttribute("data-u")||"",M=Math.max.apply(0,d.map(function(v){return v.m}))||1,h="";
+ d.forEach(function(v,i){h+="<figure><svg viewBox='0 0 190 150' role='img' aria-label='Vector "+v.n+"'>"+mini(v,M,COL[i%6])+"</svg><figcaption><b>"+v.n+"</b> = "+v.m+" "+u+"<br>θ = "+v.g+"°</figcaption></figure>"});
+ div.innerHTML=h}
+
+Array.prototype.forEach.call(document.querySelectorAll("svg[data-v]"),function(sv){render(sv,parse(sv.getAttribute("data-v")),sv.hasAttribute("data-c")?"c":"p")});
+Array.prototype.forEach.call(document.querySelectorAll(".sep[data-v]"),sep);
+
+/* ===== SIMULADOR ===== */
+var ST={p:[[1,5,0],[1,4,90],[1,3,180],[1,2,270],[0,6,45],[0,3,315]],c:[[1,10,30],[1,15,150],[1,8,270],[0,5,60],[0,7,200]],d:[[1,50,37]]},MIN={p:4,c:3,d:1},tab="p";
+function act(){var r=[];ST[tab].forEach(function(v,i){if(i<MIN[tab]||v[0])r.push({m:Math.abs(num(v[1])),g:num(v[2]),r:num(v[2])*Math.PI/180,n:NM[i],i:i})});return r}
+function res(d){var Rx=0,Ry=0;d.forEach(function(v){Rx+=v.m*Math.cos(v.r);Ry+=v.m*Math.sin(v.r)});Rx=cl(Rx);Ry=cl(Ry);
+ var R=Math.hypot(Rx,Ry),th=(Math.atan2(Ry,Rx)*180/Math.PI+360)%360,al=Math.atan2(Math.abs(Ry),Math.abs(Rx))*180/Math.PI,q=Rx>0&&Ry>0?"I":Rx<0&&Ry>0?"II":Rx<0&&Ry<0?"III":Rx>0&&Ry<0?"IV":"sobre un eje";
+ return{Rx:Rx,Ry:Ry,R:R,th:th,al:al,q:q}}
+function rows(){
+ var h="",a=ST[tab];
+ if(tab==="d"){h="<div class='vr'><b style='color:#2d5bff'>A</b><label>Módulo<input id='m0' type='text' inputmode='decimal' value='"+a[0][1]+"'></label><label>Ángulo θ (°)<input id='g0' type='text' inputmode='decimal' value='"+a[0][2]+"'></label></div><div class='vr'><label style='width:100%'>Desliza el ángulo: <input id='gr' type='range' min='0' max='360' step='1' value='"+num(a[0][2])+"' style='width:60%;vertical-align:middle'></label></div>"}
+ else a.forEach(function(v,i){h+="<div class='vr' data-i='"+i+"'><b style='color:"+COL[i]+"'>"+NM[i]+"</b>"+(i<MIN[tab]?"<span class='req'>obligatorio</span>":"<label><input type='checkbox' class='on'"+(v[0]?" checked":"")+"> usar</label>")+"<label>Módulo<input class='m' type='text' inputmode='decimal' value='"+v[1]+"'></label><label>Ángulo (°)<input class='g' type='text' inputmode='decimal' value='"+v[2]+"'></label></div>"});
+ $("rows").innerHTML=h}
+function draw(){
+ var d=act(),u=$("un").value,rs=res(d),o=$("out"),eps=rs.R<1e-9;
+ render($("sv"),d,tab==="p"?"p":tab==="c"?"m":"c",{W:560,H:380,PD:50,FS:19,axes:true});
+ if(tab==="p"){
+  o.innerHTML="<b>Construcción:</b> "+d.map(function(v){return v.n}).join(" → ")+" (cada vector parte de la punta del anterior).<br>"+(eps?"<b>El polígono se cierra:</b> R = 0.":"<b>Resultante:</b><br>R = <b>"+fm(rs.R)+" "+u+"</b><br>θ = <b>"+fm(rs.th)+"°</b> (desde el este hacia el norte)<br><small>Comprobación con componentes:<br>Rx = "+fm(rs.Rx)+" "+u+"<br>Ry = "+fm(rs.Ry)+" "+u+"</small>")}
+ else if(tab==="c"){
+  var t="<div class='ts'><table><tr><th>Vector</th><th>Módulo</th><th>θ</th><th>x = m·cos θ</th><th>y = m·sen θ</th></tr>";
+  d.forEach(function(v){t+="<tr><td>"+v.n+"</td><td>"+fm(v.m)+" "+u+"</td><td>"+fm(v.g)+"°</td><td>"+fm(cl(v.m*Math.cos(v.r)))+"</td><td>"+fm(cl(v.m*Math.sin(v.r)))+"</td></tr>"});
+  t+="<tr><td colspan='3'><b>Suma</b></td><td><b>Rx = "+fm(rs.Rx)+"</b></td><td><b>Ry = "+fm(rs.Ry)+"</b></td></tr></table></div>";
+  o.innerHTML=t+(eps?"<b>R = 0</b>: las componentes se anulan.":"R = √(Rx² + Ry²) = √(("+fm(rs.Rx)+")² + ("+fm(rs.Ry)+")²) = <b>"+fm(rs.R)+" "+u+"</b><br>α = arctan(|Ry| / |Rx|) = <b>"+fm(rs.al)+"°</b><br>Cuadrante: <b>"+rs.q+"</b><br>θ = <b>"+fm(rs.th)+"°</b>")}
+ else{
+  var v=d[0],ax=cl(v.m*Math.cos(v.r)),ay=cl(v.m*Math.sin(v.r));
+  o.innerHTML="<b>Datos:</b><br>A = "+fm(v.m)+" "+u+"<br>θ = "+fm(v.g)+"°<br>Ax = A · cos θ = "+fm(v.m)+" · cos("+fm(v.g)+"°) = <b>"+fm(ax)+" "+u+"</b><br>Ay = A · sen θ = "+fm(v.m)+" · sen("+fm(v.g)+"°) = <b>"+fm(ay)+" "+u+"</b><br>Cuadrante <b>"+rs.q+"</b>: Ax "+(ax>0?"positiva":ax<0?"negativa":"nula")+" y Ay "+(ay>0?"positiva":ay<0?"negativa":"nula")+".<br><small>Comprobación: √(Ax² + Ay²) = "+fm(Math.hypot(ax,ay))+" "+u+" = A</small>"}}
+function onIn(e){
+ var t=e.target,r=t.closest?t.closest(".vr"):null;
+ if(tab==="d"){if(t.id==="m0")ST.d[0][1]=t.value;else if(t.id==="g0"){ST.d[0][2]=t.value;$("gr").value=num(t.value)}else if(t.id==="gr"){ST.d[0][2]=t.value;$("g0").value=t.value}}
+ else if(r){var i=+r.getAttribute("data-i"),a=ST[tab][i];if(!a)return;if(t.classList.contains("on"))a[0]=t.checked?1:0;else if(t.classList.contains("m"))a[1]=t.value;else if(t.classList.contains("g"))a[2]=t.value}
+ draw()}
+$("rows").addEventListener("input",onIn);$("rows").addEventListener("change",onIn);$("un").addEventListener("change",draw);
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.addEventListener("click",function(){
+ tab=b.getAttribute("data-t");Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(x){x.classList.toggle("on",x===b)});rows();draw()})});
+
+/* ===== EJERCICIOS PERSONALIZADOS ===== */
+function cs(g){return Math.cos(g*Math.PI/180)}function sn(g){return Math.sin(g*Math.PI/180)}
+function BL(x){return "<div class='f'>"+x+"</div>"}function GR(x){return "<div class='r'>"+x+"</div>"}
+function ang(x,y){return (Math.atan2(y,x)*180/Math.PI+360)%360}
+function ejercicios(n){
+ var POOL=[["Una masa de 45 kg","escalar","masa"],["Un tiempo de 30 minutos","escalar","tiempo"],["Una temperatura de 25 °C","escalar","temperatura"],["Una fuerza de 20 N hacia el este","vectorial","fuerza"],["Una velocidad de 15 m/s hacia el norte","vectorial","velocidad"],["Un volumen de 2 L","escalar","volumen"],["Un desplazamiento de 8 m hacia arriba","vectorial","desplazamiento"],["Una rapidez de 90 km/h","escalar","rapidez"],["Un peso de 600 N hacia abajo","vectorial","peso (una fuerza)"],["Una distancia de 5 km","escalar","distancia"],["Una aceleración de 3 m/s² hacia el oeste","vectorial","aceleración"],["Una energía de 100 J","escalar","energía"]],
+ k=n%12,L=[0,5,10,3,8,1].map(function(i){return POOL[(k+i)%12]}),
+ a2=5+n%11,b2=2+n%7,
+ L3=200+(n%4)*50,t3=60+n%30,
+ a4=3+n%5,b4=2+n%6,
+ f1=10+n%11,f2=8+n%9,f3=6+n%7,
+ a6=8+n%7,b6=6+n%5,c6=3+n%6,d6=2+n%4,
+ F7=40+n%41,t7=20+n%61,
+ A8=12+n%9,B8=10+n%7,C8=8+n%6,
+ sol=[];
+ /* 1 */
+ sol.push(["Escalar o vectorial","Clasifica cada magnitud como <b>escalar</b> o <b>vectorial</b> y escribe qué magnitud es:<br>"+L.map(function(p){return "• "+p[0]}).join("<br>"),
+  ["Elige una pareja como distancia – desplazamiento y explica la diferencia con un ejemplo de tu vida diaria.","¿Por qué la temperatura no es un vector, aunque la midas en un lugar y en un momento determinados?"],
+  GR(L.map(function(p){return p[0]+" → <b>"+p[1]+"</b> ("+p[2]+")"}).join("<br>"))+"<p>Análisis: una magnitud es vectorial solo si necesita dirección y sentido para quedar completa. La temperatura queda completa con el número y la unidad.</p>"]);
+ /* 2 */
+ var d2=a2-b2;
+ sol.push(["Distancia y desplazamiento","Un estudiante camina <b>"+a2+" m</b> hacia el este y luego <b>"+b2+" m</b> hacia el oeste. Calcula la distancia recorrida y el desplazamiento (este = sentido positivo).",
+  ["¿En qué caso la distancia y el módulo del desplazamiento son iguales?","Si el estudiante regresara al punto de partida, ¿cuánto valdrían la distancia y el desplazamiento?"],
+  BL("<b>Fórmulas:</b><br>distancia = suma de todos los tramos<br>desplazamiento = posición final − posición inicial")+GR("<b>Reemplazo:</b><br>distancia = "+a2+" + "+b2+" = <b>"+(a2+b2)+" m</b><br>posición final = "+a2+" − "+b2+" = "+d2+" m<br>desplazamiento = "+d2+" − 0 = <b>"+fm(d2,0)+" m</b>"+(d2>0?" (hacia el este)":d2<0?" (hacia el oeste)":""))+"<p>Análisis: son iguales cuando el movimiento es en línea recta y sin devolverse. Si regresa al inicio, el desplazamiento vale 0, pero la distancia sigue siendo la suma de los tramos.</p>"]);
+ /* 3 */
+ sol.push(["Rapidez media y velocidad media","Un atleta da <b>2 vueltas completas</b> a una pista de <b>"+L3+" m</b> y tarda <b>"+t3+" s</b>. Calcula su rapidez media y su velocidad media.",
+  ["¿Por qué la velocidad media es cero si el atleta se estuvo moviendo todo el tiempo?","En una competencia, ¿qué magnitud usarías para saber quién corrió más rápido: la rapidez o la velocidad media? Justifica."],
+  BL("<b>Fórmulas:</b><br>rapidez media = distancia / tiempo<br>velocidad media = desplazamiento / tiempo")+GR("<b>Reemplazo:</b><br>distancia = 2 · "+L3+" = "+(2*L3)+" m<br>rapidez media = "+(2*L3)+" / "+t3+" ≈ <b>"+fm(2*L3/t3)+" m/s</b><br>desplazamiento = 0 (termina donde empezó)<br>velocidad media = 0 / "+t3+" = <b>0 m/s</b>")+"<p>Análisis: la velocidad media depende solo del punto inicial y final. Para comparar quién corre más rápido conviene la rapidez media.</p>"]);
+ /* 4 */
+ var R4=Math.hypot(a4,b4),th4=Math.atan2(b4,a4)*180/Math.PI;
+ sol.push(["Polígono con dos desplazamientos","Un excursionista camina <b>"+a4+" km</b> hacia el este y luego <b>"+b4+" km</b> hacia el norte. Dibuja primero cada vector por separado y luego aplica el <b>método del polígono</b> (escala 1 cm = 1 km). Mide R y su ángulo, y compáralos con el cálculo.",
+  ["¿Por qué el módulo de R es menor que "+a4+" + "+b4+"?","Si el segundo tramo fuera hacia el oeste en lugar del norte, ¿cuál sería la resultante?"],
+  GR("<b>Escala:</b> A mide "+a4+" cm (0°) y B mide "+b4+" cm (90°).<br><b>Construcción:</b> A desde el origen y B desde la punta de A; R va del origen a la punta de B.<br><b>Medición esperada:</b> R ≈ "+fm(R4,1)+" cm → "+fm(R4)+" km, con θ ≈ "+fm(th4,0)+"°")+BL("<b>Comprobación:</b><br>R = √(A² + B²)<br>θ = arctan(B / A)")+GR("R = √("+a4+"² + "+b4+"²) = √"+(a4*a4+b4*b4)+" ≈ <b>"+fm(R4)+" km</b><br>θ = arctan("+b4+" / "+a4+") ≈ <b>"+fm(th4)+"°</b>")+"<p>Análisis: los vectores no apuntan en el mismo sentido, por eso R es menor que la suma de los módulos. Si el segundo tramo fuera hacia el oeste, los vectores serían opuestos y R sería de |"+a4+" − "+b4+"| = "+Math.abs(a4-b4)+" km "+(a4>b4?"hacia el este":a4<b4?"hacia el oeste":"(nulo)")+".</p>"]);
+ /* 5 */
+ var Rx5=f1-f3,Ry5=f2,R5=Math.hypot(Rx5,Ry5),th5=ang(Rx5,Ry5);
+ sol.push(["Polígono con tres fuerzas","Sobre un punto actúan tres fuerzas: <b>F1 = "+f1+" N</b> hacia el este (0°), <b>F2 = "+f2+" N</b> hacia el norte (90°) y <b>F3 = "+f3+" N</b> hacia el oeste (180°). Dibuja cada vector por separado y luego usa el método del polígono (escala 1 cm = 2 N) para hallar la resultante. Comprueba con componentes.",
+  ["¿Cambia la resultante si dibujas los vectores en otro orden? Compruébalo.","¿Cuánto debería valer F3 para que la resultante apunte exactamente hacia el norte?"],
+  GR("<b>Escala:</b> F1 mide "+fm(f1/2,1)+" cm, F2 mide "+fm(f2/2,1)+" cm y F3 mide "+fm(f3/2,1)+" cm.<br><b>Medición esperada:</b> R ≈ "+fm(R5/2,1)+" cm → "+fm(R5)+" N, con θ ≈ "+fm(th5,0)+"°")+BL("<b>Comprobación con componentes:</b><br>Rx = F1 + 0 − F3<br>Ry = 0 + F2 + 0<br>R = √(Rx² + Ry²)")+GR("Rx = "+f1+" − "+f3+" = "+Rx5+" N<br>Ry = "+f2+" N<br>R = √(("+Rx5+")² + "+f2+"²) ≈ <b>"+fm(R5)+" N</b><br>θ = <b>"+fm(th5)+"°</b>")+"<p>Análisis: el orden no cambia la resultante. Para que apunte al norte, Rx debe ser 0, es decir, F3 = F1 = "+f1+" N.</p>"]);
+ /* 6 */
+ var Rx6=a6-c6,Ry6=b6-d6,R6=Math.hypot(Rx6,Ry6),th6=ang(Rx6,Ry6),tot6=a6+b6+c6+d6;
+ sol.push(["Polígono con cuatro vectores","Un robot se mueve <b>"+a6+" m</b> al este, <b>"+b6+" m</b> al norte, <b>"+c6+" m</b> al oeste y <b>"+d6+" m</b> al sur. Dibuja cada vector por separado, luego el polígono (escala 1 cm = 2 m) y halla su desplazamiento resultante.",
+  ["¿Cuánto más recorrió el robot (distancia) que el módulo de su desplazamiento?","Para volver al punto de partida, ¿qué vector (módulo, dirección y sentido) debería recorrer?"],
+  GR("<b>Escala:</b> mide "+fm(a6/2,1)+" cm (0°), "+fm(b6/2,1)+" cm (90°), "+fm(c6/2,1)+" cm (180°) y "+fm(d6/2,1)+" cm (270°).<br><b>Medición esperada:</b> R ≈ "+fm(R6/2,1)+" cm → "+fm(R6)+" m, con θ ≈ "+fm(th6,0)+"°")+BL("<b>Comprobación con componentes:</b><br>Rx = "+"A − C<br>Ry = B − D<br>R = √(Rx² + Ry²)")+GR("Rx = "+a6+" − "+c6+" = "+Rx6+" m<br>Ry = "+b6+" − "+d6+" = "+Ry6+" m<br>R = √("+Rx6+"² + "+Ry6+"²) ≈ <b>"+fm(R6)+" m</b><br>θ = <b>"+fm(th6)+"°</b>")+"<p>Análisis: distancia recorrida = "+tot6+" m, es decir, "+fm(tot6-R6)+" m más que |R|. Para regresar debe recorrer un vector de "+fm(R6)+" m con dirección "+fm((th6+180)%360)+"° (sentido opuesto a R).</p>"]);
+ /* 7 */
+ var Fx7=F7*cs(t7),Fy7=F7*sn(t7);
+ sol.push(["Descomponer una fuerza","Una fuerza de <b>"+F7+" N</b> forma un ángulo de <b>"+t7+"°</b> con la horizontal. Calcula sus componentes Fx y Fy.",
+  ["Si el ángulo aumenta, ¿qué ocurre con Fx y con Fy? ¿Por qué?","¿Para qué ángulo Fx y Fy son iguales? ¿Cuánto valen entonces?"],
+  BL("<b>Fórmulas:</b><br>Fx = F · cos θ<br>Fy = F · sen θ")+GR("<b>Reemplazo:</b><br>Fx = "+F7+" · cos "+t7+"° = "+F7+" · "+fm(cs(t7),3)+" ≈ <b>"+fm(Fx7)+" N</b><br>Fy = "+F7+" · sen "+t7+"° = "+F7+" · "+fm(sn(t7),3)+" ≈ <b>"+fm(Fy7)+" N</b>")+"<p>Análisis: al aumentar θ, cos θ disminuye (Fx baja) y sen θ aumenta (Fy sube). Son iguales a 45°, donde cada una vale F · 0,707 ≈ "+fm(F7*Math.SQRT1_2)+" N.</p>"]);
+ /* 8 */
+ var V=[[A8,20,"A"],[B8,110,"B"],[C8,250,"C"]],dd=V.map(function(v){return{m:v[0],r:v[1]*Math.PI/180}}),rs=res(dd),
+ tb="<div class='ts'><table><tr><th>Vector</th><th>Módulo</th><th>θ</th><th>x = m·cos θ</th><th>y = m·sen θ</th></tr>"+V.map(function(v){return "<tr><td>"+v[2]+"</td><td>"+v[0]+" m</td><td>"+v[1]+"°</td><td>"+fm(v[0]*cs(v[1]))+"</td><td>"+fm(v[0]*sn(v[1]))+"</td></tr>"}).join("")+"</table></div>";
+ sol.push(["Suma de tres vectores por componentes","Se suman tres desplazamientos: <b>A = "+A8+" m a 20°</b>, <b>B = "+B8+" m a 110°</b> y <b>C = "+C8+" m a 250°</b>. Halla la resultante (módulo, ángulo y cuadrante) con el método de componentes.",
+  ["Compara el módulo de R con la suma de los módulos de A, B y C: ¿qué observas y por qué?","Si le sumas a R el vector opuesto a R, ¿qué obtienes?"],
+  BL("<b>Fórmulas:</b><br>Rx = Ax + Bx + Cx<br>Ry = Ay + By + Cy<br>R = √(Rx² + Ry²)<br>α = arctan(|Ry| / |Rx|)")+tb+GR("<b>Suma:</b><br>Rx = "+fm(rs.Rx)+" m<br>Ry = "+fm(rs.Ry)+" m<br><b>Módulo:</b><br>R = √(("+fm(rs.Rx)+")² + ("+fm(rs.Ry)+")²) ≈ <b>"+fm(rs.R)+" m</b><br><b>Ángulo:</b><br>α = arctan("+fm(Math.abs(rs.Ry))+" / "+fm(Math.abs(rs.Rx))+") ≈ "+fm(rs.al)+"°<br>Cuadrante: "+rs.q+"<br>θ = <b>"+fm(rs.th)+"°</b>")+"<p>Análisis: R ("+fm(rs.R)+" m) es menor que "+(A8+B8+C8)+" m porque los vectores apuntan en direcciones distintas. Al sumar el vector opuesto a R se obtiene el vector nulo (0).</p>"]);
+ return sol}
+function dibuja(){
+ var d=$("cod").value.replace(/\D/g,""),o=$("ejs");
+ if(!d){o.innerHTML="<p><i>Escribe al menos un dígito de tu código o documento.</i></p>";return}
+ var n=parseInt(d.slice(-2),10),h="<div class='nota'>Tu número base: <b>"+n+"</b>. Resuelve en tu cuaderno, responde las preguntas de análisis y luego comprueba con la solución.</div>";
+ ejercicios(n).forEach(function(e,i){
+  h+="<div class='ej'><h3>Ejercicio "+(i+1)+". "+e[0]+"</h3><p>"+e[1]+"</p><div class='an'><b>Preguntas de análisis</b><ol><li>"+e[2].join("</li><li>")+"</li></ol></div><details><summary>Ver solución</summary>"+e[3]+"</details></div>"});
+ o.innerHTML=h}
+$("gen").addEventListener("click",dibuja);
+$("cod").addEventListener("keydown",function(e){if(e.key==="Enter")dibuja()});
+rows();draw();
+})();
+</script>
+</body>
+</html>
