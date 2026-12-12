@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lanzamiento vertical y caída libre</title>
+</head>
+<body style="margin:0; overflow:hidden; background:transparent;">
+
+<!-- ===== INICIO DE LA ANIMACIÓN (copiar desde aquí) ===== -->
+<div class="cl-contenedor" style="width:100%;margin:0;">
+  <canvas id="cl-canvas" style="width:100%;height:auto;display:block;" aria-label="Animación de lanzamiento vertical y caída libre"></canvas>
+</div>
+<script>
+(function () {
+  // ---------------- AJUSTES ----------------
+  var SEGUNDOS_POR_ESCENA = 5;      // tiempo de cada ejemplo
+  var SEGUNDOS_FUNDIDO = 1.2;       // duración de la aparición y desaparición
+  var MOSTRAR_NOMBRES = true;       // nombre de cada ejemplo debajo del dibujo
+  var COLOR_TEXTO = '#4a4a4a';      // cámbialo si tu fondo es oscuro (p. ej. '#e0e0e0')
+  var MOSTRAR_VELOCIDAD = true;     // dibuja el vector velocidad de cada objeto
+  var ESCALA_VELOCIDAD = 0.3;       // largo de la flecha por cada unidad de velocidad
+  var COLOR_VELOCIDAD = '#d62828';
+  // -----------------------------------------
+
+  var cv = document.getElementById('cl-canvas');
+  var ctx = cv.getContext('2d');
+  var W = 640, H = 490, TAU = Math.PI * 2;
+  var G = 250;   // gravedad en píxeles/s² (todas las caídas usan la misma aceleración)
+
+  function ajustar() {
+    var r = window.devicePixelRatio || 1, ancho = cv.clientWidth || W;
+    cv.width = ancho * r; cv.height = ancho * (H / W) * r;
+  }
+  ajustar();
+  window.addEventListener('resize', ajustar);
+
+  function limitar(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function suave(x) { x = limitar(x, 0, 1); return x * x * (3 - 2 * x); }
+  function mezclaP(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+  function lienzo(a, h) { var c = document.createElement('canvas'); c.width = a; c.height = h; return c; }
+  function aleatorio(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function oscurecer(hex, k) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgb(' + Math.round(((n >> 16) & 255) * k) + ',' + Math.round(((n >> 8) & 255) * k) + ',' + Math.round((n & 255) * k) + ')';
+  }
+
+  // Dibuja en un lienzo aparte (para los fondos, que se pintan una sola vez)
+  function enLienzo(fn) {
+    var c = lienzo(W * 2, H * 2), principal = ctx;
+    ctx = c.getContext('2d'); ctx.scale(2, 2);
+    fn(aleatorio(777));
+    ctx = principal;
+    return c;
+  }
+
+  // ================= ELEMENTOS DE ESCENARIO =================
+  function arbol(x, base, tam, rnd) {
+    var tg = ctx.createLinearGradient(x - 6 * tam, 0, x + 6 * tam, 0);
+    tg.addColorStop(0, '#3e2a18'); tg.addColorStop(0.4, '#7a5534'); tg.addColorStop(1, '#2c1d10');
+    ctx.fillStyle = tg;
+    ctx.beginPath(); ctx.moveTo(x - 7 * tam, base); ctx.lineTo(x - 3 * tam, base - 60 * tam); ctx.lineTo(x + 3 * tam, base - 60 * tam); ctx.lineTo(x + 7 * tam, base); ctx.fill();
+    for (var i = 0; i < 28; i++) {
+      var a = rnd() * TAU, d = Math.sqrt(rnd());
+      var cx = x + Math.cos(a) * d * 40 * tam, cy = base - 86 * tam + Math.sin(a) * d * 36 * tam;
+      var r = (10 + rnd() * 13) * tam, l = (cy > base - 86 * tam + 10 * tam) ? 0.75 : 1;
+      var g = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.4, r * 0.1, cx, cy, r);
+      g.addColorStop(0, 'rgb(' + Math.round(130 * l) + ',' + Math.round(182 * l) + ',' + Math.round(80 * l) + ')');
+      g.addColorStop(0.6, 'rgb(' + Math.round(62 * l) + ',' + Math.round(118 * l) + ',' + Math.round(44 * l) + ')');
+      g.addColorStop(1, 'rgb(' + Math.round(30 * l) + ',' + Math.round(68 * l) + ',' + Math.round(24 * l) + ')');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    }
+    for (var j = 0; j < 170; j++) {
+      var a2 = rnd() * TAU, d2 = Math.sqrt(rnd());
+      ctx.fillStyle = rnd() < 0.5 ? 'rgba(170,215,110,0.5)' : 'rgba(20,50,15,0.35)';
+      ctx.beginPath(); ctx.arc(x + Math.cos(a2) * d2 * 46 * tam, base - 86 * tam + Math.sin(a2) * d2 * 40 * tam, 1.4 * tam, 0, TAU); ctx.fill();
+    }
+  }
+  function seto(y, rnd) {
+    for (var s = -10; s < W + 20; s += 9) {
+      var hs = 14 + rnd() * 6;
+      var gs = ctx.createRadialGradient(s - 2, y - hs, 1, s, y - hs / 2, hs);
+      gs.addColorStop(0, '#5f9a3e'); gs.addColorStop(1, '#244a1a');
+      ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(s, y + 4 - hs / 2, hs * 0.75, 0, TAU); ctx.fill();
+    }
+  }
+  function cesped(y0, y1, rnd, desvanecer) {
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, '#4e8a32'); g.addColorStop(0.6, '#68a243');
+    g.addColorStop(1, desvanecer ? 'rgba(104,162,67,0)' : '#5c9a3a');
+    ctx.fillStyle = g; ctx.fillRect(0, y0, W, y1 - y0);
+    var n = (y1 - y0) * 70;
+    for (var b = 0; b < n; b++) {
+      var bx = rnd() * W, by = y0 + 2 + rnd() * (y1 - y0 - 2);
+      var al = desvanecer ? Math.max(0, 1 - (by - y0) / (y1 - y0)) : 1;
+      ctx.strokeStyle = rnd() < 0.5 ? 'rgba(160,210,95,' + 0.55 * al + ')' : 'rgba(30,70,20,' + 0.45 * al + ')';
+      ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + (rnd() - 0.5) * 2.5, by - 3 - rnd() * 5); ctx.stroke();
+    }
+  }
+  function grano(x, y, a, h, n, rnd, claro, oscuro) {
+    for (var i = 0; i < n; i++) {
+      ctx.fillStyle = rnd() < 0.5 ? claro : oscuro;
+      ctx.fillRect(x + rnd() * a, y + rnd() * h, 1, 1);
+    }
+  }
+  function ladrillos(x, y, a, h, rnd, base) {
+    ctx.fillStyle = '#b9a99a'; ctx.fillRect(x, y, a, h);
+    var bh = 9, bw = 24;
+    for (var fy = 0, f = 0; fy < h; fy += bh, f++) {
+      for (var fx = -(f % 2) * bw / 2; fx < a; fx += bw) {
+        var k = 0.82 + rnd() * 0.3;
+        ctx.fillStyle = 'rgb(' + Math.round(base[0] * k) + ',' + Math.round(base[1] * k) + ',' + Math.round(base[2] * k) + ')';
+        var x0 = Math.max(x, x + fx + 1), x1 = Math.min(x + a, x + fx + bw - 1);
+        if (x1 > x0) ctx.fillRect(x0, y + fy + 1, x1 - x0, Math.min(bh - 2, h - fy - 1));
+      }
+    }
+    grano(x, y, a, h, a * h / 6, rnd, 'rgba(255,230,210,0.25)', 'rgba(40,15,5,0.25)');
+  }
+  function ventana(x, y, a, h, luz) {
+    ctx.fillStyle = '#e8e2d8'; ctx.fillRect(x - 4, y - 4, a + 8, h + 8);
+    var g = ctx.createLinearGradient(x, y, x + a, y + h);
+    g.addColorStop(0, luz ? '#8fb3c9' : '#6f93aa'); g.addColorStop(0.5, '#3c5568'); g.addColorStop(1, '#22323e');
+    ctx.fillStyle = g; ctx.fillRect(x, y, a, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.beginPath(); ctx.moveTo(x, y + h * 0.6); ctx.lineTo(x + a * 0.5, y); ctx.lineTo(x + a * 0.7, y); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e8e2d8'; ctx.fillRect(x + a / 2 - 1.5, y, 3, h); ctx.fillRect(x, y + h / 2 - 1.5, a, 3);
+    ctx.fillStyle = '#d0c8bc'; ctx.fillRect(x - 7, y + h + 4, a + 14, 5);
+    ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(x - 7, y + h + 9, a + 14, 2);
+  }
+
+  // ================= PERSONAS =================
+  function ik(p, q, l1, l2, lado) {
+    var dx = q[0] - p[0], dy = q[1] - p[1], d = Math.min(Math.hypot(dx, dy), l1 + l2 - 0.01);
+    d = Math.max(d, Math.abs(l1 - l2) + 0.01);
+    var base = Math.atan2(dy, dx);
+    var a = Math.acos(limitar((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
+    var ang = base + lado * a;
+    var m = [p[0] + Math.cos(ang) * l1, p[1] + Math.sin(ang) * l1];
+    var ex = q[0] - m[0], ey = q[1] - m[1], el = Math.hypot(ex, ey) || 1;
+    return [m, [m[0] + ex / el * l2, m[1] + ey / el * l2]];
+  }
+  function miembro(a, b, ancho, color) {
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = color; ctx.lineWidth = ancho;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = ancho * 0.35;
+    ctx.beginPath(); ctx.moveTo(a[0] - ancho * 0.2, a[1] - ancho * 0.15); ctx.lineTo(b[0] - ancho * 0.2, b[1] - ancho * 0.15); ctx.stroke();
+  }
+  function cabeza(x, y, r, piel, pelo, mirada, largo) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(limitar(mirada, -1.4, 1.2) * 0.35);
+    if (largo) {
+      ctx.fillStyle = pelo;
+      ctx.beginPath(); ctx.moveTo(-r * 0.9, -r * 0.3); ctx.quadraticCurveTo(-r * 1.4, r * 1.2, -r * 0.6, r * 1.6); ctx.lineTo(0, r * 0.4); ctx.closePath(); ctx.fill();
+    }
+    var g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.2, 0, 0, r);
+    g.addColorStop(0, piel); g.addColorStop(1, oscurecer(piel, 0.75));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    // nariz
+    ctx.fillStyle = oscurecer(piel, 0.9);
+    ctx.beginPath(); ctx.moveTo(r * 0.92, -r * 0.1); ctx.lineTo(r * 1.15, r * 0.18); ctx.lineTo(r * 0.9, r * 0.25); ctx.fill();
+    ctx.fillStyle = pelo;
+    ctx.beginPath(); ctx.arc(-r * 0.15, -r * 0.15, r * 1.03, Math.PI * 0.95, Math.PI * 2.02); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(-r * 0.55, r * 0.05, r * 0.52, 0, TAU); ctx.fill();
+    ctx.fillStyle = oscurecer(piel, 0.85); ctx.beginPath(); ctx.ellipse(-r * 0.1, r * 0.12, r * 0.2, r * 0.28, 0, 0, TAU); ctx.fill();
+    var ox = Math.cos(mirada) * r * 0.18, oy = Math.sin(mirada) * r * 0.22;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(r * 0.55, -r * 0.08, r * 0.18, r * 0.14, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(r * 0.58 + ox * 0.5, -r * 0.08 + oy * 0.5, r * 0.09, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function torso(cadera, hombro, ancho, color) {
+    var ang = Math.atan2(hombro[1] - cadera[1], hombro[0] - cadera[0]);
+    var l = Math.hypot(hombro[0] - cadera[0], hombro[1] - cadera[1]);
+    ctx.save(); ctx.translate(cadera[0], cadera[1]); ctx.rotate(ang);
+    var g = ctx.createLinearGradient(0, -ancho / 2, 0, ancho / 2);
+    g.addColorStop(0, color); g.addColorStop(0.35, color); g.addColorStop(1, oscurecer(color, 0.6));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-2, -ancho * 0.45); ctx.lineTo(l, -ancho * 0.5); ctx.quadraticCurveTo(l + ancho * 0.35, 0, l, ancho * 0.5);
+    ctx.lineTo(-2, ancho * 0.45); ctx.quadraticCurveTo(-ancho * 0.3, 0, -2, -ancho * 0.45); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(l * 0.15, -ancho * 0.48, 1, ancho * 0.96);
+    ctx.restore();
+  }
+  function zapato(p, color, tam) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(p[0] - tam * 0.35, p[1] - tam * 0.45); ctx.lineTo(p[0] + tam * 0.6, p[1] - tam * 0.25);
+    ctx.quadraticCurveTo(p[0] + tam * 0.95, p[1] - tam * 0.1, p[0] + tam * 0.85, p[1] + tam * 0.05);
+    ctx.lineTo(p[0] - tam * 0.35, p[1] + tam * 0.05); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(p[0] - tam * 0.35, p[1] - tam * 0.08, tam * 1.2, tam * 0.12);
+  }
+  function sombraSuelo(x, y, rx, alfa) {
+    ctx.save(); ctx.filter = 'blur(3px)';
+    ctx.fillStyle = 'rgba(0,0,0,' + (alfa || 0.35) + ')';
+    ctx.beginPath(); ctx.ellipse(x, y, rx, 4, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  // Persona de pie (mirando a la derecha). o.manos = [lejana, cercana]
+  function persona(o) {
+    var e = o.esc || 1, R = o.ropa;
+    var cadera = o.cadera || [o.x, o.suelo - 50 * e];
+    var inc = o.inclina || 0;
+    var hombro = [cadera[0] + Math.sin(inc) * 34 * e, cadera[1] - Math.cos(inc) * 34 * e];
+    var pies = o.pies || [[o.x - 6 * e, o.suelo], [o.x + 7 * e, o.suelo]];
+    function pierna(p, k) {
+      var r = ik(cadera, p, 25 * e, 25 * e, -1);
+      miembro(cadera, r[0], 10 * e, oscurecer(R.pantalon, k));
+      miembro(r[0], r[1], 8.5 * e, oscurecer(R.pantalon, k));
+      zapato(r[1], oscurecer(R.zapato, k), 11 * e);
+    }
+    function brazo(hm, mano, k) {
+      var r = ik(hm, mano, 16 * e, 15 * e, 1);
+      miembro(hm, r[0], 7.5 * e, oscurecer(R.camisa, k));
+      miembro(r[0], r[1], 6 * e, oscurecer(R.manga ? R.camisa : R.piel, k));
+      ctx.fillStyle = oscurecer(R.piel, k); ctx.beginPath(); ctx.arc(r[1][0], r[1][1], 3.6 * e, 0, TAU); ctx.fill();
+      return r[1];
+    }
+    if (!o.sinSombra) sombraSuelo(o.x + 3, o.suelo + 1, 22 * e, 0.35);
+    var hombroL = [hombro[0] - 2 * e, hombro[1] + 2 * e];
+    var manoL = brazo(hombroL, o.manos[0], 0.75);
+    if (!o.sinPiernas) { pierna(pies[0], 0.75); pierna(pies[1], 1); }
+    torso(cadera, hombro, 19 * e, R.camisa);
+    cabeza(hombro[0] + 4 * e, hombro[1] - 14 * e, 10 * e, R.piel, R.pelo, o.mirada || 0, R.largo);
+    var manoC = brazo(hombro, o.manos[1], 1);
+    return { manoCerca: manoC, manoLejos: manoL, hombro: hombro, cadera: cadera };
+  }
+
+  // ================= OBJETOS =================
+  function manzana(x, y, giro) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(giro);
+    var g = ctx.createRadialGradient(-3, -3, 1, 0, 0, 9);
+    g.addColorStop(0, '#ff8a7a'); g.addColorStop(0.35, '#d8222a'); g.addColorStop(1, '#6e0a10');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, -6);
+    ctx.bezierCurveTo(5, -10, 10, -5, 9, 1); ctx.bezierCurveTo(8, 7, 3, 9, 0, 8);
+    ctx.bezierCurveTo(-3, 9, -8, 7, -9, 1); ctx.bezierCurveTo(-10, -5, -5, -10, 0, -6); ctx.fill();
+    ctx.fillStyle = 'rgba(255,230,120,0.35)'; ctx.beginPath(); ctx.ellipse(4, 3, 3, 4, 0.3, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.ellipse(-4, -3, 1.6, 2.4, -0.5, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#4a2a10'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(1, -10, 2.5, -12); ctx.stroke();
+    ctx.fillStyle = '#4c9a2e';
+    ctx.beginPath(); ctx.moveTo(1.5, -10); ctx.quadraticCurveTo(6, -14, 9, -10); ctx.quadraticCurveTo(5, -8, 1.5, -10); ctx.fill();
+    ctx.restore();
+  }
+  function balon(x, y, r, giro) {
+    ctx.save(); ctx.translate(x, y);
+    var g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
+    g.addColorStop(0, '#ffb070'); g.addColorStop(0.45, '#e06a1c'); g.addColorStop(1, '#7a320a');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip();
+    ctx.rotate(giro);
+    ctx.strokeStyle = '#2a1206'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-r * 1.05, 0, r * 0.55, r, 0, -1.3, 1.3); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(r * 1.05, 0, r * 0.55, r, 0, Math.PI - 1.3, Math.PI + 1.3); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    for (var i = 0; i < 30; i++) { var a = i * 2.4, d = (i % 7) / 7 * r * 0.9; ctx.fillRect(Math.cos(a) * d, Math.sin(a) * d, 0.8, 0.8); }
+    ctx.restore();
+  }
+  function piedra(x, y, giro) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(giro);
+    var g = ctx.createRadialGradient(-2, -2, 0.5, 0, 0, 8);
+    g.addColorStop(0, '#c4c0b8'); g.addColorStop(0.6, '#7a766e'); g.addColorStop(1, '#3e3b36');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(-7, -2); ctx.lineTo(-4, -6); ctx.lineTo(3, -6.5); ctx.lineTo(7.5, -2); ctx.lineTo(6, 4.5); ctx.lineTo(-1, 6); ctx.lineTo(-6.5, 3.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-2, 1, 1, 1); ctx.fillRect(2, -2, 1, 1); ctx.fillRect(-4, -1, 1, 1);
+    ctx.restore();
+  }
+  function llaves(x, y, giro) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(giro);
+    ctx.strokeStyle = '#c9ced4'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.stroke();
+    function llave(ang, color, largo) {
+      ctx.save(); ctx.rotate(ang); ctx.translate(0, 4.5);
+      var g = ctx.createLinearGradient(-3, 0, 3, 0);
+      g.addColorStop(0, oscurecer(color, 0.6)); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, oscurecer(color, 0.6));
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 3.5, 3.6, 0, TAU); ctx.fill();
+      ctx.fillStyle = g; ctx.fillRect(-1.2, 6, 2.4, largo);
+      ctx.fillStyle = color;
+      ctx.fillRect(1.2, 6 + largo * 0.45, 1.6, 1.6); ctx.fillRect(1.2, 6 + largo * 0.7, 2, 1.4); ctx.fillRect(1.2, 6 + largo - 2, 1.4, 2);
+      ctx.restore();
+    }
+    llave(0.3, '#c9a24a', 10);
+    llave(-0.5, '#b9bec4', 12);
+    // llavero de cuero
+    ctx.fillStyle = '#6a3a1c'; ctx.save(); ctx.rotate(2.6); ctx.fillRect(-2.5, 4, 5, 9); ctx.restore();
+    ctx.restore();
+  }
+  function gotasYOndas(x, yAgua, tImpacto, t) {
+    var dt = t - tImpacto;
+    if (dt < 0) return;
+    var rnd = aleatorio(99);
+    for (var i = 0; i < 18; i++) {
+      var vx = (rnd() - 0.5) * 120, vy = -90 - rnd() * 140;
+      var gx = x + vx * dt, gy = yAgua + vy * dt + 0.5 * G * 1.6 * dt * dt;
+      if (gy > yAgua + 2) continue;
+      ctx.fillStyle = 'rgba(220,240,250,' + Math.max(0, 0.9 - dt) + ')';
+      ctx.beginPath(); ctx.arc(gx, gy, 1.4 + rnd() * 1.6, 0, TAU); ctx.fill();
+    }
+    // columna de agua
+    if (dt < 0.45) {
+      var hcol = Math.sin(dt / 0.45 * Math.PI) * 26;
+      var gc = ctx.createLinearGradient(0, yAgua - hcol, 0, yAgua);
+      gc.addColorStop(0, 'rgba(230,245,255,0.2)'); gc.addColorStop(1, 'rgba(230,245,255,0.8)');
+      ctx.fillStyle = gc;
+      ctx.beginPath(); ctx.moveTo(x - 8, yAgua); ctx.quadraticCurveTo(x - 3, yAgua - hcol, x, yAgua - hcol); ctx.quadraticCurveTo(x + 3, yAgua - hcol, x + 8, yAgua); ctx.fill();
+    }
+    for (var k = 0; k < 3; k++) {
+      var d2 = dt - k * 0.25;
+      if (d2 <= 0) continue;
+      var rr = 8 + d2 * 60;
+      ctx.strokeStyle = 'rgba(235,248,255,' + Math.max(0, 0.7 - d2 * 0.45) + ')'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(x, yAgua + 2, rr, rr * 0.22, 0, 0, TAU); ctx.stroke();
+    }
+  }
+
+  // ================= VECTOR VELOCIDAD =================
+  function flecha(x1, y1, x2, y2, color, ancho) {
+    var dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy);
+    if (l < 3) return;
+    var ux = dx / l, uy = dy / l, cab = Math.min(12, l * 0.45), w = ancho || 3.4;
+    var bx = x2 - ux * cab, by = y2 - uy * cab;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = w + 3;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(bx - uy * cab * 0.5, by + ux * cab * 0.5); ctx.lineTo(bx + uy * cab * 0.5, by - ux * cab * 0.5); ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = color; ctx.fill();
+    ctx.restore();
+  }
+  function textoHalo(txt, x, y, tam, color, alinear) {
+    ctx.save();
+    ctx.font = 'italic bold ' + tam + 'px Georgia, "Times New Roman", serif';
+    ctx.textAlign = alinear || 'left'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 3.5; ctx.lineJoin = 'round';
+    ctx.strokeText(txt, x, y); ctx.fillStyle = color; ctx.fillText(txt, x, y);
+    ctx.restore();
+  }
+  // vArriba: velocidad vertical (positiva hacia arriba), en las mismas unidades que G
+  function vectorVelocidad(p, vArriba, alfa) {
+    if (!MOSTRAR_VELOCIDAD || alfa <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alfa;
+    var largo = vArriba * ESCALA_VELOCIDAD, x = p[0], y = p[1];
+    if (Math.abs(largo) < 6) {
+      ctx.fillStyle = COLOR_VELOCIDAD; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, TAU); ctx.fill();
+      textoHalo('v = 0', x + 14, y, 15, COLOR_VELOCIDAD);
+    } else {
+      flecha(x, y, x, y - largo, COLOR_VELOCIDAD, 3.4);
+      var ly = y - largo * 0.55;
+      textoHalo('v', x + 10, ly, 17, COLOR_VELOCIDAD);
+      // flechita de vector sobre la letra
+      ctx.strokeStyle = COLOR_VELOCIDAD; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x + 10, ly - 11); ctx.lineTo(x + 19, ly - 11); ctx.lineTo(x + 16.5, ly - 13.5);
+      ctx.moveTo(x + 19, ly - 11); ctx.lineTo(x + 16.5, ly - 8.5); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ================= FONDOS =================
+  var fondoParque = enLienzo(function (rnd) {
+    seto(292, rnd);
+    [[40, 1.0], [170, 1.15], [470, 1.05], [610, 0.95]].forEach(function (a) { arbol(a[0], 300, a[1], rnd); });
+    cesped(296, 450, rnd, true);
+    // sendero
+    var gs = ctx.createLinearGradient(0, 380, 0, 420);
+    gs.addColorStop(0, '#c9b896'); gs.addColorStop(1, '#b09c78');
+    ctx.fillStyle = gs; ctx.beginPath(); ctx.moveTo(0, 384); ctx.lineTo(W, 380); ctx.lineTo(W, 418); ctx.lineTo(0, 422); ctx.closePath(); ctx.fill();
+    grano(0, 382, W, 38, 5000, rnd, 'rgba(255,245,220,0.5)', 'rgba(80,60,30,0.35)');
+    // banca
+    var bx = 470, by = 372;
+    ctx.fillStyle = '#2a2d30'; ctx.fillRect(bx + 4, by - 20, 4, 22); ctx.fillRect(bx + 84, by - 20, 4, 22);
+    for (var i = 0; i < 3; i++) {
+      var gb = ctx.createLinearGradient(0, by - 30 - i * 7, 0, by - 25 - i * 7);
+      gb.addColorStop(0, '#a5733f'); gb.addColorStop(1, '#6a431f');
+      ctx.fillStyle = gb; ctx.fillRect(bx, by - 30 - i * 7 - (i > 0 ? 6 : 0), 92, 5);
+    }
+    ctx.fillStyle = '#2a2d30'; ctx.fillRect(bx + 4, by - 56, 3, 30); ctx.fillRect(bx + 85, by - 56, 3, 30);
+  });
+
+  var fondoPuente = enLienzo(function (rnd) {
+    seto(232, rnd);
+    [[30, 0.9], [130, 1.0], [520, 1.05], [620, 0.9]].forEach(function (a) { arbol(a[0], 240, a[1], rnd); });
+    // orillas
+    cesped(236, 330, rnd, false);
+    // río
+    var gr = ctx.createLinearGradient(0, 330, 0, 450);
+    gr.addColorStop(0, '#5f8f9c'); gr.addColorStop(0.4, '#3c6f80'); gr.addColorStop(1, 'rgba(40,90,105,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 330, W, 120);
+    for (var i = 0; i < 260; i++) {
+      var x = rnd() * W, y = 334 + rnd() * 100;
+      ctx.strokeStyle = 'rgba(210,235,240,' + (0.08 + rnd() * 0.15) * (1 - (y - 334) / 110) + ')'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 6 + rnd() * 18, y); ctx.stroke();
+    }
+    // taludes de las orillas
+    ctx.fillStyle = '#6b5a44';
+    ctx.beginPath(); ctx.moveTo(0, 322); ctx.lineTo(120, 322); ctx.lineTo(150, 340); ctx.lineTo(0, 344); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(W, 322); ctx.lineTo(520, 322); ctx.lineTo(490, 340); ctx.lineTo(W, 344); ctx.closePath(); ctx.fill();
+    grano(0, 322, W, 22, 2500, rnd, 'rgba(255,240,210,0.3)', 'rgba(30,20,10,0.3)');
+    // puente de piedra: cuerpo con arco
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(90, 190); ctx.lineTo(550, 190); ctx.lineTo(550, 345); ctx.lineTo(500, 345);
+    ctx.bezierCurveTo(500, 230, 140, 230, 140, 345);
+    ctx.lineTo(90, 345); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = '#857b6a'; ctx.fillRect(90, 190, 460, 155);
+    for (var fy = 190; fy < 345; fy += 12) {
+      for (var fx = 90 - ((fy / 12) % 2) * 15; fx < 550; fx += 30) {
+        var k = 0.8 + rnd() * 0.3;
+        ctx.fillStyle = 'rgb(' + Math.round(168 * k) + ',' + Math.round(156 * k) + ',' + Math.round(138 * k) + ')';
+        ctx.fillRect(fx + 1, fy + 1, 28, 10);
+      }
+    }
+    grano(90, 190, 460, 155, 14000, rnd, 'rgba(255,250,235,0.3)', 'rgba(40,35,25,0.3)');
+    var gsh = ctx.createLinearGradient(0, 190, 0, 345);
+    gsh.addColorStop(0, 'rgba(0,0,0,0)'); gsh.addColorStop(1, 'rgba(0,0,0,0.25)');
+    ctx.fillStyle = gsh; ctx.fillRect(90, 190, 460, 155);
+    ctx.restore();
+    // dovelas del arco
+    ctx.strokeStyle = 'rgba(60,50,38,0.6)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(500, 345); ctx.bezierCurveTo(500, 230, 140, 230, 140, 345); ctx.stroke();
+    for (var d = 0; d <= 1; d += 0.05) {
+      var u = 1 - d, px = u*u*u*500 + 3*u*u*d*500 + 3*u*d*d*140 + d*d*d*140, py = u*u*u*345 + 3*u*u*d*230 + 3*u*d*d*230 + d*d*d*345;
+      var nx = (320 - px), ny = (300 - py), nl = Math.hypot(nx, ny);
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - nx / nl * 14, py - ny / nl * 14); ctx.stroke();
+    }
+    // reflejo del puente en el agua
+    ctx.fillStyle = 'rgba(30,40,35,0.25)'; ctx.fillRect(90, 345, 50, 30); ctx.fillRect(500, 345, 50, 30);
+    // tablero (calzada)
+    var gt = ctx.createLinearGradient(0, 178, 0, 192);
+    gt.addColorStop(0, '#d8d0c0'); gt.addColorStop(1, '#8c8270');
+    ctx.fillStyle = gt; ctx.fillRect(80, 178, 480, 14);
+  });
+  // baranda del puente (va delante de la persona)
+  var barandaPuente = enLienzo(function (rnd) {
+    var y0 = 146, y1 = 178;
+    var gp = ctx.createLinearGradient(0, y0 - 6, 0, y0 + 2);
+    gp.addColorStop(0, '#e4dccb'); gp.addColorStop(1, '#a09682');
+    ctx.fillStyle = gp; ctx.fillRect(80, y0 - 6, 480, 8);
+    for (var x = 86; x < 556; x += 13) {
+      var g = ctx.createLinearGradient(x, 0, x + 7, 0);
+      g.addColorStop(0, '#8f8573'); g.addColorStop(0.4, '#ddd5c4'); g.addColorStop(1, '#7c7362');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(x + 1.5, y0 + 2); ctx.quadraticCurveTo(x - 1, y0 + 14, x + 1.5, y1);
+      ctx.lineTo(x + 5.5, y1); ctx.quadraticCurveTo(x + 8, y0 + 14, x + 5.5, y0 + 2); ctx.closePath(); ctx.fill();
+    }
+    [80, 312, 548].forEach(function (x) {
+      var g2 = ctx.createLinearGradient(x, 0, x + 12, 0);
+      g2.addColorStop(0, '#8f8573'); g2.addColorStop(0.4, '#e4dccb'); g2.addColorStop(1, '#7c7362');
+      ctx.fillStyle = g2; ctx.fillRect(x, y0 - 12, 12, y1 - y0 + 12);
+    });
+    grano(80, y0 - 6, 480, 8, 900, rnd, 'rgba(255,250,235,0.3)', 'rgba(40,35,25,0.3)');
+  });
+
+  var fondoPatio = enLienzo(function (rnd) {
+    ladrillos(0, 150, W, 230, rnd, [176, 82, 58]);
+    ctx.fillStyle = 'rgba(0,0,0,0.0)';
+    ventana(70, 190, 70, 70, true);
+    ventana(500, 190, 70, 70, true);
+    // aro de baloncesto
+    ctx.fillStyle = '#f4f4f2'; ctx.fillRect(268, 176, 104, 70);
+    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2.5; ctx.strokeRect(272, 180, 96, 62);
+    ctx.strokeRect(304, 210, 32, 24);
+    ctx.fillStyle = '#7a7d80'; ctx.fillRect(314, 246, 12, 10);
+    ctx.strokeStyle = '#d0451b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(320, 258, 18, 4, 0, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(245,245,245,0.85)'; ctx.lineWidth = 0.8;
+    for (var i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(320 + i * 5.5, 261); ctx.lineTo(320 + i * 3.5, 285); ctx.stroke(); }
+    // zócalo
+    ctx.fillStyle = '#8d8a84'; ctx.fillRect(0, 366, W, 14);
+    // piso de concreto
+    var gp = ctx.createLinearGradient(0, 380, 0, 450);
+    gp.addColorStop(0, '#b4b1aa'); gp.addColorStop(0.7, '#c9c6bf'); gp.addColorStop(1, 'rgba(201,198,191,0)');
+    ctx.fillStyle = gp; ctx.fillRect(0, 380, W, 70);
+    grano(0, 380, W, 60, 9000, rnd, 'rgba(255,255,255,0.4)', 'rgba(60,58,54,0.3)');
+    ctx.strokeStyle = 'rgba(90,88,84,0.45)'; ctx.lineWidth = 0.8;
+    for (var x = 40; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 380); ctx.lineTo(x - 30, 440); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(250,250,245,0.8)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, 425); ctx.lineTo(W, 425); ctx.stroke();
+  });
+
+  var fondoEdificio = enLienzo(function (rnd) {
+    // árbol a la derecha
+    arbol(560, 382, 1.25, rnd);
+    // edificio de 4 pisos
+    var x0 = 40, x1 = 400, top = 80, base = 382;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 12; ctx.shadowOffsetX = 5;
+    ctx.fillStyle = '#c4a58a'; ctx.fillRect(x0, top, x1 - x0, base - top); ctx.restore();
+    ladrillos(x0, top + 20, x1 - x0, base - top - 20, rnd, [190, 120, 86]);
+    // cornisa y divisiones entre pisos
+    ctx.fillStyle = '#e6ded2'; ctx.fillRect(x0 - 6, top, x1 - x0 + 12, 20);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x0 - 6, top + 20, x1 - x0 + 12, 3);
+    for (var p = 1; p < 4; p++) {
+      var yp = top + 20 + p * 70;
+      ctx.fillStyle = '#ddd4c6'; ctx.fillRect(x0, yp - 3, x1 - x0, 6);
+    }
+    // ventanas: pisos 4 a 2 (la del cuarto piso, en x=300, queda abierta)
+    for (var f = 0; f < 3; f++) {
+      var yv = top + 36 + f * 70;
+      [70, 170].forEach(function (xv) { ventana(xv, yv, 50, 42, f === 0); });
+      if (f > 0) ventana(290, yv, 50, 42, false);
+    }
+    // ventana abierta del cuarto piso (interior oscuro)
+    ctx.fillStyle = '#e8e2d8'; ctx.fillRect(286, top + 32, 58, 50);
+    var gi = ctx.createLinearGradient(0, top + 36, 0, top + 78);
+    gi.addColorStop(0, '#2c2420'); gi.addColorStop(1, '#4a3a30');
+    ctx.fillStyle = gi; ctx.fillRect(290, top + 36, 50, 42);
+    // primer piso: puerta y vitrina
+    ctx.fillStyle = '#5a3a24'; ctx.fillRect(84, base - 60, 36, 60);
+    ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.arc(114, base - 30, 2, 0, TAU); ctx.fill();
+    ventana(170, base - 54, 150, 40, true);
+    // número de pisos (indicador discreto)
+    ctx.fillStyle = 'rgba(60,40,30,0.55)'; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'left';
+    ['4.º', '3.º', '2.º', '1.º'].forEach(function (s, i) { ctx.fillText(s, x0 + 6, top + 34 + i * 70); });
+    // andén
+    var ga = ctx.createLinearGradient(0, 382, 0, 414);
+    ga.addColorStop(0, '#c9c7c1'); ga.addColorStop(1, '#a9a7a1');
+    ctx.fillStyle = ga; ctx.fillRect(0, 382, W, 32);
+    grano(0, 382, W, 32, 6000, rnd, 'rgba(255,255,255,0.3)', 'rgba(60,55,50,0.25)');
+    ctx.strokeStyle = 'rgba(80,78,72,0.45)'; ctx.lineWidth = 0.8;
+    for (var j = 20; j < W; j += 50) { ctx.beginPath(); ctx.moveTo(j, 382); ctx.lineTo(j - 8, 414); ctx.stroke(); }
+    var gb = ctx.createLinearGradient(0, 414, 0, 421);
+    gb.addColorStop(0, '#dedcd6'); gb.addColorStop(1, '#8e8c86');
+    ctx.fillStyle = gb; ctx.fillRect(0, 414, W, 7);
+    var gr = ctx.createLinearGradient(0, 421, 0, 452);
+    gr.addColorStop(0, '#45484b'); gr.addColorStop(1, 'rgba(69,72,75,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 421, W, 31);
+    grano(0, 421, W, 25, 5000, rnd, 'rgba(200,200,200,0.3)', 'rgba(10,10,10,0.3)');
+  });
+
+  // ================= 1. MANZANA LANZADA HACIA ARRIBA =================
+  function escenaManzana(t) {
+    ctx.drawImage(fondoParque, 0, 0, W, H);
+    var x = 280, suelo = 402;
+    var reposo = [x + 17, suelo - 62], abajo = [x + 15, suelo - 54], suelta = [x + 20, suelo - 112];
+    var tS = 1.0, tV = 2.1, v0 = G * tV / 2, tA = tS + tV;
+    var mano, pos, giro = 0;
+    if (t < 0.55) mano = reposo;
+    else if (t < 0.85) mano = mezclaP(reposo, abajo, suave((t - 0.55) / 0.3));
+    else if (t < tS) mano = mezclaP(abajo, suelta, suave((t - 0.85) / 0.15));
+    else if (t < tS + 0.6) mano = mezclaP(suelta, [x + 18, suelo - 96], suave((t - tS) / 0.6));
+    else if (t < tA - 0.25) mano = mezclaP([x + 18, suelo - 96], suelta, suave((t - tS - 0.6) / (tA - 0.25 - tS - 0.6)));
+    else if (t < tA) mano = suelta;
+    else mano = mezclaP(suelta, [x + 18, suelo - 80], suave((t - tA) / 0.5));
+    if (t >= tS && t < tA) {
+      var dt = t - tS;
+      pos = [suelta[0], suelta[1] - 8 - (v0 * dt - 0.5 * G * dt * dt)];
+      giro = dt * 2.4;
+    } else pos = [mano[0], mano[1] - 8];
+    if (t >= tA) giro = tV * 2.4;
+    var mirada = Math.atan2(pos[1] - (suelo - 98), pos[0] - (x + 6));
+    var ropa = { camisa: '#3f7f5f', pantalon: '#3b4a66', zapato: '#e9e9e9', piel: '#c98d62', pelo: '#2a1a10' };
+    persona({ x: x, suelo: suelo, ropa: ropa, mirada: mirada, manos: [[x + 4, suelo - 52], mano] });
+    // sombra de la manzana sobre el césped
+    var alto = suelo - pos[1];
+    ctx.save(); ctx.filter = 'blur(2px)'; ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.05, 0.3 - alto / 900) + ')';
+    ctx.beginPath(); ctx.ellipse(pos[0] + 6, suelo + 2, 6 + alto / 40, 2, 0, 0, TAU); ctx.fill(); ctx.restore();
+    manzana(pos[0], pos[1], giro);
+    if (t >= tS && t < tA) vectorVelocidad(pos, v0 - G * (t - tS), suave((t - tS) / 0.15));
+    // dedos sobre la manzana cuando está en la mano
+    if (!(t >= tS && t < tA)) {
+      ctx.fillStyle = '#c98d62'; ctx.beginPath(); ctx.arc(mano[0] + 3, mano[1] - 4, 2.6, 0, TAU); ctx.fill();
+    }
+  }
+
+  // ================= 2. PIEDRA LANZADA HACIA ABAJO DESDE UN PUENTE =================
+  function escenaPiedra(t) {
+    ctx.drawImage(fondoPuente, 0, 0, W, H);
+    // brillos del agua que se desplazan con la corriente
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 336, W, 100); ctx.clip();
+    for (var i = 0; i < 30; i++) {
+      var yy = 340 + (i * 37 % 90), xx = ((i * 97 + t * 28) % (W + 60)) - 30;
+      ctx.strokeStyle = 'rgba(235,248,255,' + (0.25 * (1 - (yy - 340) / 100)) + ')'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 14, yy); ctx.stroke();
+    }
+    ctx.restore();
+    var x = 300, suelo = 178;
+    var tS = 1.0, v0 = 70, yAgua = 360;
+    var sostener = [x + 26, suelo - 50], arriba = [x + 24, suelo - 70], suelta = [x + 28, suelo - 36];
+    var mano;
+    if (t < 0.6) mano = sostener;
+    else if (t < 0.88) mano = mezclaP(sostener, arriba, suave((t - 0.6) / 0.28));
+    else if (t < tS) mano = mezclaP(arriba, suelta, suave((t - 0.88) / 0.12));
+    else mano = mezclaP(suelta, [x + 22, suelo - 46], suave((t - tS) / 0.6));
+    // tiempo de caída hasta el agua: y0 + v0 t + ½ g t² = yAgua
+    var d = yAgua - (suelta[1] + 6);
+    var tCaida = (-v0 + Math.sqrt(v0 * v0 + 2 * G * d)) / G, tI = tS + tCaida;
+    var pos = null;
+    if (t < tS) pos = [mano[0] + 1, mano[1] + 6];
+    else if (t < tI) { var dt = t - tS; pos = [suelta[0] + 1, suelta[1] + 6 + v0 * dt + 0.5 * G * dt * dt]; }
+    var ropa = { camisa: '#8a3b2f', pantalon: '#2f3a4a', zapato: '#3a2a1c', piel: '#e3b18c', pelo: '#5a3a1c', manga: true };
+    var mirada = pos ? Math.atan2(pos[1] - (suelo - 98), pos[0] - (x + 6)) : 1.1;
+    persona({ x: x, suelo: suelo, ropa: ropa, inclina: 0.18, mirada: mirada, manos: [[x + 12, suelo - 62], mano], sinSombra: true });
+    ctx.drawImage(barandaPuente, 0, 0, W, H);
+    if (t < tS) {   // la mano y la piedra van por delante de la baranda
+      var hombro = [x + Math.sin(0.18) * 34, suelo - 50 - Math.cos(0.18) * 34];
+      var r = ik(hombro, mano, 16, 15, 1);
+      miembro(r[0], r[1], 6, ropa.camisa);
+      ctx.fillStyle = ropa.piel; ctx.beginPath(); ctx.arc(r[1][0], r[1][1], 3.6, 0, TAU); ctx.fill();
+    }
+    if (pos) piedra(pos[0], pos[1], (t - tS) * 5);
+    if (pos && t >= tS) vectorVelocidad(pos, -(v0 + G * (t - tS)), suave((t - tS) / 0.12));
+    // reflejo de la piedra al acercarse al agua
+    if (pos && t > tS && pos[1] > yAgua - 60) {
+      ctx.fillStyle = 'rgba(40,50,50,' + (0.3 * (1 - (yAgua - pos[1]) / 60)) + ')';
+      ctx.beginPath(); ctx.ellipse(pos[0], yAgua + (yAgua - pos[1]) * 0.6, 5, 3, 0, 0, TAU); ctx.fill();
+    }
+    gotasYOndas(suelta[0] + 1, yAgua, tI, t);
+  }
+
+  // ================= 3. BALÓN LANZADO HACIA ARRIBA (cae al piso y rebota) =================
+  function escenaBalon(t) {
+    ctx.drawImage(fondoPatio, 0, 0, W, H);
+    var x = 230, suelo = 412, R = 11;
+    var tS = 0.95, v0 = 262;
+    var reposo = [x + 18, suelo - 64], abajo = [x + 16, suelo - 52], suelta = [x + 24, suelo - 116];
+    var mano;
+    if (t < 0.5) mano = reposo;
+    else if (t < 0.8) mano = mezclaP(reposo, abajo, suave((t - 0.5) / 0.3));
+    else if (t < tS) mano = mezclaP(abajo, suelta, suave((t - 0.8) / 0.15));
+    else mano = mezclaP(suelta, [x + 12, suelo - 54], suave((t - tS - 0.2) / 0.7));
+    var y0 = suelta[1] - R, yPiso = suelo - R, pos, giro = 0, vel = null;
+    // primer impacto contra el piso
+    var tI = (v0 + Math.sqrt(v0 * v0 + 2 * G * (yPiso - y0))) / G;
+    var vI = -v0 + G * tI, e = 0.55;
+    var xb = suelta[0] + 22;
+    if (t < tS) pos = [mano[0] + 2, mano[1] - R + 2];
+    else {
+      var dt = t - tS;
+      // se separa un poco de la persona mientras sube
+      var dx = 22 * suave(dt / (v0 / G));
+      if (dt < tI) { pos = [suelta[0] + dx, y0 - (v0 * dt - 0.5 * G * dt * dt)]; vel = v0 - G * dt; }
+      else {
+        var tr = dt - tI, v = vI * e, y = yPiso, k = 0;
+        vel = 0;
+        while (k < 4) {
+          var tv = 2 * v / G;
+          if (tr < tv) { y = yPiso - (v * tr - 0.5 * G * tr * tr); vel = v - G * tr; break; }
+          tr -= tv; v *= e; k++;
+        }
+        pos = [xb, y];
+        if (k >= 4) vel = null;
+      }
+      giro = dt * 3;
+    }
+    var mirada = Math.atan2(pos[1] - (suelo - 98), pos[0] - (x + 6));
+    var ropa = { camisa: '#f2f2f2', pantalon: '#1f3f7a', zapato: '#d93a2f', piel: '#8d5a3a', pelo: '#120c08' };
+    persona({ x: x, suelo: suelo, ropa: ropa, mirada: mirada, manos: [[x + 6, suelo - 54], mano] });
+    var alto = yPiso - pos[1];
+    ctx.save(); ctx.filter = 'blur(2px)'; ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.06, 0.4 - alto / 600) + ')';
+    ctx.beginPath(); ctx.ellipse(pos[0] + 4, suelo + 1, 9 + alto / 30, 2.6, 0, 0, TAU); ctx.fill(); ctx.restore();
+    balon(pos[0], pos[1], R, giro);
+    if (t >= tS && vel !== null) vectorVelocidad(pos, vel, suave((t - tS) / 0.15));
+    if (t < tS) { ctx.fillStyle = ropa.piel; ctx.beginPath(); ctx.arc(mano[0] + 4, mano[1] - 3, 3, 0, TAU); ctx.fill(); }
+  }
+
+  // ================= 4. LLAVES DESDE UN CUARTO PISO =================
+  function escenaLlaves(t) {
+    ctx.drawImage(fondoEdificio, 0, 0, W, H);
+    var top = 80;
+    var tS = 1.2, ventanaY = top + 78;           // alféizar
+    var soltar = [352, ventanaY - 2];
+    var vel = 82, suelo = 404;
+    var yAtrapa = suelo - 108;
+    var tCaida = Math.sqrt(2 * (yAtrapa - soltar[1]) / G), tC = tS + tCaida;
+    var xAtrapa = soltar[0];
+    // persona en la ventana (medio cuerpo)
+    var ropaV = { camisa: '#6b4fa0', pantalon: '#333', zapato: '#333', piel: '#e6b48e', pelo: '#3a1f10', largo: true, manga: true };
+    ctx.save(); ctx.beginPath(); ctx.rect(290, top + 36, 120, 42); ctx.clip();
+    var caderaV = [312, ventanaY + 14], hombroV = [322, ventanaY - 22];
+    torso(caderaV, hombroV, 19, ropaV.camisa);
+    cabeza(hombroV[0] + 5, hombroV[1] - 12, 10, ropaV.piel, ropaV.pelo, t < tS ? 0.6 : 1.2, true);
+    ctx.restore();
+    var manoV = t < tS ? soltar : mezclaP(soltar, [346, ventanaY + 2], suave((t - tS) / 0.5));
+    var rV = ik(hombroV, manoV, 16, 15, 1);
+    miembro(hombroV, rV[0], 7.5, ropaV.camisa); miembro(rV[0], rV[1], 6, ropaV.camisa);
+    ctx.fillStyle = ropaV.piel; ctx.beginPath(); ctx.arc(rV[1][0], rV[1][1], 3.6, 0, TAU); ctx.fill();
+    // alféizar delante
+    ctx.fillStyle = '#d0c8bc'; ctx.fillRect(282, ventanaY, 66, 5);
+    ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(282, ventanaY + 5, 66, 2);
+
+    // peatón que camina a velocidad constante
+    var xp = xAtrapa - 10 - vel * (tC - t);
+    var dist = xp + 400;
+    var fase = dist / 24 * Math.PI;
+    var preparar = suave((t - (tC - 0.9)) / 0.5);
+    var bajar = suave((t - tC - 0.25) / 0.6);
+    var arriba = preparar * (1 - bajar);
+    var e = 1, cadera = [xp, suelo - 49 + Math.abs(Math.sin(fase)) * 1.5];
+    function pie(f) {
+      var s = Math.sin(f);
+      return [xp + s * 13 + 2, suelo - Math.max(0, Math.cos(f)) * 0 - (s > 0 ? Math.max(0, Math.sin(f * 1)) * 4 * (Math.cos(f) > 0 ? 1 : 0) : 0)];
+    }
+    var ropa = { camisa: '#d9822b', pantalon: '#2a3550', zapato: '#4a3020', piel: '#b9805a', pelo: '#1a120c', manga: false };
+    var hombro = [cadera[0] + 3, cadera[1] - 34];
+    var brazoNormalC = [hombro[0] - Math.sin(fase) * 10 + 2, hombro[1] + 29];
+    var brazoNormalL = [hombro[0] + Math.sin(fase) * 10 + 2, hombro[1] + 29];
+    var manoArribaC = [xAtrapa - (xp - (xAtrapa - 10)) * 0, yAtrapa];
+    var manosC = [hombro[0] + 10, hombro[1] - 26], manosL = [hombro[0] + 6, hombro[1] - 24];
+    var conLlaves = t >= tC;
+    var mC = mezclaP(brazoNormalC, [hombro[0] + 8 + 7, yAtrapa], arriba);
+    var mL = mezclaP(brazoNormalL, [hombro[0] + 2 + 7, yAtrapa + 2], arriba);
+    if (conLlaves) { mC = mezclaP([hombro[0] + 15, yAtrapa], [hombro[0] + 14, hombro[1] + 14], bajar); mL = mezclaP([hombro[0] + 9, yAtrapa + 2], [hombro[0] + 10, hombro[1] + 16], bajar); }
+    var pres = persona({ x: xp, suelo: suelo, ropa: ropa, cadera: cadera, mirada: -0.2 - 1.0 * arriba, inclina: 0.05,
+      pies: [pie(fase + Math.PI), pie(fase)], manos: [mL, mC] });
+
+    // llaves
+    var pos, giro;
+    if (t < tS) { pos = [soltar[0] + 2, soltar[1] + 7]; giro = 0.3; }
+    else if (t < tC) { var dt = t - tS; pos = [soltar[0] + 2, soltar[1] + 7 + 0.5 * G * dt * dt]; giro = 0.3 + dt * 7; }
+    else { pos = [pres.manoCerca[0] + 1, pres.manoCerca[1] - 2]; giro = 0.3 + tCaida * 7; }
+    llaves(pos[0], pos[1], giro);
+    if (t >= tS && t < tC) vectorVelocidad(pos, -G * (t - tS), 1);
+    if (conLlaves) { ctx.fillStyle = ropa.piel; ctx.beginPath(); ctx.arc(pres.manoCerca[0] + 2, pres.manoCerca[1] - 1, 3.4, 0, TAU); ctx.fill(); }
+    // sombra de las llaves en el andén
+    if (t >= tS && t < tC) {
+      var alto = suelo - pos[1];
+      ctx.save(); ctx.filter = 'blur(2px)'; ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.05, 0.3 - alto / 900) + ')';
+      ctx.beginPath(); ctx.ellipse(pos[0] + 6, suelo + 2, 5 + alto / 50, 1.8, 0, 0, TAU); ctx.fill(); ctx.restore();
+    }
+  }
+
+  var escenas = [
+    { nombre: 'Lanzamiento hacia arriba: una manzana que vuelve a la mano', dibujar: escenaManzana },
+    { nombre: 'Lanzamiento hacia abajo: piedra desde un puente al río', dibujar: escenaPiedra },
+    { nombre: 'Lanzamiento hacia arriba: balón que cae y rebota en el piso', dibujar: escenaBalon },
+    { nombre: 'Caída libre: llaves desde un cuarto piso a un peatón', dibujar: escenaLlaves }
+  ];
+
+  // ================= CICLO PRINCIPAL =================
+  // La escena se dibuja completa en un búfer y luego se funde de una vez (así no se transparentan las piezas)
+  var bufer = lienzo(1, 1), bctx = bufer.getContext('2d'), principal = ctx;
+  var visible = true;
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(cv);
+  }
+  function ciclo(ahora) {
+    if (!visible) { requestAnimationFrame(ciclo); return; }
+    var tGlobal = ahora / 1000;
+    var bloque = Math.floor(tGlobal / SEGUNDOS_POR_ESCENA);
+    var actual = bloque % escenas.length;
+    var t = tGlobal - bloque * SEGUNDOS_POR_ESCENA;
+    var lineal = Math.max(0, Math.min(1, t / SEGUNDOS_FUNDIDO, (SEGUNDOS_POR_ESCENA - t) / SEGUNDOS_FUNDIDO));
+    var alfa = lineal * lineal * (3 - 2 * lineal);
+    principal.setTransform(1, 0, 0, 1, 0, 0);
+    principal.globalAlpha = 1;
+    principal.clearRect(0, 0, cv.width, cv.height);
+    if (alfa > 0.001) {
+      if (bufer.width !== cv.width || bufer.height !== cv.height) { bufer.width = cv.width; bufer.height = cv.height; }
+      bctx.setTransform(1, 0, 0, 1, 0, 0);
+      bctx.clearRect(0, 0, bufer.width, bufer.height);
+      bctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+      ctx = bctx;
+      ctx.save(); escenas[actual].dibujar(t); ctx.restore();
+      if (MOSTRAR_NOMBRES) {
+        ctx.fillStyle = COLOR_TEXTO;
+        ctx.font = '17px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(escenas[actual].nombre, W / 2, H - 10);
+      }
+      ctx = principal;
+      principal.globalAlpha = alfa;
+      principal.drawImage(bufer, 0, 0);
+      principal.globalAlpha = 1;
+    }
+    requestAnimationFrame(ciclo);
+  }
+  requestAnimationFrame(ciclo);
+})();
+</script>
+<!-- ===== FIN DE LA ANIMACIÓN (copiar hasta aquí) ===== -->
+
+</body>
+</html>
