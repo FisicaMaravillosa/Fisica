@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movimiento circular uniforme (MCU)</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f6fb;color:#222;line-height:1.6}
+header{background:#2d5bff;color:#fff;padding:1.2rem 1rem;text-align:center}
+header h1{margin:0 0 .3rem;font-size:1.7rem}header p{margin:0}
+.w{max-width:1000px;margin:0 auto;padding:16px}
+.volver{display:inline-block;margin:0 0 12px;padding:.55rem 1rem;background:#fff;color:#1f44c4;font-weight:600;text-decoration:none;border:1px solid #c9d3f5;border-radius:10px}
+nav.ind{background:#fff;border-radius:12px;padding:10px 16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+nav.ind a{display:inline-block;margin:4px 12px 4px 0;color:#1f44c4;font-weight:600;text-decoration:none}
+section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{margin:0 0 .6rem;color:#1f44c4;font-size:1.4rem}h3{margin:1.1rem 0 .4rem;font-size:1.1rem}
+.guia{border-left:6px solid #ffd500}.guia .q{font-size:1.15rem;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.t{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:12px}.t b{color:#1f44c4}
+.nota{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:10px 14px;margin:10px 0}
+.f{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.f small{display:block;font-size:.85rem;color:#444}
+.r{background:#e1f5ee;border-left:5px solid #1D9E75;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.ts{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{border:1px solid #dfe5f7;padding:7px 10px;text-align:left}th{background:#2d5bff;color:#fff}
+tr:nth-child(even) td{background:#f8f9fd}
+ol.p{padding-left:1.3rem;margin:.4rem 0}ol.p li{margin:.35rem 0}
+figure{margin:10px auto;max-width:460px;background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:8px;text-align:center}
+figure svg{width:100%;height:auto;display:block}figcaption{font-size:.9rem;color:#444}
+details{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600;color:#1f44c4}
+.an{background:#eef2ff;border-radius:8px;padding:8px 12px;margin:8px 0}.an ol{margin:.3rem 0;padding-left:1.2rem}
+.sim{background:#f8f9fd;border:2px solid #2d5bff;border-radius:12px;padding:14px}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.fila label{display:block;font-size:.85rem;font-weight:700;margin-bottom:3px}
+.fila select,.inp{width:100%;padding:.55rem;font-size:1rem;border:1px solid #9fb0e8;border-radius:8px;background:#fff}
+.fila input[type=range]{width:100%}
+.chk{display:flex;align-items:center;gap:6px;font-size:.9rem;font-weight:600}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:10px}
+.dos svg{width:100%;height:auto;background:#fff;border:1px solid #dfe5f7;border-radius:10px;display:block}
+.bt{padding:.65rem 1rem;font-size:1rem;border:0;border-radius:8px;background:#2d5bff;color:#fff;cursor:pointer;width:100%}
+.btn2{background:#fff;color:#1f44c4;border:1px solid #9fb0e8}
+.botones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.lec{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lec span{background:#fff;border:1px solid #dfe5f7;border-radius:8px;padding:4px 10px;font-weight:600}
+.ej{border:1px solid #dfe5f7;border-radius:10px;padding:4px 14px 12px;margin:12px 0;background:#f8f9fd}
+@media(max-width:700px){header h1{font-size:1.4rem}.w{padding:10px}section{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>Movimiento circular uniforme (MCU)</h1><p>Girar y girar con la misma rapidez</p></header>
+<div class="w">
+<a class="volver" href="index.html#decimo">&#8592; Volver al inicio</a>
+<nav class="ind"><b>Contenido:</b>
+<a href="#guia">Para empezar</a><a href="#historia">Historia</a><a href="#conceptos">1. Conceptos fundamentales</a><a href="#metodo">2. Cómo resolver</a><a href="#ejemplos">3. Ejemplos resueltos</a><a href="#simulador">4. Simulador</a><a href="#ejercicios">5. Mis ejercicios</a></nav>
+
+<section id="guia" class="guia"><h2>🔎 Pregunta detonadora</h2>
+<p class="q">En una rueda de la fortuna que da una vuelta cada minuto viajan dos personas: una en el borde y otra más cerca del eje. ¿Cuál se mueve más rápido? ¿Qué es igual para las dos y qué es diferente? Y si las dos van a velocidad «constante», ¿por qué sienten que algo las empuja hacia afuera?</p>
+<p>Escribe tu hipótesis. Piensa también en la lavadora cuando centrifuga, en la llanta de una bicicleta o en un carro que toma una curva. Al final de la página vuelve a esta pregunta.</p></section>
+
+<section id="historia"><h2>📜 Historia: de los círculos perfectos a la fuerza centrípeta</h2>
+<ul>
+<li><b>Antigüedad (Aristóteles y Ptolomeo):</b> el círculo se consideraba la forma «perfecta» y el movimiento natural de los astros, que giraban en esferas alrededor de la Tierra.</li>
+<li><b>1543 (Nicolás Copérnico):</b> propone que los planetas giran en órbitas circulares alrededor del Sol, y no del centro de la Tierra.</li>
+<li><b>Hacia 1659 (Christiaan Huygens):</b> deduce la fórmula de la aceleración que apunta al centro en un movimiento circular, a = v²/r. La publicó en 1673.</li>
+<li><b>1687 (Isaac Newton):</b> en los <i>Principia</i> explica que la Luna «cae» continuamente hacia la Tierra y por eso se mantiene en su órbita: la gravedad actúa como <b>fuerza centrípeta</b>.</li>
+<li><b>Hoy:</b> el movimiento circular está en ruedas, engranajes, turbinas, centrífugas, discos y en el diseño de curvas y satélites.</li></ul></section>
+
+<section id="conceptos"><h2>1. Conceptos fundamentales</h2>
+<p>Un cuerpo describe un <b>movimiento circular uniforme (MCU)</b> cuando su trayectoria es una circunferencia y la <b>rapidez es constante</b>: recorre arcos iguales en tiempos iguales. Aunque la rapidez no cambie, la <b>dirección de la velocidad cambia</b> en cada instante, así que hay <b>aceleración</b>: apunta hacia el centro y se llama <b>aceleración centrípeta</b>.</p>
+<figure><svg id="fig1" viewBox="0 0 400 270" role="img" aria-label="Cuerpo en movimiento circular con radio, velocidad tangente y aceleración centrípeta"></svg>
+<figcaption>Tres puntos de la misma trayectoria. La velocidad <b style="color:#1D9E75">v</b> es siempre tangente y <b>cambia de dirección</b> en cada punto (aunque su módulo es el mismo); la aceleración <b style="color:#D85A30">a<sub>c</sub></b> siempre apunta al centro.</figcaption></figure>
+<h3>Magnitudes del MCU</h3>
+<div class="ts"><table><tr><th>Magnitud</th><th>Símbolo</th><th>Significado</th><th>Unidad</th></tr>
+<tr><td>Radio</td><td>r</td><td>Distancia al centro</td><td>m</td></tr>
+<tr><td>Tiempo total</td><td>t (minúscula)</td><td>Tiempo transcurrido, el que marca el cronómetro</td><td>s</td></tr>
+<tr><td>Número de vueltas</td><td>N</td><td>Vueltas completas dadas en el tiempo t</td><td>—</td></tr>
+<tr><td>Periodo</td><td>T (mayúscula)</td><td>Tiempo de <u>una</u> vuelta completa</td><td>s</td></tr>
+<tr><td>Frecuencia</td><td>f</td><td>Vueltas por segundo</td><td>Hz (1/s)</td></tr>
+<tr><td>Posición angular</td><td>θ</td><td>Ángulo recorrido</td><td>rad</td></tr>
+<tr><td>Velocidad angular</td><td>ω</td><td>Ángulo recorrido por segundo</td><td>rad/s</td></tr>
+<tr><td>Rapidez lineal</td><td>v</td><td>Arco recorrido por segundo</td><td>m/s</td></tr>
+<tr><td>Aceleración centrípeta</td><td>a<sub>c</sub></td><td>Cambio de dirección de v</td><td>m/s²</td></tr>
+<tr><td>Fuerza centrípeta</td><td>F<sub>c</sub></td><td>Fuerza neta hacia el centro</td><td>N</td></tr></table></div>
+<h3>Fórmulas</h3>
+<div class="f"><b>Periodo y frecuencia</b><br>T = t / N<br>f = N / t<br>f = 1 / T<small><b>T</b> (mayúscula) = periodo, el tiempo de <u>una</u> vuelta (s)<br><b>t</b> (minúscula) = tiempo total transcurrido (s)<br><b>N</b> = número de vueltas completas dadas en ese tiempo</small></div>
+<div class="f"><b>Velocidad angular</b><br>ω = θ / t<br>ω = 2π / T<br>ω = 2π · f<small>θ = ángulo recorrido (rad) · t (minúscula) = tiempo transcurrido (s) · T (mayúscula) = periodo (s)</small></div>
+<div class="f"><b>Rapidez lineal</b><br>v = 2π · r / T<br>v = ω · r<br>s = θ · r<small>s es la longitud del arco recorrido</small></div>
+<div class="f"><b>Posición angular</b><br>θ = θ₀ + ω · t<small>Es como el MRU, pero con ángulos. t (minúscula) = tiempo transcurrido (s).</small></div>
+<div class="f"><b>Aceleración y fuerza centrípetas</b><br>a<sub>c</sub> = v² / r<br>a<sub>c</sub> = ω² · r<br>F<sub>c</sub> = m · a<sub>c</sub> = m · v² / r</div>
+<h3>Equivalencias útiles</h3>
+<div class="f">1 vuelta (rev) = 2π rad = 360°<br>1 rpm = 2π / 60 rad/s ≈ 0,1047 rad/s<br>rad/s → rpm: se multiplica por 60 / (2π) ≈ 9,55</div>
+<div class="nota"><b>Lo que debes recordar:</b><br>• Todos los puntos de un cuerpo que gira rígido tienen la <b>misma ω, T y f</b>, pero <b>distinta v</b>: v es proporcional al radio.<br>• La velocidad cambia de dirección, no de módulo. Por eso <b>a<sub>c</sub> ≠ 0</b> aunque la rapidez sea constante.<br>• La fuerza centrípeta no es una fuerza «nueva»: es la fuerza neta que apunta al centro (tensión, fricción, gravedad, etc.).</div>
+<h3>Ejemplos de la vida cotidiana</h3>
+<div class="ts"><table><tr><th>Situación</th><th>¿Qué hace de fuerza centrípeta?</th></tr>
+<tr><td>Rueda de la fortuna o carrusel</td><td>La estructura y los asientos (fuerza de contacto)</td></tr>
+<tr><td>Lavadora en el centrifugado</td><td>La pared del tambor empuja la ropa hacia el centro</td></tr>
+<tr><td>Un carro en una curva plana</td><td>La fricción de las llantas con la calzada</td></tr>
+<tr><td>Una piedra que giras atada a una cuerda</td><td>La tensión de la cuerda</td></tr>
+<tr><td>La Luna alrededor de la Tierra</td><td>La gravedad</td></tr>
+<tr><td>Un ventilador, un CD, la llanta de una bicicleta</td><td>Las fuerzas internas del material</td></tr></table></div></section>
+
+<section id="metodo"><h2>2. Cómo resolver un problema de MCU</h2>
+<ol class="p">
+<li><b>Dibuja un esquema</b> con la circunferencia, el radio y la velocidad tangente.</li>
+<li><b>Anota los datos con unidades</b> y conviértelos al SI: cm → m, rpm → rad/s (o vueltas por segundo), km/h → m/s, minutos → s.</li>
+<li><b>Identifica la incógnita</b> y la relación entre T, f, ω, v y a<sub>c</sub> que la contiene.</li>
+<li><b>Despeja con letras</b> (cuadro azul).</li>
+<li><b>Reemplaza y calcula</b> (cuadro verde), con las unidades.</li>
+<li><b>Analiza:</b> ¿el resultado tiene sentido? Por ejemplo, ¿el punto más lejos del centro tiene mayor v? ¿la ω es igual para todos los puntos?</li></ol></section>
+
+<section id="ejemplos"><h2>3. Ejemplos resueltos de la vida cotidiana</h2>
+<p>En cada ejemplo, primero se <b>despeja con letras</b> (cuadro azul) y luego se <b>reemplaza y calcula</b> (cuadro verde). Después hay preguntas de análisis.</p>
+
+<h3>Ejemplo 1. La rueda de la fortuna</h3>
+<p>Una rueda de la fortuna de 10 m de radio da una vuelta cada 60 s. Calcula el periodo, la frecuencia, la velocidad angular, la rapidez y la aceleración centrípeta de una persona en el borde.</p>
+<ol class="p"><li><b>Datos:</b> r = 10 m, T = 60 s (una vuelta).</li></ol>
+<div class="f"><b>Fórmulas:</b><br>f = 1 / T<br>ω = 2π / T<br>v = ω · r<br>a<sub>c</sub> = ω² · r</div>
+<div class="r"><b>Reemplazo:</b><br>f = 1 / 60 ≈ <b>0,0167 Hz</b><br>ω = 2π / 60 ≈ <b>0,105 rad/s</b><br>v = 0,105 · 10 ≈ <b>1,05 m/s</b><br>a<sub>c</sub> = 0,105² · 10 ≈ <b>0,110 m/s²</b></div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>Una persona sentada a 5 m del eje, ¿qué ω y qué v tiene? Compara con la del borde.</li><li>¿Por qué a<sub>c</sub> no es cero si la rapidez es constante?</li></ol></div>
+<details><summary>Ver respuestas orientadoras</summary><p>1) Tiene la misma ω = 0,105 rad/s, pero v = ω·r = 0,105·5 ≈ 0,52 m/s, la mitad. 2) Porque la dirección de la velocidad cambia continuamente: hay aceleración hacia el centro. Así respondemos la pregunta detonadora: lo igual es ω, T y f; lo diferente es v.</p></details>
+
+<h3>Ejemplo 2. La lavadora en el centrifugado</h3>
+<p>El tambor de una lavadora, de 0,25 m de radio, gira a 1 200 rpm. Calcula su velocidad angular, la rapidez de la ropa pegada a la pared y su aceleración centrípeta. Compárala con g.</p>
+<ol class="p"><li><b>Datos:</b> f = 1 200 rpm, r = 0,25 m.</li></ol>
+<div class="f"><b>Conversión de rpm a rad/s:</b><br>1 rev = 2π rad<br>1 min = 60 s<br><b>ω = f(rpm) · 2π / 60</b><br><b>Otras fórmulas:</b><br>v = ω · r<br>a<sub>c</sub> = ω² · r</div>
+<div class="r"><b>Reemplazo:</b><br>ω = 1 200 · 2π / 60 ≈ <b>125,7 rad/s</b><br>v = 125,7 · 0,25 ≈ <b>31,4 m/s</b><br>a<sub>c</sub> = 125,7² · 0,25 ≈ <b>3 948 m/s²</b><br>a<sub>c</sub> / g = 3 948 / 9,8 ≈ <b>403</b></div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>La aceleración es unas 400 veces g. ¿Por qué esto ayuda a sacar el agua de la ropa?</li><li>Si el tambor girara a la mitad de las rpm, ¿cuántas veces menor sería a<sub>c</sub>?</li></ol></div>
+<details><summary>Ver respuestas orientadoras</summary><p>1) El agua necesita una fuerza centrípeta que las fibras no le dan; sale por los agujeros en línea recta (tangente) y la ropa queda dentro. 2) a<sub>c</sub> depende de ω²: con la mitad de ω, es 4 veces menor.</p></details>
+
+<h3>Ejemplo 3. La llanta de una bicicleta (despejar ω)</h3>
+<p>Una bicicleta avanza a 6 m/s y sus llantas tienen 0,35 m de radio. ¿Cuál es la velocidad angular de las llantas, cuántas rpm son y cuántas vueltas dan en 10 s?</p>
+<ol class="p"><li><b>Datos:</b> v = 6 m/s (rapidez de un punto del borde de la llanta), r = 0,35 m, t = 10 s.</li></ol>
+<div class="f"><b>Despeje de ω:</b><br>v = ω · r<br><b>ω = v / r</b><br><b>Frecuencia y rpm:</b><br>ω = 2π · f<br><b>f = ω / (2π)</b><br>rpm = f · 60<br><b>Vueltas:</b> N = f · t<small>N = número de vueltas · t (minúscula) = tiempo transcurrido (s)</small></div>
+<div class="r"><b>Reemplazo:</b><br>ω = 6 / 0,35 ≈ <b>17,1 rad/s</b><br>f = 17,1 / (2π) ≈ 2,73 Hz<br>rpm = 2,73 · 60 ≈ <b>164 rpm</b><br>N = 2,73 · 10 ≈ <b>27,3 vueltas</b></div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>Si la bicicleta tuviera llantas más grandes y fuera a la misma velocidad, ¿las llantas girarían más rápido o más lento? ¿Por qué?</li><li>¿Qué distancia recorre la bicicleta en esos 10 s?</li></ol></div>
+<details><summary>Ver respuestas orientadoras</summary><p>1) Más lento, porque ω = v / r: con mayor r, menor ω. 2) Distancia = v·t = 6 · 10 = 60 m. Comprobación: 27,3 vueltas · (2π·0,35 m) ≈ 60 m.</p></details>
+
+<h3>Ejemplo 4. Un carro en una curva (fuerza centrípeta)</h3>
+<p>Un carro de 1 000 kg toma una curva plana de 50 m de radio a 54 km/h. ¿Cuál es su aceleración centrípeta y qué fuerza de fricción necesita? ¿Qué pasa si duplica la velocidad?</p>
+<ol class="p"><li><b>Datos:</b> m = 1 000 kg, r = 50 m, v = 54 km/h. Primero a m/s: 54 / 3,6 = 15 m/s.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>a<sub>c</sub> = v² / r<br>F<sub>c</sub> = m · a<sub>c</sub></div>
+<div class="r"><b>Reemplazo (15 m/s):</b><br>a<sub>c</sub> = 15² / 50 = 225 / 50 = <b>4,5 m/s²</b><br>F<sub>c</sub> = 1 000 · 4,5 = <b>4 500 N</b><br><b>Con 30 m/s:</b><br>a<sub>c</sub> = 30² / 50 = <b>18 m/s²</b><br>F<sub>c</sub> = 1 000 · 18 = <b>18 000 N</b></div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>Al duplicar la velocidad, ¿cuántas veces aumenta la fuerza necesaria? ¿Por qué?</li><li>Si el pavimento está mojado y la fricción máxima disminuye, ¿qué debe hacer el conductor?</li></ol></div>
+<details><summary>Ver respuestas orientadoras</summary><p>1) Se multiplica por 4, porque F depende de v². 2) Reducir la velocidad (o usar una curva de mayor radio): si la fuerza necesaria supera la fricción máxima, el carro derrapa y sale por la tangente.</p></details>
+
+<h3>Ejemplo 5. El carrusel (posición angular y despejar t)</h3>
+<p>Un carrusel gira con ω = 0,8 rad/s. ¿Qué ángulo y cuántas vueltas recorre en 2 minutos? ¿Cuánto tarda en dar 5 vueltas?</p>
+<ol class="p"><li><b>Datos:</b> ω = 0,8 rad/s, t = 2 min = 120 s, N = 5 vueltas.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>θ = ω · t<br>vueltas = θ / (2π)<br><b>Despeje de t:</b><br>θ = ω · t<br><b>t = θ / ω</b><br>θ = N · 2π<small>θ = ángulo (rad) · t (minúscula) = tiempo (s) · N = número de vueltas</small></div>
+<div class="r"><b>Reemplazo:</b><br>θ = 0,8 · 120 = <b>96 rad</b><br>vueltas = 96 / (2π) ≈ <b>15,3 vueltas</b><br>θ = 5 · 2π ≈ 31,4 rad<br>t = 31,4 / 0,8 ≈ <b>39,3 s</b></div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>¿Cuál es el periodo del carrusel? ¿Coincide con el tiempo de 5 vueltas dividido entre 5?</li><li>¿En qué se parece la ecuación θ = ω·t a la del MRU?</li></ol></div>
+<details><summary>Ver respuestas orientadoras</summary><p>1) T = 2π / 0,8 ≈ 7,85 s, y 39,3 / 5 ≈ 7,85 s: coincide. 2) Es igual a x = v·t, con el ángulo θ en lugar de la posición x y la velocidad angular ω en lugar de v.</p></details>
+
+<h3>Ejemplo 6. La Luna: ¿cuánta aceleración tiene?</h3>
+<p>La Luna orbita la Tierra en una circunferencia de radio 3,84 × 10⁸ m, con un periodo de 27,3 días. Calcula su rapidez y su aceleración centrípeta, y compárala con g = 9,8 m/s².</p>
+<ol class="p"><li><b>Datos:</b> r = 3,84 × 10⁸ m, T = 27,3 días = 27,3 · 86 400 s ≈ 2,36 × 10⁶ s.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>v = 2π · r / T<br>a<sub>c</sub> = v² / r<br>razón = g / a<sub>c</sub></div>
+<div class="r"><b>Reemplazo:</b><br>v = 2π · 3,84 × 10⁸ / 2,36 × 10⁶ ≈ <b>1 023 m/s</b><br>a<sub>c</sub> = 1 023² / 3,84 × 10⁸ ≈ <b>2,73 × 10⁻³ m/s²</b><br>razón = 9,8 / 2,73 × 10⁻³ ≈ <b>3 590</b></div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>La Luna está unas 60 veces más lejos del centro de la Tierra que nosotros. ¿Qué relación hay entre 60² y 3 590?</li><li>¿Qué fuerza hace de fuerza centrípeta en este movimiento?</li></ol></div>
+<details><summary>Ver respuestas orientadoras</summary><p>1) 60² = 3 600, casi igual a 3 590: la gravedad disminuye con el cuadrado de la distancia. Esa fue la comprobación que hizo Newton. 2) La fuerza de gravedad de la Tierra sobre la Luna.</p></details></section>
+
+<section id="simulador"><h2>4. Simulador de movimiento circular uniforme</h2>
+<p>Cambia el <b>radio</b>, el <b>periodo</b> y la <b>masa</b>, y observa el cuerpo girar. Activa el <b>cuerpo B</b> (a la mitad del radio) para comprobar qué magnitudes son iguales y cuáles cambian. La gráfica θ – t muestra que la posición angular crece de manera uniforme.</p>
+<div class="sim">
+<div class="fila" id="ctl"></div>
+<div class="dos"><svg id="sv" viewBox="0 0 420 340" role="img" aria-label="Animación del movimiento circular"></svg><svg id="gx" viewBox="0 0 420 340" role="img" aria-label="Gráfica de posición angular contra tiempo"></svg></div>
+<div class="botones"><button id="go" class="bt" type="button">▶ Iniciar</button><button id="rs" class="bt btn2" type="button">↺ Reiniciar</button></div>
+<div class="lec" id="lec"></div>
+<div class="r" id="info"></div>
+<div class="ts"><table id="tb"></table></div>
+<div class="nota"><b>Flechas:</b> <b style="color:#0F6E56">verde = velocidad v</b> (tangente a la circunferencia) y <b style="color:#993C1D">roja = aceleración centrípeta a<sub>c</sub></b> (hacia el centro). Su longitud es solo ilustrativa: si hay dos cuerpos, la flecha del cuerpo B muestra la proporción real respecto a la del cuerpo A.</div>
+</div></section>
+
+<section id="ejercicios"><h2>5. Mis ejercicios personalizados</h2>
+<p>Elige tu <b>curso</b> y escribe tu <b>código de estudiante</b> (o tu documento de identidad). Con tu curso y los dos últimos dígitos del código se generan números solo para ti: dos estudiantes del mismo curso con códigos distintos, o con el mismo código pero de cursos distintos, resuelven datos diferentes. Todo ocurre en tu navegador: no se envía ni se guarda nada. Son 12 ejercicios que cubren todo el tema.</p>
+<div class="sim"><div class="fila"><div><label for="curso">Tu curso</label><select id="curso"><option value="0">10TA</option><option value="1">10TB</option><option value="2">10TC</option><option value="3">10TD</option><option value="4">10TE</option></select></div><div><label for="cod">Tu código o documento</label><input id="cod" class="inp" type="text" inputmode="numeric" placeholder="Ej.: 20231237"></div><div><button id="gen" class="bt" type="button">Generar mis ejercicios</button></div></div></div>
+<div id="ejs"></div>
+<details><summary>Vuelve a la pregunta detonadora: ¿cuál es tu respuesta ahora?</summary>
+<p>La persona del borde se mueve más rápido (mayor v = ω·r), pero ambas tienen la <b>misma velocidad angular</b>, periodo y frecuencia. Aunque la rapidez sea constante, la dirección de la velocidad cambia, así que hay una aceleración centrípeta hacia el centro. La «fuerza hacia afuera» que sienten no es una fuerza real: es la inercia del cuerpo, que tiende a seguir en línea recta mientras el asiento lo obliga a girar.</p></details></section>
+</div>
+
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+var PI=Math.PI;
+function S(x){var n=Number(x.toPrecision(4));return (n<0?"\u2212":"")+Math.abs(n).toLocaleString("es-CO",{maximumFractionDigits:8}).replace(/\./g,"\u00A0")}
+function fx(x,d){var n=Number(x.toFixed(d));return (n<0?"\u2212":"")+Math.abs(n).toLocaleString("es-CO",{maximumFractionDigits:d}).replace(/\./g,"\u00A0")}
+function arrow(x1,y1,x2,y2,k,w){var dx=x2-x1,dy=y2-y1,L=Math.sqrt(dx*dx+dy*dy);if(L<3)return"";var a=Math.atan2(dy,dx),z=Math.min(10,L*.6);
+ return "<line x1='"+x1+"' y1='"+y1+"' x2='"+(x2-Math.cos(a)*z*.7)+"' y2='"+(y2-Math.sin(a)*z*.7)+"' stroke='"+k+"' stroke-width='"+w+"' stroke-linecap='round'/><polygon points='"+x2+","+y2+" "+(x2-z*Math.cos(a-.4))+","+(y2-z*Math.sin(a-.4))+" "+(x2-z*Math.cos(a+.4))+","+(y2-z*Math.sin(a+.4))+"' fill='"+k+"'/>"}
+
+/* ===== Figura de conceptos: tres puntos de la trayectoria ===== */
+(function(){
+ var cx=200,cy=135,R=92,o="";
+ o+="<circle cx='"+cx+"' cy='"+cy+"' r='"+R+"' fill='none' stroke='#9fb0e8' stroke-width='2' stroke-dasharray='6 5'/>";
+ [40,160,280].forEach(function(g,i){
+  var th=g*PI/180,c=Math.cos(th),s=Math.sin(th),bx=cx+R*c,by=cy-R*s,n=i+1;
+  var tx=-s,ty=-c,vx=bx+tx*58,vy=by+ty*58,ax=bx-c*40,ay=by+s*40;
+  o+="<line x1='"+cx+"' y1='"+cy+"' x2='"+bx+"' y2='"+by+"' stroke='#bbb' stroke-width='1.3' stroke-dasharray='4 4'/>";
+  o+=arrow(bx,by,vx,vy,"#1D9E75",4)+arrow(bx,by,ax,ay,"#D85A30",4);
+  o+="<circle cx='"+bx+"' cy='"+by+"' r='10' fill='#2d5bff' stroke='#1f44c4' stroke-width='2'/><text x='"+bx+"' y='"+(by+4)+"' font-size='12' font-weight='700' fill='#fff' text-anchor='middle'>"+n+"</text>";
+  o+="<text x='"+(vx+tx*14)+"' y='"+(vy+ty*14+5)+"' font-size='15' font-weight='700' fill='#0F6E56' text-anchor='middle'>v<tspan font-size='11' dy='3'>"+n+"</tspan></text>";
+  var ux=(ax-bx)/40,uy=(ay-by)/40;
+  o+="<text x='"+((bx+ax)/2+uy*16)+"' y='"+((by+ay)/2-ux*16+5)+"' font-size='15' font-weight='700' fill='#993C1D' text-anchor='middle'>a<tspan font-size='11' dy='3'>c"+n+"</tspan></text>";
+ });
+ var t1=40*PI/180;
+ o+="<path d='M"+(cx+28)+" "+cy+" A28 28 0 0 0 "+(cx+28*Math.cos(t1))+" "+(cy-28*Math.sin(t1))+"' fill='none' stroke='#534AB7' stroke-width='2.5'/><text x='"+(cx+42)+"' y='"+(cy-4)+"' font-size='15' font-weight='700' fill='#534AB7'>θ</text>";
+ o+="<line x1='"+cx+"' y1='"+cy+"' x2='"+(cx+R+22)+"' y2='"+cy+"' stroke='#ccc' stroke-dasharray='3 4'/><circle cx='"+cx+"' cy='"+cy+"' r='4' fill='#222'/><text x='"+(cx-44)+"' y='"+(cy+20)+"' font-size='13' font-weight='700' fill='#555'>centro</text>";
+ $("fig1").innerHTML=o})();
+
+/* ===== SIMULADOR ===== */
+var ST={r:3,T:4,m:2,B:true,V:true},t=0,run=false,last=0,SP=1,CB={A:"#2d5bff",B:"#BA7517"};
+function rg(id,lab,mn,mx,sp,v,u){return "<div><label for='"+id+"'>"+lab+": <b id='"+id+"_o'>"+fx(v,1)+" "+u+"</b></label><input type='range' id='"+id+"' min='"+mn+"' max='"+mx+"' step='"+sp+"' value='"+v+"'></div>"}
+function ctl(){
+ $("ctl").innerHTML=rg("r","Radio r",1,5,.5,ST.r,"m")+rg("T","Periodo T",.5,10,.5,ST.T,"s")+rg("m","Masa m",.5,10,.5,ST.m,"kg")+
+ "<div><label for='vel'>Reproducción</label><select id='vel'><option value='1'>Normal (×1)</option><option value='0.5'>Lenta (×0,5)</option><option value='0.25'>Muy lenta (×0,25)</option></select></div>"+
+ "<div class='chk'><input type='checkbox' id='B'"+(ST.B?" checked":"")+"><label for='B' style='margin:0'>Mostrar cuerpo B (r/2)</label></div>"+
+ "<div class='chk'><input type='checkbox' id='V'"+(ST.V?" checked":"")+"><label for='V' style='margin:0'>Mostrar vectores</label></div>";
+ $("vel").value=String(SP)}
+function mod(){var w=2*PI/ST.T;return{w:w,f:1/ST.T,v:w*ST.r,a:w*w*ST.r,F:ST.m*w*w*ST.r,vB:w*ST.r/2,aB:w*w*ST.r/2,FB:ST.m*w*w*ST.r/2}}
+function info(){
+ var M=mod();
+ $("info").innerHTML="<b>Datos comunes</b><br>T = "+fx(ST.T,2)+" s<br>f = 1/T = <b>"+fx(M.f,3)+" Hz</b> ("+fx(M.f*60,1)+" rpm)<br>ω = 2π/T = <b>"+fx(M.w,3)+" rad/s</b><br><b>Cuerpo A</b> (r = "+fx(ST.r,1)+" m)<br>v = ω·r = <b>"+fx(M.v,3)+" m/s</b><br>a<sub>c</sub> = ω²·r = <b>"+fx(M.a,3)+" m/s²</b><br>F<sub>c</sub> = m·a<sub>c</sub> = <b>"+fx(M.F,2)+" N</b>";
+ var tb="<tr><th>Magnitud</th><th>Cuerpo A (r = "+fx(ST.r,1)+" m)</th>"+(ST.B?"<th>Cuerpo B (r = "+fx(ST.r/2,2)+" m)</th><th>¿Cambia?</th>":"")+"</tr>";
+ tb+="<tr><td>Periodo T (s)</td><td>"+fx(ST.T,2)+"</td>"+(ST.B?"<td>"+fx(ST.T,2)+"</td><td>No</td>":"")+"</tr>";
+ tb+="<tr><td>Velocidad angular ω (rad/s)</td><td>"+fx(M.w,3)+"</td>"+(ST.B?"<td>"+fx(M.w,3)+"</td><td>No</td>":"")+"</tr>";
+ tb+="<tr><td>Rapidez v (m/s)</td><td>"+fx(M.v,3)+"</td>"+(ST.B?"<td>"+fx(M.vB,3)+"</td><td>Sí (mitad)</td>":"")+"</tr>";
+ tb+="<tr><td>Aceleración a<sub>c</sub> (m/s²)</td><td>"+fx(M.a,3)+"</td>"+(ST.B?"<td>"+fx(M.aB,3)+"</td><td>Sí (mitad)</td>":"")+"</tr>";
+ tb+="<tr><td>Fuerza F<sub>c</sub> (N)</td><td>"+fx(M.F,2)+"</td>"+(ST.B?"<td>"+fx(M.FB,2)+"</td><td>Sí (mitad)</td>":"")+"</tr>";
+ $("tb").innerHTML=tb}
+function frame(){
+ var M=mod(),th=M.w*t,cx=210,cy=170,Rp=32*ST.r,c=Math.cos(th),s=Math.sin(th),o="",i;
+ o+="<circle cx='"+cx+"' cy='"+cy+"' r='"+Rp+"' fill='none' stroke='#9fb0e8' stroke-width='2' stroke-dasharray='6 5'/>";
+ if(ST.B)o+="<circle cx='"+cx+"' cy='"+cy+"' r='"+(Rp/2)+"' fill='none' stroke='#e0c9a0' stroke-width='2' stroke-dasharray='6 5'/>";
+ for(i=0;i<8;i++){var a=i*PI/4;o+="<circle cx='"+(cx+Rp*Math.cos(a))+"' cy='"+(cy-Rp*Math.sin(a))+"' r='2.5' fill='#bbb'/>"}
+ var tt=th%(2*PI);if(tt>0.05){var rr=24;o+="<path d='M"+(cx+rr)+" "+cy+" A"+rr+" "+rr+" 0 "+(tt>PI?1:0)+" 0 "+(cx+rr*Math.cos(tt))+" "+(cy-rr*Math.sin(tt))+"' fill='none' stroke='#534AB7' stroke-width='2.5'/><text x='"+(cx+rr*1.9*Math.cos(tt/2))+"' y='"+(cy-rr*1.9*Math.sin(tt/2)+5)+"' font-size='14' font-weight='700' fill='#534AB7' text-anchor='middle'>θ</text>"}
+ function cuerpo(R,k,LV,LA,nom){var x=cx+R*c,y=cy-R*s,q="<line x1='"+cx+"' y1='"+cy+"' x2='"+x+"' y2='"+y+"' stroke='"+k+"' stroke-width='1.5' stroke-dasharray='4 4'/>";
+  if(ST.V)q+=arrow(x,y,x-s*LV,y-c*LV,"#1D9E75",3.5)+arrow(x,y,x-c*LA,y+s*LA,"#D85A30",3.5);
+  return q+"<circle cx='"+x+"' cy='"+y+"' r='10' fill='"+k+"' stroke='#222' stroke-width='1.5'/><text x='"+x+"' y='"+(y+4)+"' font-size='11' font-weight='700' fill='#fff' text-anchor='middle'>"+nom+"</text>"}
+ o+=cuerpo(Rp,CB.A,62,48,"A");
+ if(ST.B)o+=cuerpo(Rp/2,CB.B,31,24,"B");
+ o+="<circle cx='"+cx+"' cy='"+cy+"' r='4' fill='#222'/>";
+  $("sv").innerHTML=o;
+ var g="<line x1='40' y1='300' x2='410' y2='300' stroke='#444' stroke-width='1.5'/><line x1='40' y1='20' x2='40' y2='300' stroke='#444' stroke-width='1.5'/><text x='414' y='296' font-size='13' fill='#444'>t</text><text x='6' y='26' font-size='13' fill='#444'>θ</text>";
+ [1,2,3].forEach(function(k){g+="<line x1='"+(40+k*120)+"' y1='294' x2='"+(40+k*120)+"' y2='306' stroke='#444'/><text x='"+(40+k*120)+"' y='322' font-size='13' text-anchor='middle' fill='#444'>"+k+"T</text><line x1='34' y1='"+(300-k*80)+"' x2='46' y2='"+(300-k*80)+"' stroke='#444'/><text x='30' y='"+(304-k*80)+"' font-size='12' text-anchor='end' fill='#444'>"+(2*k)+"π</text>"});
+ g+="<line x1='40' y1='300' x2='400' y2='60' stroke='#534AB7' stroke-width='3'/>";
+ var tm=t%(3*ST.T);g+="<circle cx='"+(40+tm/(3*ST.T)*360)+"' cy='"+(300-M.w*tm/(6*PI)*240)+"' r='7' fill='#ffd500' stroke='#1f44c4' stroke-width='2'/><text x='230' y='60' font-size='13' fill='#534AB7' font-weight='700'>θ = ω · t (recta)</text>";
+ $("gx").innerHTML=g;
+ $("lec").innerHTML="<span>t = "+fx(t,2)+" s</span><span>θ = "+fx(th,2)+" rad</span><span>vueltas = "+fx(th/(2*PI),2)+"</span>"}
+function loop(now){if(!run)return;t+=(now-last)/1000*SP;last=now;frame();requestAnimationFrame(loop)}
+$("go").addEventListener("click",function(){run=!run;$("go").textContent=run?"⏸ Pausar":"▶ Iniciar";if(run){last=performance.now();requestAnimationFrame(loop)}});
+$("rs").addEventListener("click",function(){t=0;run=false;$("go").textContent="▶ Iniciar";frame()});
+$("ctl").addEventListener("input",function(e){
+ var id=e.target.id;
+ if(id==="vel"){SP=+e.target.value;return}
+ if(id==="B"||id==="V"){ST[id]=e.target.checked}
+ else{ST[id]=+e.target.value;$(id+"_o").textContent=fx(ST[id],1)+" "+{r:"m",T:"s",m:"kg"}[id]}
+ info();frame()});
+ctl();info();frame();
+
+/* ===== EJERCICIOS PERSONALIZADOS (curso + código) ===== */
+function BL(x){return "<div class='f'>"+x+"</div>"}function GR(x){return "<div class='r'>"+x+"</div>"}
+function ejercicios(c,n){
+ var k=n+37*c,sol=[];
+ function q(i,m){return (k+i)%m}
+ /* 1 */ var N1=20+q(1,31),t1=10+q(2,11),T1=t1/N1,f1=N1/t1;
+ sol.push(["Un ventilador de techo","Un ventilador de techo da <b>"+N1+" vueltas</b> en <b>"+t1+" s</b>. Calcula su periodo, su frecuencia y su velocidad angular.",
+  ["Si diera el doble de vueltas en el mismo tiempo, ¿qué pasaría con T, f y ω?","¿Cuántas vueltas da en un minuto?"],
+  BL("<b>Fórmulas:</b><br>T = t / N<br>f = N / t<br>ω = 2π · f<small><b>T</b> (mayúscula) = periodo · <b>t</b> (minúscula) = tiempo total · <b>N</b> = número de vueltas</small>")+GR("<b>Reemplazo:</b><br>T = "+t1+" / "+N1+" ≈ <b>"+S(T1)+" s</b><br>f = "+N1+" / "+t1+" ≈ <b>"+S(f1)+" Hz</b><br>ω = 2π · "+S(f1)+" ≈ <b>"+S(2*PI*f1)+" rad/s</b>")+"<p>Análisis: con el doble de vueltas, T se reduce a la mitad y f y ω se duplican. En un minuto da "+fx(f1*60,1)+" vueltas ("+fx(f1*60,1)+" rpm).</p>"]);
+ /* 2 */ var R2=300+q(3,13)*50,f2=R2/60;
+ sol.push(["De rpm a rad/s","Un ventilador gira a <b>"+R2+" rpm</b>. Expresa su frecuencia en hercios, su velocidad angular en rad/s y calcula su periodo.",
+  ["¿Cuántos radianes recorre en un minuto?","¿Cuál es mayor: 1 rpm o 1 rad/s? Justifica."],
+  BL("<b>Fórmulas:</b><br>f = rpm / 60<br>ω = 2π · f<br>T = 1 / f")+GR("<b>Reemplazo:</b><br>f = "+R2+" / 60 ≈ <b>"+S(f2)+" Hz</b><br>ω = 2π · "+S(f2)+" ≈ <b>"+S(2*PI*f2)+" rad/s</b><br>T = 1 / "+S(f2)+" ≈ <b>"+S(1/f2)+" s</b>")+"<p>Análisis: en un minuto recorre "+R2+" · 2π ≈ "+S(R2*2*PI)+" rad. 1 rad/s ≈ 9,55 rpm, así que 1 rad/s es mayor.</p>"]);
+ /* 3 */ var R3=200+q(5,16)*20,w3=R3*2*PI/60,v3=w3*.06;
+ sol.push(["Un disco compacto","Un disco compacto de 6,0 cm de radio gira a <b>"+R3+" rpm</b>. Calcula su velocidad angular y la rapidez de un punto de su borde.",
+  ["Un punto a 3,0 cm del centro, ¿tiene la misma ω? ¿Y la misma rapidez? Calcúlala.","En un CD de audio la lectura se hace con rapidez lineal constante: ¿qué debe pasar con las rpm al leer hacia el borde?"],
+  BL("<b>Fórmulas:</b><br>ω = rpm · 2π / 60<br>v = ω · r")+GR("<b>Reemplazo:</b><br>ω = "+R3+" · 2π / 60 ≈ <b>"+S(w3)+" rad/s</b><br>v = "+S(w3)+" · 0,060 ≈ <b>"+S(v3)+" m/s</b>")+"<p>Análisis: a 3 cm, la misma ω ("+S(w3)+" rad/s) pero la mitad de rapidez ("+S(v3/2)+" m/s). Para mantener v constante al alejarse del centro (mayor r), ω debe disminuir: las rpm bajan.</p>"]);
+ /* 4 */ var r4=8+q(6,13),T4=40+q(7,21),w4=2*PI/T4,v4=w4*r4,a4=w4*w4*r4;
+ sol.push(["Una noria","Una rueda de la fortuna de <b>"+r4+" m</b> de radio da una vuelta cada <b>"+T4+" s</b>. Calcula la velocidad angular, la rapidez y la aceleración centrípeta de una persona en el borde.",
+  ["Una persona sentada a la mitad del radio, ¿qué ω, v y a<sub>c</sub> tiene?","¿Por qué hay aceleración si la rapidez es constante?"],
+  BL("<b>Fórmulas:</b><br>ω = 2π / T<br>v = ω · r<br>a<sub>c</sub> = ω² · r")+GR("<b>Reemplazo:</b><br>ω = 2π / "+T4+" ≈ <b>"+S(w4)+" rad/s</b><br>v = "+S(w4)+" · "+r4+" ≈ <b>"+S(v4)+" m/s</b><br>a<sub>c</sub> = "+S(w4)+"² · "+r4+" ≈ <b>"+S(a4)+" m/s²</b>")+"<p>Análisis: a r/2: ω igual ("+S(w4)+" rad/s), v = "+S(v4/2)+" m/s y a<sub>c</sub> = "+S(a4/2)+" m/s². Hay aceleración porque la dirección de v cambia continuamente.</p>"]);
+ /* 5 */ var r5=2+q(8,6)*.5,T5=5+q(9,6),v5=2*PI*r5/T5,w5=2*PI/T5,a5=v5*v5/r5;
+ sol.push(["El carrusel","Un carrusel de <b>"+fx(r5,1)+" m</b> de radio da una vuelta en <b>"+T5+" s</b>. Calcula la rapidez de un caballito del borde, su velocidad angular y su aceleración centrípeta.",
+  ["Un caballito a 1 m del eje, ¿qué rapidez tiene?","Si el carrusel girara con el doble de rapidez angular, ¿cuántas veces aumentaría a<sub>c</sub>?"],
+  BL("<b>Fórmulas:</b><br>v = 2π · r / T<br>ω = 2π / T<br>a<sub>c</sub> = v² / r")+GR("<b>Reemplazo:</b><br>v = 2π · "+fx(r5,1)+" / "+T5+" ≈ <b>"+S(v5)+" m/s</b><br>ω = 2π / "+T5+" ≈ <b>"+S(w5)+" rad/s</b><br>a<sub>c</sub> = "+S(v5)+"² / "+fx(r5,1)+" ≈ <b>"+S(a5)+" m/s²</b>")+"<p>Análisis: a 1 m, v = ω·r = "+S(w5)+" m/s. Como a<sub>c</sub> = ω²·r, con el doble de ω aumenta 4 veces.</p>"]);
+ /* 6 */ var w6=20+q(10,21),r6=.25+q(11,6)*.05,v6=Number((w6*r6).toFixed(2)),r6c=v6/w6;
+ sol.push(["¿De qué radio es la llanta? (hallar r)","Un punto del borde de una llanta tiene una rapidez de <b>"+fx(v6,2)+" m/s</b> cuando la llanta gira con una velocidad angular de <b>"+w6+" rad/s</b>. ¿Cuál es el radio de la llanta?",
+  ["Si la llanta gira al doble de ω con el mismo radio, ¿cuánto vale la rapidez del borde?","Expresa la velocidad angular en rpm."],
+  BL("<b>Despeje de r:</b><br>v = ω · r<br><b>r = v / ω</b>")+GR("<b>Reemplazo:</b><br>r = "+fx(v6,2)+" / "+w6+" ≈ <b>"+S(r6c)+" m</b> (≈ "+fx(r6c*100,0)+" cm)")+"<p>Análisis: con el doble de ω, la rapidez también se duplica: "+fx(2*v6,2)+" m/s (v = ω·r). En rpm: "+w6+" · 60 / (2π) ≈ "+S(w6*60/(2*PI))+" rpm.</p>"]);
+ /* 7 */ var v7=4+q(12,9),r7=.3+q(13,4)*.02,t7=10+q(14,11),w7=v7/r7,f7=w7/(2*PI);
+ sol.push(["La llanta de una bicicleta","Una bicicleta va a <b>"+v7+" m/s</b> y sus llantas tienen <b>"+fx(r7,2)+" m</b> de radio. Calcula la velocidad angular de las llantas, las rpm y cuántas vueltas dan en <b>"+t7+" s</b>.",
+  ["¿Qué distancia recorre la bicicleta en ese tiempo y cómo se relaciona con las vueltas?","Con llantas más grandes y la misma rapidez, ¿las rpm suben o bajan?"],
+  BL("<b>Despeje de ω:</b><br>v = ω · r<br><b>ω = v / r</b><br><b>Otras fórmulas:</b><br>f = ω / (2π)<br>rpm = f · 60<br>N = f · t<small>N = número de vueltas · t (minúscula) = tiempo (s)</small>")+GR("<b>Reemplazo:</b><br>ω = "+v7+" / "+fx(r7,2)+" ≈ <b>"+S(w7)+" rad/s</b><br>f = "+S(w7)+" / (2π) ≈ "+S(f7)+" Hz<br>rpm = "+S(f7)+" · 60 ≈ <b>"+S(f7*60)+" rpm</b><br>N = "+S(f7)+" · "+t7+" ≈ <b>"+S(f7*t7)+" vueltas</b>")+"<p>Análisis: distancia = v·t = "+(v7*t7)+" m, igual a N·(2π·r) = "+S(f7*t7*2*PI*r7)+" m. Con llantas más grandes, ω = v/r disminuye: bajan las rpm.</p>"]);
+ /* 8 */ var w8=.5+q(15,11)*.1,t8=60+q(16,61),N8=3+q(17,6),th8=w8*t8,tN=N8*2*PI/w8;
+ sol.push(["Ángulo recorrido y tiempo","Un disco giratorio de una feria tiene una velocidad angular de <b>"+fx(w8,1)+" rad/s</b>. ¿Qué ángulo y cuántas vueltas recorre en <b>"+t8+" s</b>? ¿Cuánto tarda en dar <b>"+N8+" vueltas</b>?",
+  ["¿Cuál es el periodo del disco? Compáralo con el tiempo de "+N8+" vueltas dividido entre "+N8+".","¿Con qué ecuación del MRU se puede comparar θ = ω·t?"],
+  BL("<b>Fórmulas:</b><br>θ = ω · t<br>vueltas = θ / (2π)<br><b>Despeje de t:</b><br>θ = ω · t<br><b>t = θ / ω</b><br>θ = N · 2π<small>t (minúscula) = tiempo (s) · N = número de vueltas · θ = ángulo (rad)</small>")+GR("<b>Reemplazo:</b><br>θ = "+fx(w8,1)+" · "+t8+" = <b>"+S(th8)+" rad</b><br>vueltas = "+S(th8)+" / (2π) ≈ <b>"+S(th8/(2*PI))+"</b><br>θ = "+N8+" · 2π ≈ "+S(N8*2*PI)+" rad<br>t = "+S(N8*2*PI)+" / "+fx(w8,1)+" ≈ <b>"+S(tN)+" s</b>")+"<p>Análisis: T = 2π / "+fx(w8,1)+" ≈ "+S(2*PI/w8)+" s y "+S(tN)+" / "+N8+" ≈ "+S(tN/N8)+" s: coinciden. θ = ω·t es como x = v·t con ángulos.</p>"]);
+ /* 9 */ var m9=800+q(18,9)*100,v9=10+q(19,11),r9=40+q(20,31),a9=v9*v9/r9;
+ sol.push(["Un carro en una curva","Un carro de <b>"+m9+" kg</b> toma una curva plana de <b>"+r9+" m</b> de radio con una rapidez de <b>"+v9+" m/s</b>. Calcula su aceleración centrípeta y la fuerza de fricción que necesita.",
+  ["Si duplica la rapidez, ¿cuántas veces aumenta la fuerza necesaria?","¿Hacia dónde apunta la fuerza de fricción y qué ocurre si no es suficiente?"],
+  BL("<b>Fórmulas:</b><br>a<sub>c</sub> = v² / r<br>F<sub>c</sub> = m · a<sub>c</sub>")+GR("<b>Reemplazo:</b><br>a<sub>c</sub> = "+v9+"² / "+r9+" ≈ <b>"+S(a9)+" m/s²</b><br>F<sub>c</sub> = "+m9+" · "+S(a9)+" ≈ <b>"+S(m9*a9)+" N</b>")+"<p>Análisis: con el doble de rapidez, F aumenta 4 veces ("+S(4*m9*a9)+" N), porque depende de v². La fricción apunta hacia el centro de la curva; si no alcanza, el carro derrapa y sale por la tangente.</p>"]);
+ /* 10 */ var m10=1000+q(21,8)*100,r10=30+q(22,21),F10=6000+q(23,9)*500,v10=Math.sqrt(F10*r10/m10);
+ sol.push(["¿Cuál es la rapidez máxima en la curva? (hallar v)","Una curva plana de <b>"+r10+" m</b> de radio ofrece a un carro de <b>"+m10+" kg</b> una fuerza de fricción máxima de <b>"+F10+" N</b>. ¿Cuál es la mayor rapidez con la que puede tomar la curva sin derrapar? Exprésala en m/s y en km/h.",
+  ["Si la fricción máxima se reduce a la mitad (pavimento mojado), ¿cuántas veces menor es la rapidez máxima?","¿Cambia la rapidez máxima si el carro lleva más pasajeros (más masa)? Justifica."],
+  BL("<b>Despeje de v:</b><br>F<sub>c</sub> = m · v² / r<br>F<sub>c</sub> · r = m · v²<br>v² = F<sub>c</sub> · r / m<br><b>v = √( F<sub>c</sub> · r / m )</b>")+GR("<b>Reemplazo:</b><br>v = √( "+F10+" · "+r10+" / "+m10+" ) = √"+S(F10*r10/m10)+"<br><b>v ≈ "+S(v10)+" m/s</b><br>v ≈ "+S(v10)+" · 3,6 ≈ <b>"+S(v10*3.6)+" km/h</b>")+"<p>Análisis: con la mitad de la fuerza, v disminuye √2 ≈ 1,41 veces (v depende de √F). Con la fuerza dada, más masa reduce la rapidez máxima (v depende de 1/√m). En una curva real la fricción máxima es proporcional al peso (μ·m·g): la masa se cancela y la rapidez máxima no depende de ella.</p>"]);
+ /* 11 */ var r11a=.04+q(24,5)*.01,r11b=.12+q(25,5)*.01,f11=5+q(26,11),w11=2*PI*f11;
+ sol.push(["Dos puntos de un mismo disco","Un disco gira con una frecuencia de <b>"+f11+" Hz</b>. Un punto A está a <b>"+fx(r11a*100,0)+" cm</b> del centro y un punto B a <b>"+fx(r11b*100,0)+" cm</b>. Calcula la velocidad angular, la rapidez y la aceleración centrípeta de cada punto.",
+  ["¿Qué magnitudes son iguales para A y B y cuáles son diferentes?","¿Cuántas veces mayor es la rapidez de B que la de A? ¿Y su aceleración centrípeta?"],
+  BL("<b>Fórmulas:</b><br>ω = 2π · f<br>v = ω · r<br>a<sub>c</sub> = ω² · r")+GR("<b>Reemplazo:</b><br>ω = 2π · "+f11+" ≈ <b>"+S(w11)+" rad/s</b> (igual para A y B)<br><b>Punto A:</b><br>v = "+S(w11)+" · "+fx(r11a,2)+" ≈ "+S(w11*r11a)+" m/s<br>a<sub>c</sub> = "+S(w11)+"² · "+fx(r11a,2)+" ≈ "+S(w11*w11*r11a)+" m/s²<br><b>Punto B:</b><br>v = "+S(w11)+" · "+fx(r11b,2)+" ≈ "+S(w11*r11b)+" m/s<br>a<sub>c</sub> = "+S(w11)+"² · "+fx(r11b,2)+" ≈ "+S(w11*w11*r11b)+" m/s²")+"<p>Análisis: ω, T y f son iguales; v y a<sub>c</sub> son distintas. B va "+S(r11b/r11a)+" veces más rápido y tiene "+S(r11b/r11a)+" veces más aceleración, porque ambas son proporcionales al radio (con ω fija).</p>"]);
+ /* 12 */ var h12=300+q(27,10)*100,GM=3.986e14,r12=(6371+h12)*1000,T12s=2*PI*Math.sqrt(r12*r12*r12/GM),T12=Number((T12s/60).toFixed(1)),T12c=T12*60,v12=2*PI*r12/T12c,a12=v12*v12/r12;
+ sol.push(["Un satélite en órbita","Un satélite orbita la Tierra a <b>"+h12+" km</b> de altura (radio terrestre: 6 371 km) con un periodo de <b>"+fx(T12,1)+" min</b>. Suponiendo una órbita circular, calcula su rapidez y su aceleración centrípeta, y compárala con g = 9,8 m/s².",
+  ["¿Qué fuerza actúa como fuerza centrípeta sobre el satélite?","Los astronautas «flotan» en la estación espacial. ¿Significa que no hay gravedad allí? Explica."],
+  BL("<b>Datos:</b> r = R<sub>Tierra</sub> + h<br><b>Fórmulas:</b><br>v = 2π · r / T<br>a<sub>c</sub> = v² / r")+GR("<b>Reemplazo:</b><br>r = 6 371 + "+h12+" = "+(6371+h12)+" km = "+S(r12)+" m<br>T = "+fx(T12,1)+" · 60 = "+S(T12c)+" s<br>v = 2π · "+S(r12)+" / "+S(T12c)+" ≈ <b>"+S(v12)+" m/s</b> (≈ "+S(v12/1000)+" km/s)<br>a<sub>c</sub> = "+S(v12)+"² / "+S(r12)+" ≈ <b>"+S(a12)+" m/s²</b><br>a<sub>c</sub> / g ≈ "+S(a12/9.8))+"<p>Análisis: la fuerza centrípeta es la gravedad de la Tierra. A esa altura la gravedad sigue siendo grande: "+S(a12)+" m/s², cerca del "+fx(a12/9.8*100,0)+" % de g. Los astronautas flotan porque, junto con la estación, están en caída libre continua alrededor de la Tierra.</p>"]);
+ return sol}
+function dibuja(){
+ var d=$("cod").value.replace(/\D/g,""),o=$("ejs"),ci=+$("curso").value,cn=$("curso").options[ci].text;
+ if(!d){o.innerHTML="<p><i>Elige tu curso y escribe al menos un dígito de tu código o documento.</i></p>";return}
+ var n=parseInt(d.slice(-2),10),h="<div class='nota'>Curso: <b>"+cn+"</b> · Número base de tu código: <b>"+n+"</b>. Resuelve en tu cuaderno, responde las preguntas de análisis y luego comprueba con la solución.</div>";
+ ejercicios(ci,n).forEach(function(e,i){
+  h+="<div class='ej'><h3>Ejercicio "+(i+1)+". "+e[0]+"</h3><p>"+e[1]+"</p><div class='an'><b>Preguntas de análisis</b><ol><li>"+e[2].join("</li><li>")+"</li></ol></div><details><summary>Ver solución</summary>"+e[3]+"</details></div>"});
+ o.innerHTML=h}
+$("gen").addEventListener("click",dibuja);
+$("cod").addEventListener("keydown",function(e){if(e.key==="Enter")dibuja()});
+})();
+</script>
+</body>
+</html>
