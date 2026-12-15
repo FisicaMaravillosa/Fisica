@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Las leyes de Newton</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f6fb;color:#222;line-height:1.6}
+header{background:#2d5bff;color:#fff;padding:1.2rem 1rem;text-align:center}
+header h1{margin:0 0 .3rem;font-size:1.7rem}header p{margin:0}
+.w{max-width:1000px;margin:0 auto;padding:16px}
+.volver{display:inline-block;margin:0 0 12px;padding:.55rem 1rem;background:#fff;color:#1f44c4;font-weight:600;text-decoration:none;border:1px solid #c9d3f5;border-radius:10px}
+nav.ind{background:#fff;border-radius:12px;padding:10px 16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+nav.ind a{display:inline-block;margin:4px 12px 4px 0;color:#1f44c4;font-weight:600;text-decoration:none}
+section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{margin:0 0 .6rem;color:#1f44c4;font-size:1.4rem}h3{margin:1.1rem 0 .4rem;font-size:1.1rem}
+.guia{border-left:6px solid #ffd500}.guia .q{font-size:1.15rem;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.t{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:12px}.t b{color:#1f44c4}
+.nota{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:10px 14px;margin:10px 0}
+.f{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.r{background:#e1f5ee;border-left:5px solid #1D9E75;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.ley{background:#fff8d6;border-left:5px solid #ffd500;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:1.08rem}
+.ts{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:440px}
+th,td{border:1px solid #dfe5f7;padding:7px 10px;text-align:left}th{background:#2d5bff;color:#fff}
+tr:nth-child(even) td{background:#f8f9fd}
+ol.p{padding-left:1.3rem;margin:.4rem 0}ol.p li{margin:.35rem 0}
+figure{margin:10px auto;max-width:460px;background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:8px;text-align:center}
+figure svg{width:100%;height:auto;display:block}figcaption{font-size:.9rem;color:#444}
+details{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600;color:#1f44c4}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+.inp{width:100%;padding:.6rem;font-size:1rem;border:1px solid #9fb0e8;border-radius:8px;background:#fff}
+.bt{padding:.65rem 1rem;font-size:1rem;border:0;border-radius:8px;background:#2d5bff;color:#fff;cursor:pointer;width:100%}
+.bt2{background:#fff;color:#1f44c4;border:1px solid #9fb0e8}
+.ej{border:1px solid #dfe5f7;border-radius:10px;padding:4px 14px 12px;margin:12px 0;background:#f8f9fd}
+.an{background:#eef2ff;border-radius:8px;padding:8px 12px;margin:8px 0}.an ol{margin:.3rem 0;padding-left:1.2rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tabs button{flex:1;min-width:140px;padding:.6rem;border:1px solid #9fb0e8;background:#fff;color:#1f44c4;font-weight:700;border-radius:8px;cursor:pointer;font-size:1rem}
+.tabs button.on{background:#2d5bff;color:#fff}
+.sim{background:#f8f9fd;border:2px solid #2d5bff;border-radius:12px;padding:14px}
+.sim select{padding:.5rem;font-size:1rem;border:1px solid #9fb0e8;border-radius:8px;background:#fff}
+.vr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 0;border-bottom:1px solid #e3e8f7}
+.vr label{font-size:.85rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.vr input[type=text]{width:84px;padding:.4rem;border:1px solid #9fb0e8;border-radius:6px;font-size:1rem}
+.req{font-size:.8rem;color:#777}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:2px 3px;line-height:1.25}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px 1px}.fr>span:last-child{padding:1px 4px 0}
+s{text-decoration-color:#D85A30;text-decoration-thickness:2px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}.g3 figure{max-width:none;margin:0}
+#sv{display:block;width:100%;max-width:640px;margin:10px auto;background:#fff;border:1px solid #dfe5f7;border-radius:10px}
+@media(max-width:700px){header h1{font-size:1.4rem}.w{padding:10px}section{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>Las leyes de Newton</h1><p>Por qué las cosas se mueven, se detienen... y se empujan entre sí</p></header>
+<div class="w">
+<a class="volver" href="index.html#decimo">&#8592; Volver al inicio</a>
+<nav class="ind"><b>Contenido:</b>
+<a href="#guia">Para empezar</a><a href="#historia">Historia</a><a href="#conceptos">1. Conceptos</a><a href="#ley1">2. Primera ley</a><a href="#ley2">3. Segunda ley</a><a href="#ley3">4. Tercera ley</a><a href="#resolver">5. Cómo resolver</a><a href="#simulador">6. Simulador</a><a href="#ejercicios">7. Mis ejercicios</a></nav>
+
+<section id="guia" class="guia"><h2>🔎 Pregunta detonadora</h2>
+<p class="q">Vas en un bus por la vía y el conductor frena de golpe. Nadie te empujó, pero tu cuerpo se va hacia adelante. ¿Por qué? Y si un camión choca contra un carro pequeño, ¿quién recibe la fuerza más grande: el camión o el carro?</p>
+<p>Anota tu hipótesis. Piensa: ¿hace falta una fuerza para que algo siga moviéndose? ¿Qué diferencia hay entre recibir una fuerza y cuánto te afecta esa fuerza? Al final de la página vuelve a esta pregunta.</p></section>
+
+<section id="historia"><h2>📜 Historia: de Aristóteles a Newton</h2>
+<ul>
+<li><b>Siglo IV a. C. (Aristóteles):</b> pensaba que el estado natural de los cuerpos era el reposo y que, para mantener algo en movimiento, había que empujarlo todo el tiempo. Esta idea se aceptó durante casi 2000 años.</li>
+<li><b>1638 (Galileo Galilei):</b> con experimentos de bolas en planos inclinados, concluye que si no hubiera rozamiento, una bola seguiría moviéndose sin detenerse. Es la primera idea de <b>inercia</b>.</li>
+<li><b>1644 (René Descartes):</b> afirma que un cuerpo en movimiento sigue en <b>línea recta</b> mientras nada lo perturbe.</li>
+<li><b>1687 (Isaac Newton):</b> publica los <i>Principia</i> (<i>Principios matemáticos de la filosofía natural</i>), donde enuncia las <b>tres leyes del movimiento</b> y la ley de gravitación universal. Une en una sola teoría el movimiento de una manzana y el de la Luna.</li>
+<li><b>1948:</b> la unidad de fuerza del Sistema Internacional recibe el nombre de <b>newton (N)</b> en su honor.</li>
+<li><b>Siglo XX y hoy:</b> la relatividad de Einstein y la mecánica cuántica muestran que las leyes de Newton fallan a velocidades cercanas a la de la luz o en el mundo de los átomos. Pero siguen siendo la base para diseñar carros, puentes, ascensores, cinturones de seguridad y cohetes.</li>
+</ul></section>
+
+<section id="conceptos"><h2>1. Conceptos fundamentales</h2>
+<p>Para entender las leyes de Newton necesitas manejar algunas ideas básicas. Recuerda de la página de vectores: <b>la fuerza es una magnitud vectorial</b>, así que tiene módulo, dirección y sentido.</p>
+<div class="g">
+<div class="t"><b>Fuerza (F)</b><br>Es una interacción entre dos cuerpos que puede cambiar su movimiento o deformarlos. Se mide en <b>newtons (N)</b>: 1 N = 1 kg·m/s².</div>
+<div class="t"><b>Masa (m)</b><br>Cantidad de materia de un cuerpo y medida de su <b>inercia</b>. Es escalar y se mide en <b>kilogramos (kg)</b>. No cambia si viajas a la Luna.</div>
+<div class="t"><b>Peso (P)</b><br>Fuerza con que la Tierra atrae un cuerpo: <b>P = m · g</b>, con g ≈ 9,8 m/s². Es vectorial y siempre apunta hacia abajo.</div>
+<div class="t"><b>Inercia</b><br>Tendencia de los cuerpos a mantener su estado: si están quietos, siguen quietos; si se mueven, siguen moviéndose igual. Más masa, más inercia.</div>
+<div class="t"><b>Fuerza neta (ΣF)</b><br>Es la suma vectorial de todas las fuerzas que actúan sobre un cuerpo. Es la que realmente decide cómo cambia el movimiento.</div>
+<div class="t"><b>Aceleración (a)</b><br>Cambio de la velocidad por unidad de tiempo: a = Δv / Δt. Se mide en <b>m/s²</b>. Hay aceleración si cambia la rapidez o la dirección.</div>
+<div class="t"><b>Fuerza normal (N)</b><br>Fuerza que hace una superficie sobre el cuerpo apoyado en ella. Es perpendicular a la superficie. Su valor se obtiene <b>despejándola de ΣF<sub>y</sub></b>; solo es igual al peso cuando no hay otras fuerzas verticales ni aceleración vertical.</div>
+<div class="t"><b>Fuerza de fricción (fr)</b><br>Se opone al deslizamiento entre dos superficies: <b>fr = μ · N</b>, donde μ (mu) es el coeficiente de fricción, un número sin unidades.</div>
+<div class="t"><b>Tensión (T)</b><br>Fuerza que hace una cuerda, un cable o una cadena tensos. Siempre jala a lo largo de la cuerda.</div>
+</div>
+<h3>El diagrama de cuerpo libre (DCL)</h3>
+<p>Es un dibujo del cuerpo solo, como una caja, con <b>todas las fuerzas que actúan sobre él</b>, dibujadas como flechas. Es el primer paso para resolver cualquier problema de fuerzas.</p>
+<figure><svg data-dcl="N,90,98;P,270,98;F,0,60;fr,180,30" data-s="1" data-o="caja" role="img" aria-label="Diagrama de cuerpo libre de una caja empujada sobre el piso"></svg>
+<figcaption>Una caja de 10 kg empujada sobre el piso: <b>F</b> = 60 N (empujón), <b>fr</b> = 30 N (fricción), <b>N</b> = 98 N (normal) y <b>P</b> = 98 N (peso). En todos los diagramas de esta página, <b>la longitud de cada flecha es proporcional al módulo de la fuerza</b>.</figcaption></figure>
+<h3>Más ejemplos de diagramas de cuerpo libre</h3>
+<p>Fíjate en que cada situación tiene fuerzas distintas. Antes de mirar la explicación, intenta nombrar tú mismo cada flecha.</p>
+<div class="g3">
+<figure><svg data-dcl="T1,135,141;T2,45,141;P,270,200" data-cab="135,45" data-o="semáforo" role="img" aria-label="Diagrama de cuerpo libre de un semáforo colgado de dos cables"></svg>
+<figcaption><b>Semáforo colgado de dos cables.</b> Cada cable jala a lo largo de su dirección (<b>T1</b> = <b>T2</b> ≈ 141 N, a 45°) y el peso <b>P</b> = 200 N apunta hacia abajo. Como está quieto, la suma de las tres fuerzas es cero: las componentes verticales de T1 y T2 sostienen el peso.</figcaption></figure>
+<figure><svg data-dcl="N,90,156;P,270,196;F,30,80;fr,180,31" data-s="1" data-o="trineo" role="img" aria-label="Diagrama de cuerpo libre de un trineo jalado con una cuerda inclinada"></svg>
+<figcaption><b>Trineo jalado con una cuerda inclinada.</b> Trineo de 20 kg (P = 196 N), F = 80 N a 30° y μ = 0,2. La fuerza <b>F</b> forma 30° con el piso, así que una parte jala hacia adelante y otra hacia arriba. Por eso la normal es <b>menor</b> que el peso: N = 196 − 40 = 156 N, y fr = 0,2 · 156 ≈ 31 N.</figcaption></figure>
+<figure><svg data-dcl="Fa,90,700;P,270,700" data-o="paracaidista" role="img" aria-label="Diagrama de cuerpo libre de un paracaidista que baja a velocidad constante"></svg>
+<figcaption><b>Paracaidista que baja a velocidad constante.</b> No toca ninguna superficie, así que no hay normal. Solo actúan el peso <b>P</b> y la resistencia del aire <b>Fa</b>. Son iguales (700 N cada una): ΣF = 0 y baja con velocidad constante (1.ª ley).</figcaption></figure>
+<figure><svg data-dcl="N,90,236;P,270,196;F,330,-80;fr,180,47" data-s="1" data-o="podadora" role="img" aria-label="Diagrama de cuerpo libre de una podadora empujada por el manubrio con una fuerza inclinada hacia abajo"></svg>
+<figcaption><b>Podadora empujada por el manubrio.</b> Podadora de 20 kg (P = 196 N), F = 80 N a 30° por debajo de la horizontal y μ = 0,2. La fuerza <b>F</b> apunta hacia abajo: una parte empuja hacia adelante y otra aprieta la podadora contra el piso. Por eso la normal es <b>mayor</b> que el peso: N = 196 + 40 = 236 N, y la fricción sube a 0,2 · 236 ≈ 47 N.</figcaption></figure>
+</div>
+<h3>Las tres leyes en resumen</h3>
+<div class="ts"><table><tr><th>Ley</th><th>Idea central</th><th>Ecuación</th><th>Ejemplo</th></tr>
+<tr><td><b>1.ª Inercia</b></td><td>Sin fuerza neta, el cuerpo sigue quieto o en línea recta a velocidad constante.</td><td>ΣF = 0 ⇔ v constante</td><td>Te vas hacia adelante cuando el bus frena.</td></tr>
+<tr><td><b>2.ª Fuerza y aceleración</b></td><td>La fuerza neta produce una aceleración proporcional a ella e inversa a la masa.</td><td>ΣF = m · a</td><td>Un carrito vacío acelera más que uno lleno.</td></tr>
+<tr><td><b>3.ª Acción y reacción</b></td><td>Si A empuja a B, B empuja a A con igual fuerza y sentido contrario.</td><td>F<sub>AB</sub> = −F<sub>BA</sub></td><td>Al nadar empujas el agua hacia atrás y avanzas.</td></tr></table></div>
+<div class="nota"><b>Ojo con la confusión más común:</b> la <b>masa</b> (kg) no es lo mismo que el <b>peso</b> (N). Cuando dices «peso 55 kg», en física estás hablando de tu masa. Tu peso en la Tierra es 55 · 9,8 = 539 N.</div></section>
+
+<section id="ley1"><h2>2. Primera ley: ley de la inercia</h2>
+<div class="ley"><b>Enunciado:</b> todo cuerpo permanece en reposo o en movimiento rectilíneo uniforme (línea recta y velocidad constante) mientras la fuerza neta sobre él sea cero.</div>
+<div class="f">Si ΣF = 0 → a = 0 → el cuerpo está en <b>equilibrio</b> (quieto o con velocidad constante)</div>
+<div class="nota">• Moverse <b>no exige</b> una fuerza; lo que exige una fuerza es <b>cambiar</b> el movimiento (arrancar, frenar o girar).<br>• En la vida diaria las cosas se detienen porque actúa la <b>fricción</b>, no porque «se les acabe la fuerza».</div>
+
+<h3>Ejercicios resueltos</h3>
+<div class="ej"><h3>Ejemplo 1. La lámpara colgada</h3>
+<p>Una lámpara de 2 kg cuelga del techo de la sala con un cable. ¿Qué tensión soporta el cable?</p>
+<figure><svg data-dcl="T,90,19.6;P,270,19.6" data-t="1" data-o="lámpara" role="img" aria-label="Diagrama de cuerpo libre de una lámpara colgada"></svg></figure>
+<ol class="p"><li><b>Datos:</b> m = 2 kg; g = 9,8 m/s². La lámpara está quieta → ΣF = 0.</li><li><b>DCL:</b> actúan la tensión T (hacia arriba) y el peso P (hacia abajo).</li></ol>
+<div class="f"><b>Fórmulas:</b><br>P = m · g<br>ΣF<sub>y</sub> = T − P = 0 → <b>T = P</b></div>
+<div class="r"><b>Reemplazo:</b><br>P = 2 · 9,8 = 19,6 N<br>T = <b>19,6 N</b> hacia arriba</div>
+<p><b>Conclusión:</b> el cable hace exactamente la fuerza necesaria para equilibrar el peso; por eso la lámpara no sube ni baja.</p>
+<div class="an"><b>Preguntas de análisis</b><ol><li>Si el cable solo resiste 15 N, ¿qué pasaría con la lámpara? Explica con la primera ley.</li><li>¿Cambia la tensión si la lámpara estuviera bajando a velocidad constante?</li></ol></div>
+<details><summary>Ver respuestas sugeridas</summary><p>1. El cable se rompe porque el peso (19,6 N) supera lo que resiste. Al romperse, solo queda el peso: ΣF ≠ 0 y la lámpara cae acelerando.<br>2. No. Velocidad constante también significa a = 0, así que T = P = 19,6 N.</p></details></div>
+
+<div class="ej"><h3>Ejemplo 2. Empujar un mueble a velocidad constante</h3>
+<p>Para correr un mueble de 40 kg por el salón, un estudiante lo empuja con 120 N y el mueble avanza a velocidad constante. ¿Cuánto vale la fricción? ¿Y el coeficiente de fricción?</p>
+<figure><svg data-dcl="N,90,392;P,270,392;F,0,120;fr,180,120" data-s="1" data-o="mueble" role="img" aria-label="Mueble empujado a velocidad constante con fuerza y fricción iguales"></svg></figure>
+<ol class="p"><li><b>Datos:</b> m = 40 kg; F = 120 N; velocidad constante → a = 0 → ΣF = 0.</li><li><b>DCL:</b> horizontal: F (derecha) y fr (izquierda). Vertical: N (arriba) y P (abajo).</li></ol>
+<div class="f"><b>Fórmulas:</b><br>Horizontal: F − fr = 0 → <b>fr = F</b><br>Vertical: N − P = 0 → <b>N = m · g</b><br>fr = μ · N → despeje: <b>μ = fr / N</b></div>
+<div class="r"><b>Reemplazo:</b><br>fr = <b>120 N</b><br>N = 40 · 9,8 = <b>392 N</b><br>μ = 120 / 392 ≈ <b>0,31</b></div>
+<p><b>Conclusión:</b> para mantener una velocidad constante solo hay que igualar la fricción; no hace falta una fuerza «extra».</p>
+<div class="an"><b>Preguntas de análisis</b><ol><li>Si el estudiante empuja con 150 N, ¿el mueble seguirá a velocidad constante? ¿Qué le pasa a su velocidad?</li><li>Si deja de empujar, ¿por qué el mueble se detiene? ¿Contradice eso la primera ley?</li></ol></div>
+<details><summary>Ver respuestas sugeridas</summary><p>1. No. Aparece una fuerza neta de 150 − 120 = 30 N hacia adelante y el mueble acelera (aumenta su velocidad).<br>2. Se detiene porque la fricción sigue actuando y queda como fuerza neta hacia atrás. No contradice la ley: hay una fuerza que cambia su movimiento.</p></details></div>
+
+<div class="ej"><h3>Ejemplo 3. El frenazo del bus</h3>
+<p>Un bus avanza en línea recta a 54 km/h constantes. Un pasajero de 60 kg va de pie y no está agarrado. Toma el piso del bus como muy liso, sin fricción con los zapatos. De pronto, el bus frena.<br>a) Antes del frenazo, ¿qué fuerzas actúan sobre el pasajero y cuánto vale la normal?<br>b) Mientras el bus frena, ¿qué velocidad conserva el pasajero respecto a la vía?<br>c) ¿Qué distancia recorre el pasajero en los primeros 0,5 s del frenazo?</p>
+<figure><svg data-dcl="N,90,588;P,270,588" data-s="1" data-o="pasajero" role="img" aria-label="Diagrama de cuerpo libre del pasajero: solo normal y peso"></svg>
+<figcaption>Sobre el pasajero solo actúan <b>N</b> y <b>P</b>. Los frenos actúan sobre el bus, no sobre él.</figcaption></figure>
+<ol class="p"><li><b>Datos:</b> m = 60 kg; v = 54 km/h; t = 0,5 s; g = 9,8 m/s².</li><li><b>Conversión con factores unitarios</b> (cada fracción vale 1 y cancela una unidad):</li></ol>
+<div class="f"><span class="fr"><span>54 <s>km</s></span><span>1 <s>h</s></span></span> × <span class="fr"><span>1000 m</span><span>1 <s>km</s></span></span> × <span class="fr"><span>1 <s>h</s></span><span>3600 s</span></span> = <span class="fr"><span>54 000 m</span><span>3600 s</span></span> = <b>15 m/s</b></div>
+<div class="f"><b>Fórmulas (1.ª ley):</b><br>ΣF = 0 ⇔ el cuerpo está quieto o en MRU (velocidad constante)<br>Eje y: ΣF<sub>y</sub> = N − P = 0 → <b>N = P = m · g</b><br>Eje x: ninguna fuerza horizontal actúa sobre el pasajero → ΣF<sub>x</sub> = 0 → <b>v = constante</b><br>MRU: <b>d = v · t</b></div>
+<div class="r"><b>Reemplazo:</b><br>a) P = 60 · 9,8 = 588 N → N = <b>588 N</b> hacia arriba (y P = 588 N hacia abajo)<br>b) ΣF<sub>x</sub> = 0 → el pasajero conserva <b>v = 15 m/s</b> hacia adelante<br>c) d = 15 · 0,5 = <b>7,5 m</b></div>
+<p><b>Conclusión:</b> el bus pierde velocidad porque los frenos le aplican una fuerza a él. Sobre el pasajero no actúa ninguna fuerza horizontal, así que por inercia sigue a 15 m/s. Desde dentro del bus parece que «sale disparado» hacia adelante, pero en realidad solo conserva su movimiento hasta que algo (la baranda, un asiento o un cinturón) le aplique una fuerza.</p>
+<div class="an"><b>Preguntas de análisis</b><ol><li>¿Por qué cuando el bus arranca de golpe te vas hacia atrás? Explícalo con la 1.ª ley.</li><li>Si el pasajero tuviera 90 kg, ¿conservaría una velocidad distinta de 15 m/s? ¿Cuánto valdría su normal?</li><li>Si el pasajero se agarra de la baranda, ¿se sigue cumpliendo ΣF<sub>x</sub> = 0? ¿Qué cambia?</li></ol></div>
+<details><summary>Ver respuestas sugeridas</summary><p>1. Antes de arrancar, ΣF = 0 y estás en reposo. Por inercia tu cuerpo tiende a seguir en reposo mientras el bus avanza, así que respecto al bus te quedas atrás.<br>2. No: la velocidad que conserva sigue siendo 15 m/s, porque la 1.ª ley no depende de la masa. La normal sí cambia: N = 90 · 9,8 = 882 N.<br>3. No. La baranda le aplica una fuerza horizontal hacia atrás, entonces ΣF<sub>x</sub> ≠ 0 y su velocidad cambia junto con la del bus.</p></details></div></section>
+
+<section id="ley2"><h2>3. Segunda ley: ley fundamental de la dinámica</h2>
+<div class="ley"><b>Enunciado:</b> la aceleración de un cuerpo es directamente proporcional a la fuerza neta que actúa sobre él e inversamente proporcional a su masa. La aceleración tiene la misma dirección y sentido que la fuerza neta.</div>
+<div class="f"><b>ΣF = m · a</b><br>Despejes: <b>a = ΣF / m</b> &nbsp;&nbsp;|&nbsp;&nbsp; <b>m = ΣF / a</b><br>Fórmulas que la acompañan: P = m · g &nbsp;|&nbsp; fr = μ · N &nbsp;|&nbsp; v = v₀ + a · t &nbsp;|&nbsp; d = v₀ · t + ½ · a · t²</div>
+<h3>Proporcionalidad directa e inversa en la segunda ley</h3>
+<div class="g">
+<div class="t"><b>a es directamente proporcional a ΣF</b> (con la masa constante)<br>Si la fuerza se duplica, la aceleración se duplica; si se triplica, se triplica. El cociente <b>a / ΣF = 1 / m</b> se mantiene constante, y la gráfica de a contra F es una recta que pasa por el origen.
+<div class="ts" style="margin-top:6px"><table style="min-width:0"><tr><th>m</th><th>ΣF</th><th>a = ΣF / m</th></tr><tr><td>5 kg</td><td>10 N</td><td>2 m/s²</td></tr><tr><td>5 kg</td><td>20 N</td><td>4 m/s²</td></tr><tr><td>5 kg</td><td>30 N</td><td>6 m/s²</td></tr></table></div></div>
+<div class="t"><b>a es inversamente proporcional a m</b> (con la fuerza constante)<br>Si la masa se duplica, la aceleración se reduce a la mitad; si se triplica, queda en la tercera parte. El producto <b>a · m = ΣF</b> se mantiene constante, y la gráfica de a contra m es una curva (hipérbola).
+<div class="ts" style="margin-top:6px"><table style="min-width:0"><tr><th>ΣF</th><th>m</th><th>a = ΣF / m</th></tr><tr><td>12 N</td><td>2 kg</td><td>6 m/s²</td></tr><tr><td>12 N</td><td>4 kg</td><td>3 m/s²</td></tr><tr><td>12 N</td><td>6 kg</td><td>2 m/s²</td></tr></table></div></div>
+</div>
+<div class="nota">• En ΣF solo van las fuerzas <b>que actúan sobre el cuerpo</b> que estudias, con su signo (derecha y arriba positivos).</div>
+
+<h3>Ejercicios resueltos</h3>
+<div class="ej"><h3>Ejemplo 1. El carrito del supermercado</h3>
+<p>Empujas un carrito de mercado de 20 kg con una fuerza horizontal de 30 N. Si la fricción es tan pequeña que se puede despreciar, ¿cuál es su aceleración? Si parte del reposo, ¿qué velocidad tiene a los 2 s y cuánto avanzó?</p>
+<figure><svg data-dcl="N,90,196;P,270,196;F,0,30" data-s="1" data-o="carrito" role="img" aria-label="Carrito empujado sin fricción"></svg></figure>
+<ol class="p"><li><b>Datos:</b> m = 20 kg; F = 30 N; v₀ = 0; t = 2 s.</li><li><b>DCL:</b> N y P se anulan (no hay movimiento vertical). La única fuerza horizontal es F → ΣF = 30 N.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>a = ΣF / m<br>v = v₀ + a · t<br>d = v₀ · t + ½ · a · t²</div>
+<div class="r"><b>Reemplazo:</b><br>a = 30 / 20 = <b>1,5 m/s²</b><br>v = 0 + 1,5 · 2 = <b>3 m/s</b><br>d = 0 + ½ · 1,5 · 2² = <b>3 m</b></div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>Si llenas el carrito hasta 40 kg y empujas con la misma fuerza, ¿qué pasa con la aceleración?</li><li>¿Qué fuerza necesitarías para que el carrito de 40 kg tenga la misma aceleración de 1,5 m/s²?</li></ol></div>
+<details><summary>Ver respuestas sugeridas</summary><p>1. Se reduce a la mitad: a = 30 / 40 = 0,75 m/s².<br>2. F = m · a = 40 · 1,5 = 60 N, el doble.</p></details></div>
+
+<div class="ej"><h3>Ejemplo 2. Arrastrar una caja con fricción</h3>
+<p>En una mudanza arrastras una caja de 25 kg por el piso con una fuerza horizontal de 100 N. El coeficiente de fricción es μ = 0,3. ¿Cuál es la aceleración de la caja?</p>
+<figure><svg data-dcl="N,90,245;P,270,245;F,0,100;fr,180,73.5" data-s="1" data-o="caja" role="img" aria-label="Caja arrastrada con fricción"></svg></figure>
+<ol class="p"><li><b>Datos:</b> m = 25 kg; F = 100 N; μ = 0,3; g = 9,8 m/s².</li><li><b>DCL:</b> horizontal: F (derecha) y fr (izquierda). Vertical: N = P.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>P = m · g → N = P<br>fr = μ · N<br>ΣF = F − fr<br>a = ΣF / m</div>
+<div class="r"><b>Reemplazo:</b><br>P = 25 · 9,8 = 245 N → N = 245 N<br>fr = 0,3 · 245 = 73,5 N<br>ΣF = 100 − 73,5 = 26,5 N<br>a = 26,5 / 25 = <b>1,06 m/s²</b></div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>¿Con qué fuerza mínima tendrías que jalar para que la caja se mueva a velocidad constante?</li><li>Si pones la caja sobre una cobija (menor μ), ¿qué cambia en el cálculo y en el resultado?</li></ol></div>
+<details><summary>Ver respuestas sugeridas</summary><p>1. Con F = fr = 73,5 N la fuerza neta es cero (primera ley).<br>2. Disminuye fr, aumenta ΣF y la aceleración es mayor con la misma fuerza.</p></details></div>
+
+<div class="ej"><h3>Ejemplo 3. La moto que frena</h3>
+<p>Una moto con su conductor (150 kg en total) va a 72 km/h y se detiene en 4 s. ¿Qué fuerza de frenado actúa y qué distancia recorre mientras frena?</p>
+<figure><svg data-dcl="N,90,1470;P,270,1470;Ff,180,750" data-s="1" data-o="moto" role="img" aria-label="Moto frenando con la fuerza de frenado hacia atrás"></svg></figure>
+<ol class="p"><li><b>Datos:</b> m = 150 kg; v₀ = 72 km/h; v = 0; t = 4 s.</li><li>Convierte primero la velocidad a m/s con factores unitarios.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>a = (v − v₀) / t<br>F = m · a<br>d = v₀ · t + ½ · a · t²</div>
+<div class="f"><b>Conversión con factores unitarios:</b><br><span class="fr"><span>72 <s>km</s></span><span>1 <s>h</s></span></span> × <span class="fr"><span>1000 m</span><span>1 <s>km</s></span></span> × <span class="fr"><span>1 <s>h</s></span><span>3600 s</span></span> = <span class="fr"><span>72 000 m</span><span>3600 s</span></span> = 20 m/s</div><div class="r"><b>Reemplazo:</b><br>a = (0 − 20) / 4 = <b>−5 m/s²</b><br>F = 150 · (−5) = <b>−750 N</b> (750 N hacia atrás)<br>d = 20 · 4 + ½ · (−5) · 4² = 80 − 40 = <b>40 m</b></div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>¿Por qué la fuerza y la aceleración salen negativas? ¿Qué significa ese signo?</li><li>Si la moto llevara un pasajero (total 220 kg) y la fuerza de frenado fuera la misma, ¿frenaría en más o menos distancia?</li></ol></div>
+<details><summary>Ver respuestas sugeridas</summary><p>1. Porque apuntan en sentido contrario al movimiento: la moto pierde velocidad.<br>2. En más distancia: con la misma fuerza y más masa, la desaceleración es menor (750 / 220 ≈ 3,4 m/s²). Por eso un vehículo cargado necesita más espacio para frenar.</p></details></div>
+
+<div class="ej"><h3>Ejemplo 4. La báscula en el ascensor</h3>
+<p>Una persona de 60 kg está de pie sobre una báscula dentro de un ascensor que sube acelerando a 2 m/s². ¿Qué fuerza marca la báscula? ¿Qué «masa» mostraría?</p>
+<figure><svg data-dcl="N,90,708;P,270,588" data-s="1" data-o="persona" role="img" aria-label="Persona en un ascensor: la normal es mayor que el peso"></svg></figure>
+<ol class="p"><li><b>Datos:</b> m = 60 kg; a = +2 m/s² (hacia arriba); g = 9,8 m/s².</li><li><b>DCL:</b> N (la báscula empuja hacia arriba) y P (hacia abajo). La báscula marca N.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>ΣF = N − P = m · a<br>Despeje: <b>N = m · (g + a)</b><br>Lectura en kg = N / g</div>
+<div class="r"><b>Reemplazo:</b><br>N = 60 · (9,8 + 2) = 60 · 11,8 = <b>708 N</b><br>Lectura = 708 / 9,8 ≈ <b>72,2 kg</b></div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>¿Cambió la masa de la persona? Entonces, ¿qué cambió?</li><li>¿Cuánto marcaría la báscula si el ascensor bajara acelerando a 2 m/s²? ¿Y si el cable se rompiera?</li></ol></div>
+<details><summary>Ver respuestas sugeridas</summary><p>1. La masa sigue siendo 60 kg. Cambia la fuerza normal, porque el piso debe empujar más para acelerarla hacia arriba.<br>2. N = 60 · (9,8 − 2) = 468 N → unos 47,8 kg. En caída libre (a = g), N = 0: la báscula marcaría cero.</p></details></div></section>
+
+<section id="ley3"><h2>4. Tercera ley: acción y reacción</h2>
+<div class="ley"><b>Enunciado:</b> cuando un cuerpo A ejerce una fuerza sobre un cuerpo B, el cuerpo B ejerce sobre A una fuerza de igual módulo y dirección, pero de sentido contrario.</div>
+<div class="f"><b>F<sub>AB</sub> = −F<sub>BA</sub></b> (mismo módulo, sentidos opuestos)</div>
+<div class="nota">• Las fuerzas de acción y reacción actúan sobre <b>cuerpos distintos</b>, por eso <b>no se anulan</b> entre sí.<br>• Son iguales en fuerza, pero el efecto (la aceleración) depende de la masa de cada cuerpo: a = F / m.<br>• El peso y la normal de un libro sobre la mesa <b>no</b> son un par acción-reacción: ambas actúan sobre el libro.</div>
+<figure><svg viewBox="0 0 360 170" role="img" aria-label="Dos patinadores se empujan con fuerzas iguales y opuestas">
+<line x1="20" y1="120" x2="340" y2="120" stroke="#888" stroke-width="3"/>
+<rect x="110" y="66" width="70" height="54" rx="6" fill="#dfe5f7" stroke="#2d5bff" stroke-width="2"/>
+<rect x="180" y="66" width="70" height="54" rx="6" fill="#e1f5ee" stroke="#1D9E75" stroke-width="2"/>
+<text x="145" y="91" font-size="14" font-weight="700" fill="#1f44c4" text-anchor="middle">Ana</text><text x="145" y="109" font-size="12" fill="#1f44c4" text-anchor="middle">50 kg</text>
+<text x="215" y="91" font-size="14" font-weight="700" fill="#0F6E56" text-anchor="middle">Luis</text><text x="215" y="109" font-size="12" fill="#0F6E56" text-anchor="middle">75 kg</text>
+<line x1="108" y1="93" x2="40" y2="93" stroke="#D85A30" stroke-width="4" stroke-linecap="round"/><polygon points="30,93 44,85 44,101" fill="#D85A30"/>
+<line x1="252" y1="93" x2="320" y2="93" stroke="#D85A30" stroke-width="4" stroke-linecap="round"/><polygon points="330,93 316,85 316,101" fill="#D85A30"/>
+<text x="72" y="58" font-size="13" font-weight="700" fill="#D85A30" text-anchor="middle">F (Luis sobre Ana)</text>
+<text x="288" y="58" font-size="13" font-weight="700" fill="#D85A30" text-anchor="middle">F (Ana sobre Luis)</text>
+<text x="180" y="150" font-size="13" fill="#444" text-anchor="middle">Misma fuerza, sentidos opuestos, cuerpos distintos</text></svg>
+<figcaption>Cada patinador recibe la fuerza que le hace el otro.</figcaption></figure>
+
+<h3>Ejercicios resueltos</h3>
+<div class="ej"><h3>Ejemplo 1. Dos patinadores que se empujan</h3>
+<p>Ana (50 kg) y Luis (75 kg) están quietos sobre patines, frente a frente. Se empujan con una fuerza de 150 N durante 0,4 s. ¿Con qué velocidad sale cada uno? (Desprecia la fricción.)</p>
+<ol class="p"><li><b>Datos:</b> m<sub>A</sub> = 50 kg; m<sub>L</sub> = 75 kg; F = 150 N (sobre cada uno, por la 3.ª ley); t = 0,4 s; v₀ = 0.</li><li><b>Idea clave:</b> los dos reciben 150 N, pero en sentidos opuestos.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>a = F / m (2.ª ley, para cada uno)<br>v = v₀ + a · t<br>Comprobación: cantidad de movimiento p = m · v</div>
+<div class="r"><b>Reemplazo:</b><br>a<sub>A</sub> = 150 / 50 = 3 m/s² → v<sub>A</sub> = 3 · 0,4 = <b>1,2 m/s</b> hacia la izquierda<br>a<sub>L</sub> = 150 / 75 = 2 m/s² → v<sub>L</sub> = 2 · 0,4 = <b>0,8 m/s</b> hacia la derecha<br>p<sub>A</sub> = 50 · 1,2 = 60 kg·m/s &nbsp;|&nbsp; p<sub>L</sub> = 75 · 0,8 = 60 kg·m/s ✓</div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>Si las fuerzas son iguales, ¿por qué Ana sale más rápido que Luis?</li><li>Si solo Ana empuja y Luis tiene los brazos quietos, ¿Ana también se mueve? Explica.</li></ol></div>
+<details><summary>Ver respuestas sugeridas</summary><p>1. Porque tiene menos masa: con la misma fuerza, recibe mayor aceleración.<br>2. Sí. No importa quién «empuja»: al empujar a Luis, él la empuja a ella con la misma fuerza. Siempre aparecen en pareja.</p></details></div>
+
+<div class="ej"><h3>Ejemplo 2. El libro sobre la mesa y la Tierra</h3>
+<p>Un libro de 1,5 kg está sobre una mesa. La Tierra lo atrae con su peso. ¿Cuál es la reacción a ese peso? ¿Por qué la Tierra no se mueve hacia el libro? (Masa de la Tierra ≈ 5,97 × 10²⁴ kg.)</p>
+<ol class="p"><li><b>Pares acción-reacción:</b><br>• La Tierra jala al libro hacia abajo (peso) ↔ el libro jala a la Tierra hacia arriba.<br>• La mesa empuja al libro hacia arriba (normal) ↔ el libro empuja la mesa hacia abajo.</li></ol>
+<div class="f"><b>Fórmulas:</b><br>P = m · g<br>a<sub>Tierra</sub> = F / M<sub>Tierra</sub></div>
+<div class="r"><b>Reemplazo:</b><br>P = 1,5 · 9,8 = <b>14,7 N</b> → el libro jala a la Tierra con 14,7 N<br>a<sub>Tierra</sub> = 14,7 / 5,97 × 10²⁴ ≈ <b>2,5 × 10⁻²⁴ m/s²</b></div>
+<p><b>Conclusión:</b> la fuerza sobre la Tierra es igual, pero su masa es tan enorme que la aceleración es imposible de notar.</p>
+<div class="an"><b>Preguntas de análisis</b><ol><li>¿Por qué el peso y la normal del libro, aunque sean iguales y opuestos, no son un par acción-reacción?</li><li>Si el libro cae al piso, ¿quién atrae más a quién: la Tierra al libro o el libro a la Tierra?</li></ol></div>
+<details><summary>Ver respuestas sugeridas</summary><p>1. Porque las dos actúan sobre el mismo cuerpo (el libro) y tienen orígenes distintos. Un par acción-reacción siempre actúa sobre cuerpos diferentes.<br>2. Se atraen con la misma fuerza; lo distinto es la aceleración de cada uno.</p></details></div>
+
+<div class="ej"><h3>Ejemplo 3. Lanzar un balón desde una patineta</h3>
+<p>Un estudiante de 55 kg, quieto sobre una patineta, lanza un balón de 0,6 kg empujándolo con 90 N. ¿Qué aceleración recibe el balón y cuál recibe el estudiante?</p>
+<div class="f"><b>Fórmulas:</b><br>F<sub>estudiante→balón</sub> = F<sub>balón→estudiante</sub> = 90 N<br>a = F / m</div>
+<div class="r"><b>Reemplazo:</b><br>a<sub>balón</sub> = 90 / 0,6 = <b>150 m/s²</b> hacia adelante<br>a<sub>estudiante</sub> = 90 / 55 ≈ <b>1,64 m/s²</b> hacia atrás</div>
+<div class="an"><b>Preguntas de análisis</b><ol><li>¿Cómo se relaciona este ejemplo con el funcionamiento de un cohete?</li><li>¿Qué pasaría si el estudiante lanzara una pesa de 5 kg con la misma fuerza?</li></ol></div>
+<details><summary>Ver respuestas sugeridas</summary><p>1. El cohete expulsa gases hacia abajo (acción) y los gases empujan al cohete hacia arriba (reacción).<br>2. La pesa saldría con menos aceleración (90 / 5 = 18 m/s²), pero el estudiante recibiría la misma: 1,64 m/s² hacia atrás.</p></details></div></section>
+
+<section id="resolver"><h2>5. Cómo resolver un problema de fuerzas</h2>
+<ol class="p">
+<li><b>Lee e identifica</b> el cuerpo que vas a estudiar y anota los datos con sus unidades. Convierte al SI con <b>factores unitarios</b>: fracciones que valen 1 (como 1000 m / 1 km o 1 h / 3600 s) y que se colocan de modo que la unidad que quieres eliminar quede una vez arriba y otra abajo.<div class="f" style="margin-top:6px"><span class="fr"><span>36 <s>km</s></span><span>1 <s>h</s></span></span> × <span class="fr"><span>1000 m</span><span>1 <s>km</s></span></span> × <span class="fr"><span>1 <s>h</s></span><span>3600 s</span></span> = 10 m/s &nbsp;&nbsp;|&nbsp;&nbsp; 500 <s>g</s> × <span class="fr"><span>1 kg</span><span>1000 <s>g</s></span></span> = 0,5 kg</div></li>
+<li><b>Dibuja el diagrama de cuerpo libre:</b> el cuerpo como una caja y todas las fuerzas que actúan sobre él (peso, normal, fricción, tensión, fuerzas aplicadas).</li>
+<li><b>Elige los ejes:</b> positivo hacia donde se mueve el cuerpo (o hacia la derecha y hacia arriba).</li>
+<li><b>Decide qué ley usar:</b> si está quieto o va a velocidad constante → ΣF = 0 (1.ª ley). Si acelera o frena → ΣF = m · a (2.ª ley). Si hay dos cuerpos que se empujan → pares iguales y opuestos (3.ª ley).</li>
+<li><b>Escribe las ecuaciones con letras</b> para cada eje y <b>despeja</b> la incógnita antes de reemplazar.</li>
+<li><b>Reemplaza</b> los valores con sus signos y unidades, y opera.</li>
+<li><b>Interpreta y comprueba:</b> ¿el signo tiene sentido? ¿la unidad es correcta? ¿el resultado es razonable para la situación?</li></ol>
+<div class="ts"><table><tr><th>Fuerza</th><th>Fórmula</th><th>Dirección y sentido</th></tr>
+<tr><td>Peso (P)</td><td>P = m · g</td><td>Vertical, hacia abajo</td></tr>
+<tr><td>Normal (N)</td><td>Se despeja de la sumatoria de fuerzas en el eje y: ΣF<sub>y</sub> = N + F<sub>y</sub> − P = m · a<sub>y</sub> → <b>N = P − F<sub>y</sub> + m · a<sub>y</sub></b>, donde F<sub>y</sub> es la componente vertical de las demás fuerzas (positiva si apunta hacia arriba).<br><small>Casos: piso horizontal sin otras fuerzas → N = P &nbsp;|&nbsp; cuerda inclinada hacia arriba → N = P − F·sen θ &nbsp;|&nbsp; ascensor que acelera → N = m·(g + a)</small></td><td>Perpendicular a la superficie, hacia afuera</td></tr>
+<tr><td>Fricción (fr)</td><td>fr = μ · N</td><td>Paralela a la superficie, opuesta al movimiento</td></tr>
+<tr><td>Tensión (T)</td><td>Se halla con las ecuaciones de equilibrio o de movimiento</td><td>A lo largo de la cuerda, jalando</td></tr>
+<tr><td>Fuerza aplicada (F)</td><td>Dato del problema</td><td>La que indique el enunciado</td></tr></table></div>
+<details><summary>Vuelve a la pregunta detonadora: ¿cuál es tu respuesta ahora?</summary>
+<p>En el frenazo, los frenos detienen al bus, pero no a tu cuerpo: por <b>inercia</b> (1.ª ley) sigues moviéndote hacia adelante hasta que algo te aplica una fuerza (el cinturón, el asiento o tus manos). En el choque, por la <b>3.ª ley</b>, el camión y el carro reciben <b>fuerzas iguales</b> y opuestas. Pero el carro tiene mucha menos masa, así que, por la <b>2.ª ley</b>, sufre una aceleración mucho mayor y por eso queda más dañado.</p></details></section>
+
+<section id="simulador"><h2>6. Simulador de las leyes de Newton</h2>
+<p>Elige una pestaña, cambia los datos (usa coma o punto decimal) y presiona <b>Iniciar</b>. Observa el movimiento, el diagrama de cuerpo libre y el procedimiento. Usa g = 9,8 m/s².</p>
+<div class="tabs"><button type="button" data-t="1" class="on">1.ª ley: inercia</button><button type="button" data-t="2">2.ª ley: ΣF = m·a</button><button type="button" data-t="3">3.ª ley: choque de bolas</button></div>
+<div class="sim">
+<div id="rows"></div>
+<div class="fila" style="margin-top:10px"><div><button id="play" class="bt" type="button">▶ Iniciar</button></div><div><button id="reset" class="bt bt2" type="button">↺ Reiniciar</button></div><div><label for="vel" style="display:block;font-size:.85rem;font-weight:700;margin-bottom:3px">Velocidad de la animación</label><select id="vel" style="width:100%"><option value="1">Normal (1×)</option><option value="2" selected>Rápida (2×)</option><option value="4">Muy rápida (4×)</option></select></div></div>
+<svg id="sv" viewBox="0 0 640 260" role="img" aria-label="Animación del simulador de las leyes de Newton"></svg>
+<svg id="gf" viewBox="0 0 640 190" role="img" aria-label="Gráfica de las dos fuerzas durante el choque" style="display:none;width:100%;max-width:640px;margin:0 auto 10px;background:#fff;border:1px solid #dfe5f7;border-radius:10px"></svg>
+<div class="r" id="out"></div></div>
+<div class="nota"><b>Qué observar:</b> en la <b>1.ª ley</b>, pon μ = 0 y mira cómo el bloque nunca frena. En la <b>2.ª ley</b>, duplica la masa con la misma fuerza y compara la aceleración; prueba también una fuerza menor que la fricción. En la <b>3.ª ley</b>, elige el tipo de choque y mira la gráfica: las curvas de F (A sobre B) y F (B sobre A) coinciden en todo instante, aunque las masas sean distintas. Cambia el material de billar a goma y compara la fuerza máxima.</div></section>
+
+<section id="ejercicios"><h2>7. Mis ejercicios personalizados</h2>
+<p>Elige tu grado y escribe tu <b>código de estudiante</b> (tu número de lista, del 1 al 40). Con estos dos datos se generan <b>12 ejercicios</b> (6 de ellos con ilustración) con números distintos para cada estudiante de los cinco décimos. Todo ocurre en tu navegador: los datos no se envían ni se guardan.</p>
+<div class="nota">Resuelve primero en tu cuaderno siguiendo el paso a paso: <b>datos → DCL → fórmulas → despeje → reemplazo → conclusión</b>. Luego responde las preguntas de análisis y al final compara con la solución. <i>Docente:</i> con el mismo grado y código obtienes exactamente los mismos ejercicios para revisar.</div>
+<div class="sim"><div class="fila">
+<div><label for="grd" style="display:block;font-size:.85rem;font-weight:700;margin-bottom:3px">Tu grado</label><select id="grd" class="inp"><option>10TA</option><option>10TB</option><option>10TC</option><option>10TD</option><option>10TE</option></select></div>
+<div><label for="cod" style="display:block;font-size:.85rem;font-weight:700;margin-bottom:3px">Tu código (1 a 40)</label><input id="cod" class="inp" type="text" inputmode="numeric" placeholder="Ej.: 17"></div>
+<div><button id="gen" class="bt" type="button">Generar mis ejercicios</button></div></div></div>
+<div id="ejs"></div></section>
+</div>
+
+<script>
+(function(){
+var COL=["#2d5bff","#1D9E75","#D85A30","#BA7517","#0F6E56","#993C1D"],RC="#534AB7",G=9.8;
+function $(i){return document.getElementById(i)}
+function fm(x,d){d=d==null?2:d;var n=Number(x.toFixed(d));if(n===0)n=0;return (n<0?"−":"")+Math.abs(n).toLocaleString("es-CO",{maximumFractionDigits:d})}
+function num(s){var x=parseFloat(String(s).replace(",","."));return isNaN(x)?0:x}
+
+/* ===== Flechas y diagramas de cuerpo libre ===== */
+function head(x1,y1,x2,y2,k,z){z=z||11;var t=Math.atan2(y2-y1,x2-x1);return "<polygon points='"+x2+","+y2+" "+(x2-z*Math.cos(t-.4))+","+(y2-z*Math.sin(t-.4))+" "+(x2-z*Math.cos(t+.4))+","+(y2-z*Math.sin(t+.4))+"' fill='"+k+"'/>"}
+function arr(x1,y1,x2,y2,k,w){if(Math.hypot(x2-x1,y2-y1)<2)return "";return "<line x1='"+x1+"' y1='"+y1+"' x2='"+x2+"' y2='"+y2+"' stroke='"+k+"' stroke-width='"+(w||3.5)+"' stroke-linecap='round'/>"+head(x1,y1,x2,y2,k)}
+function txt(x,y,t,k,fs,an){return "<text x='"+x+"' y='"+y+"' font-size='"+(fs||15)+"' font-weight='700' fill='"+k+"' text-anchor='"+(an||"middle")+"'>"+t+"</text>"}
+function farrow(cx,cy,hw,hh,g,L,k,n,fs){ /* L < 0: fuerza que empuja (la flecha llega al cuerpo) */
+ var push=L<0;L=Math.abs(L);if(L<1)return "";
+ var r=(push?g+180:g)*Math.PI/180,c=Math.cos(r),s=Math.sin(r),e=Math.min(Math.abs(c)>1e-6?hw/Math.abs(c):1e9,Math.abs(s)>1e-6?hh/Math.abs(s):1e9);
+ var x1=cx+c*e,y1=cy-s*e,x2=cx+c*(e+L),y2=cy-s*(e+L);
+ return (push?arr(x2,y2,x1,y1,k):arr(x1,y1,x2,y2,k))+txt(x2+c*15,y2-s*15+5,n,k,fs)}
+function dcl(sv){ /* el tercer dato de cada fuerza es su módulo (N); la longitud es proporcional a él */
+ var cx=180,cy=115,hw=42,hh=28,LM=88,
+ F=sv.getAttribute("data-dcl").split(";").map(function(t,i){var a=t.split(",");return{n:a[0],g:+a[1],v:+a[2],k:a[3]||COL[i%6]}}),
+ M=Math.max.apply(0,F.map(function(f){return Math.abs(f.v)}))||1,
+ x0=cx-hw-12,x1=cx+hw+12,y0=cy-hh-12,y1=cy+hh+12,ar="",o="";
+ F.forEach(function(f){var L=LM*Math.abs(f.v)/M,push=f.v<0,r=(push?f.g+180:f.g)*Math.PI/180,c=Math.cos(r),s=Math.sin(r),
+  e=Math.min(Math.abs(c)>1e-6?hw/Math.abs(c):1e9,Math.abs(s)>1e-6?hh/Math.abs(s):1e9),tx=cx+c*(e+L+15),ty=cy-s*(e+L+15);
+  x0=Math.min(x0,tx-16);x1=Math.max(x1,tx+16);y0=Math.min(y0,ty-14);y1=Math.max(y1,ty+10);
+  ar+=farrow(cx,cy,hw,hh,f.g,push?-L:L,f.k,f.n,15)});
+ if(sv.hasAttribute("data-s")){var gy=cy+hh,ga=Math.min(30,x0),gb=Math.max(330,x1);o+="<line x1='"+ga+"' y1='"+gy+"' x2='"+gb+"' y2='"+gy+"' stroke='#888' stroke-width='3'/>";for(var i=ga+10;i<gb;i+=18)o+="<line x1='"+i+"' y1='"+(gy+2)+"' x2='"+(i-9)+"' y2='"+(gy+11)+"' stroke='#bbb' stroke-width='1.5'/>";y1=Math.max(y1,gy+14)}
+ var Y=Math.min(8,y0-6);
+ if(sv.hasAttribute("data-cab")){var cs=[];sv.getAttribute("data-cab").split(",").forEach(function(a){var r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r),e=Math.min(Math.abs(c)>1e-6?hw/Math.abs(c):1e9,Math.abs(s)>1e-6?hh/Math.abs(s):1e9),xa=cx+c*e,ya=cy-s*e,L=(ya-Y)/s;cs.push([xa,ya,xa+c*L]);x0=Math.min(x0,xa+c*L-20);x1=Math.max(x1,xa+c*L+20)});
+  o+="<line x1='"+(x0+4)+"' y1='"+Y+"' x2='"+(x1-4)+"' y2='"+Y+"' stroke='#888' stroke-width='4'/>";cs.forEach(function(q){o+="<line x1='"+q[0]+"' y1='"+q[1]+"' x2='"+q[2]+"' y2='"+Y+"' stroke='#bbb' stroke-width='2'/>"});y0=Math.min(y0,Y-4)}
+ if(sv.hasAttribute("data-t")){o+="<line x1='"+(cx-70)+"' y1='"+Y+"' x2='"+(cx+70)+"' y2='"+Y+"' stroke='#888' stroke-width='4'/><line x1='"+cx+"' y1='"+Y+"' x2='"+cx+"' y2='"+(cy-hh)+"' stroke='#bbb' stroke-width='2'/>";y0=Math.min(y0,Y-4)}
+ o+="<rect x='"+(cx-hw)+"' y='"+(cy-hh)+"' width='"+(2*hw)+"' height='"+(2*hh)+"' rx='6' fill='#dfe5f7' stroke='#1f44c4' stroke-width='2'/>"+txt(cx,cy+5,sv.getAttribute("data-o")||"","#1f44c4",13)+ar;
+ var X0v=Math.min(0,x0),Y0v=Math.min(0,y0),X1v=Math.max(360,x1),Y1v=Math.max(220,y1);
+ sv.setAttribute("viewBox",X0v+" "+Y0v+" "+(X1v-X0v)+" "+(Y1v-Y0v));sv.innerHTML=o}
+Array.prototype.forEach.call(document.querySelectorAll("svg[data-dcl]"),dcl);
+
+/* ===== SIMULADOR ===== */
+var SP={"1":[["m","Masa (kg)","10"],["v0","Velocidad inicial (m/s)","5"],["F","Fuerza aplicada (N)","9,8"],["th","Ángulo de F (°)","0"],["mu","Coef. de fricción μ","0,1"]],
+ "2":[["m","Masa (kg)","20"],["F","Fuerza aplicada (N)","60"],["th","Ángulo de F (°)","0"],["mu","Coef. de fricción μ","0,2"]],
+ "3":[["m1","Masa de A (kg)","0,17"],["m2","Masa de B (kg)","0,34"]]},
+ PV={},tab="1",S={},raf=null;
+for(var k in SP){PV[k]={};SP[k].forEach(function(p){PV[k][p[0]]=p[2]})}PV["3"].modo="quieta";PV["3"].mat="billar";PV["3"].lz="medio";
+function V(n){return num(PV[tab][n])}
+var ANG="<div class='req'><b>Ángulo de F:</b> 0° = horizontal; <b>positivo</b> = inclinada hacia arriba (como jalar con una cuerda); <b>negativo</b> = inclinada hacia abajo (como empujar por un manubrio). Usa valores entre −80° y 80°.</div>";
+function rows(){var h="";SP[tab].forEach(function(p){if(tab==="3"&&p[0]==="m2"&&PV["3"].modo==="pared")return;h+="<label>"+p[1]+" <input type='text' inputmode='decimal' data-k='"+p[0]+"' value='"+PV[tab][p[0]]+"'></label>"});
+ if(tab==="3"){var SEL=function(id,lab,ops){return "<label>"+lab+" <select data-s='"+id+"'>"+ops.map(function(o){return "<option value='"+o[0]+"'"+(PV["3"][id]===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></label>"};
+  h+=SEL("modo","Tipo de choque",[["quieta","A en movimiento contra B en reposo"],["dos","A y B se mueven una hacia la otra"],["pared","A contra una pared fija"]])+SEL("mat","Material",[["billar","Bolas de billar (duras)"],["goma","Bolas de goma (blandas)"]])+SEL("lz","Lanzamiento",[["suave","Suave"],["medio","Medio"],["fuerte","Fuerte"]])}
+ if(tab!=="3")h+="<label style='flex:1;min-width:220px'>−80° <input type='range' id='thr' min='-80' max='80' step='1' value='"+num(PV[tab].th)+"' style='flex:1'> 80°</label>";
+ $("rows").innerHTML="<div class='vr'>"+h+"</div>"+(tab==="1"?ANG+"<div class='req'>Consejos: el bloque sigue con velocidad constante cuando F·cos θ iguala a la fricción (el procedimiento te dice qué F necesitas). Con F = 0 y μ = 0 no actúa ninguna fuerza horizontal.</div>":tab==="2"?ANG:"<div class='req'><b>¿De dónde sale la fuerza del choque?</b> Al chocar, las bolas se aplastan un poquito, como resortes muy rígidos: cuanto más se comprimen, más se empujan (ley de Hooke, F = k·x). Unos <b>sensores</b> miden la fuerza en cada instante. Tú no escribes la fuerza: eliges el material, qué tan fuerte lanzas y las masas, y el choque la produce. Con masas iguales y B en reposo, A se detiene y B sale, como en el billar.</div>")}
+function phys(){
+ if(tab!=="3"){var m=Math.max(V("m"),.01),mu=Math.max(V("mu"),0),F=Math.max(V("F"),0),th=Math.max(-80,Math.min(80,V("th"))),r=th*Math.PI/180,
+  Fx=F*Math.cos(r),Fy=F*Math.sin(r),P=m*G,N0=P-Fy,lift=N0<0,N=Math.max(0,N0),fr=mu*N,
+  den=Math.cos(r)+mu*Math.sin(r),Fneed=den>1e-9?mu*P/den:Infinity;
+  var p={m:m,mu:mu,F:F,th:th,Fx:Fx,Fy:Fy,P:P,N:N,lift:lift,fr:fr,Fneed:Fneed,v0:tab==="1"?Math.abs(V("v0")):0};
+  if(tab==="2"){p.mov=Fx>fr&&!lift;p.a=p.mov?(Fx-fr)/m:0}
+  return p}
+ var mA=Math.max(V("m1"),.01),mB=Math.max(V("m2"),.01),Q=PV["3"],k=Q.mat==="goma"?5000:200000,v0={suave:.6,medio:1,fuerte:1.5}[Q.lz],mm=Math.max(mA,mB),
+  pared=Q.modo==="pared",mu=pared?mA:mA*mB/(mA+mB),vr=Q.modo==="dos"?2*v0:v0,Fm=vr*Math.sqrt(k*mu),T=Math.PI*Math.sqrt(mu/k);
+ return{mA:mA,mB:mB,modo:Q.modo,mat:Q.mat,lz:Q.lz,k:k,v0:v0,pared:pared,Fm:Fm,T:T,vr:vr,PA:mA*G,PB:mB*G,XW:3.3,rA:14+10*Math.cbrt(mA/(pared?mA:mm)),rB:14+10*Math.cbrt(mB/mm)}}
+function reset(){stop();var p=phys();S={t:0,x:0,v:tab==="1"?p.v0:0,xA:.9,xB:p.modo==="dos"?3.1:2.4,vA:p.v0||0,vB:p.modo==="dos"?-p.v0:0,F:0,Fmax:0,tc:0,cont:false,sep:false,hist:[],done:false,msg:""};drawSim();out()}
+function stop(){S.run=false;if(raf)cancelAnimationFrame(raf);raf=null;$("play").textContent="▶ Iniciar"}
+var L12=40,SC=14,BLK=4,X0=40;
+function geo(){X0=(tab!=="3"&&num(PV[tab].th)<0)?120:40;SC=(600-X0)/L12;BLK=56/SC;if(tab==="3"){X0=40;SC=14;BLK=4}}
+function step(h){var p=phys();geo();S.t+=h;
+ if(tab!=="3"&&p.lift){S.done=true;S.msg="F·sen θ supera el peso: el bloque se levantaría del piso.";return}
+ if(tab==="1"){var bal=Math.abs(p.Fx-p.fr)<1e-9;
+  if(S.v<=0&&p.Fx<=p.fr){S.v=0;S.done=true;S.msg=S.t>h?"Se detuvo: ahora la fricción estática iguala a F·cos θ.":"Permanece en reposo: ΣF = 0.";return}
+  if(!bal){S.v+=(p.Fx-p.fr)/p.m*h;if(S.v<0)S.v=0}S.x+=S.v*h;
+  if(S.x>=L12-BLK){S.x=L12-BLK;S.done=true;S.msg="Llegó al final de la pista."}}
+ else if(tab==="2"){if(!p.mov){S.done=true;S.msg="No se mueve: la fricción iguala a F·cos θ.";return}
+  S.v+=p.a*h;S.x+=S.v*h;if(S.x>=L12-BLK){S.x=L12-BLK;S.done=true;S.msg="Llegó al final de la pista."}}
+ else{S.t-=h;var rA=p.rA/140,rB=p.rB/140;
+  var gap=function(){return p.pared?p.XW-(S.xA+rA):(S.xB-rB)-(S.xA+rA)};
+  var g0=gap(),slow=(g0<p.vr*p.T*.3)&&!S.sep,hs=slow?h*p.T/2:h,n=Math.max(1,Math.ceil(hs/(p.T/300))),d=hs/n;
+  for(var i=0;i<n;i++){var x=Math.max(0,-gap()),F=p.k*x;S.F=F;
+   if(F>0){S.cont=true;S.tc+=d;if(F>S.Fmax)S.Fmax=F;S.hist.push([S.tc,F])}
+   else if(S.cont&&!S.sep){S.sep=true;S.F=0;out()}
+   S.vA-=F/p.mA*d;if(!p.pared)S.vB+=F/p.mB*d;S.xA+=S.vA*d;if(!p.pared)S.xB+=S.vB*d}
+  S.t+=hs;
+  if(S.xA-rA<=0||(!p.pared&&S.xB+rB>=4)){S.xA=Math.max(S.xA,rA);if(!p.pared)S.xB=Math.min(S.xB,4-rB);S.done=true;S.msg="Una bola llegó a la banda de la mesa."}
+  else if(S.sep&&Math.abs(S.vA)<1e-3&&(p.pared||Math.abs(S.vB)<1e-3)){S.done=true}
+  else if(S.t>30){S.done=true;S.msg="Tiempo máximo."}}}
+function loop(ts){if(!S.run)return;var dtr=Math.min(.05,(ts-(S.last||ts))/1000)*num($("vel").value);S.last=ts;
+ var n=Math.max(1,Math.ceil(dtr/.004));for(var i=0;i<n&&!S.done;i++)step(dtr/n);
+ drawSim();if(S.done){stop();return}raf=requestAnimationFrame(loop)}
+function track(){geo();var o="<line x1='"+X0+"' y1='200' x2='600' y2='200' stroke='#888' stroke-width='3'/>";
+ for(var m=0;m<=L12;m+=5){var x=X0+m*SC,lab=tab==="3"?Math.abs(m-20)+" m":m+" m";o+="<line x1='"+x+"' y1='200' x2='"+x+"' y2='208' stroke='#888' stroke-width='1.5'/>"+txt(x,224,lab,"#888",12)}return o}
+function inset(fs){ /* DCL pequeño arriba a la derecha */
+ var cx=560,cy=80,o="<rect x='488' y='8' width='144' height='146' rx='8' fill='#f8f9fd' stroke='#dfe5f7'/>"+txt(496,24,"DCL","#444",12,"start")+"<rect x='"+(cx-20)+"' y='"+(cy-14)+"' width='40' height='28' rx='4' fill='#dfe5f7' stroke='#1f44c4' stroke-width='1.5'/>",
+ M=Math.max.apply(0,fs.map(function(f){return f.v}))||1;
+ fs.forEach(function(f){var L=f.v>0?36*f.v/M:0;o+=farrow(cx,cy,20,14,f.g,f.push?-L:L,f.k,f.n,12)});return o}
+function drawSim(){var p=phys(),o=tab==="3"?"":track();
+ if(tab!=="3"){
+  var bx=X0+S.x*SC,cx=bx+28,col="#2d5bff";
+  o+="<rect x='"+bx+"' y='160' width='56' height='40' rx='5' fill='#dfe5f7' stroke='#1f44c4' stroke-width='2'/>"+txt(cx,185,fm(p.m,1)+" kg","#1f44c4",12);
+  var frNow=p.lift?0:(S.v>0||(tab==="2"&&p.mov))?p.fr:Math.min(p.Fx,p.fr),HM=Math.max(p.F,frNow,1e-9),push=p.th<0;
+  var K=70/HM,cr=Math.cos(p.th*Math.PI/180);if(!push&&p.F>0){var av=(600-(cx+28))/Math.max(cr,.25);if(p.F*K>av)K=Math.max(av,10)/p.F}
+  if(p.F>0){var LF=p.F*K;
+   var fa=farrow(cx,180,28,20,p.th,push?-LF:LF,COL[0],"F",13);o+=fa;
+  }
+  if(frNow>0){var Lf=frNow*K;o+=arr(bx,196,bx-Lf,196,COL[2])+txt(bx-Lf-8,192,"fr",COL[2],13,"end")}
+  var vS="";if(S.v>1e-6){var LV=Math.min(90,10+S.v*6);vS+=arr(cx,148,Math.min(cx+LV,622),148,RC,3)+txt(Math.min(cx+LV,622)-4,138,"v",RC,13,"middle")}
+  var fs=[{n:"N",g:90,v:p.N,k:COL[1]},{n:"P",g:270,v:p.P,k:COL[3]}];
+  if(p.F>0)fs.push({n:"F",g:p.th,v:p.F,k:COL[0],push:push});if(frNow>0)fs.push({n:"fr",g:180,v:frNow,k:COL[2]});
+  o+=inset(fs)+vS;
+  var a=tab==="1"?((S.v>0||p.Fx>p.fr)&&!p.lift?(p.Fx-p.fr)/p.m:0):(S.done&&!p.mov?0:p.a);
+  o+=txt(16,30,"t = "+fm(S.t)+" s","#222",15,"start")+txt(16,52,"x = "+fm(S.x)+" m","#222",15,"start")+txt(16,74,"v = "+fm(S.v)+" m/s",RC,15,"start")+txt(16,96,"a = "+fm(a)+" m/s²","#222",15,"start");
+ }else{
+  var cy=155,ax=40+S.xA*140,bx2=40+S.xB*140,inC=S.F>0,aA=S.F/p.mA,aB=p.pared?0:S.F/p.mB,amx=p.Fm/Math.min(p.mA,p.pared?p.mA:p.mB);
+  o+="<rect x='26' y='66' width='588' height='178' rx='14' fill='#7a3b17'/><rect x='40' y='80' width='560' height='150' rx='4' fill='"+(p.mat==="goma"?"#2f7fbf":"#1D9E75")+"'/>";
+  [[40,80],[320,77],[600,80],[40,230],[320,233],[600,230]].forEach(function(q){o+="<circle cx='"+q[0]+"' cy='"+q[1]+"' r='9' fill='#222'/>"});
+  var wx=40+p.XW*140;
+  if(p.pared){o+="<rect x='"+wx+"' y='80' width='22' height='150' fill='#888'/>";for(var yy=86;yy<230;yy+=14)o+="<line x1='"+(wx+4)+"' y1='"+yy+"' x2='"+(wx+20)+"' y2='"+(yy+10)+"' stroke='#555' stroke-width='2'/>";o+=txt(wx+11,248,"","#fff",1)}
+  o+="<circle cx='"+ax+"' cy='"+cy+"' r='"+p.rA+"' fill='#ffffff' stroke='#222' stroke-width='2'/>"+txt(ax,cy+5,"A","#1f44c4",14);
+  if(!p.pared)o+="<circle cx='"+bx2+"' cy='"+cy+"' r='"+p.rB+"' fill='#D85A30' stroke='#222' stroke-width='2'/>"+txt(bx2,cy+5,"B","#fff",14);
+  var nB=p.pared?"pared":"B";
+  if(inC){var LF=8+70*S.F/p.Fm,a0=ax-p.rA,b0=p.pared?wx+22:bx2+p.rB;
+   o+=arr(a0,cy,a0-LF,cy,"#ffd500",4.5)+txt(a0-LF-6,cy+5,"F ("+nB+" sobre A)","#ffd500",12,"end")+arr(b0,cy,b0+LF,cy,"#ffd500",4.5)+txt(b0+LF+6,cy+5,"F (A sobre "+nB+")","#ffd500",12,"start");
+   var LA=90*aA/amx;o+=arr(ax,cy+p.rA+14,ax-LA,cy+p.rA+14,"#eeedfe",3)+txt(ax-LA/2,cy+p.rA+32,"aA","#eeedfe",12);
+   if(!p.pared){var LB=90*aB/amx;o+=arr(bx2,cy+p.rB+14,bx2+LB,cy+p.rB+14,"#eeedfe",3)+txt(bx2+LB/2,cy+p.rB+32,"aB","#eeedfe",12)}
+   o+=txt(320,100,"¡Choque! (cámara lenta) · compresión = "+fm(S.F/p.k*1000,2)+" mm","#fff",13);
+  }else if(S.sep)o+=txt(320,100,"Fuerza máxima medida: "+fm(S.Fmax,1)+" N sobre cada cuerpo","#fff",13);
+  var est=inC?"durante el choque":S.sep?"después del choque":"antes del choque";
+  o+=txt(16,24,"F (A sobre "+nB+") = "+fm(S.F,1)+" N","#D85A30",15,"start")+txt(330,24,"F ("+nB+" sobre A) = "+fm(S.F,1)+" N","#D85A30",15,"start")+txt(16,50,"Sensores: "+est,"#222",15,"start")+txt(330,50,"aA = "+fm(aA,1)+" m/s²"+(p.pared?"":"   aB = "+fm(aB,1)+" m/s²"),RC,15,"start");
+  var gf=$("gf"),T=p.T*1000*1.1,FM=p.Fm*1.15,X=function(t){return 60+t*1000/T*550},Y=function(f){return 160-f/FM*130},g="";
+  g+="<line x1='60' y1='160' x2='615' y2='160' stroke='#888'/><line x1='60' y1='160' x2='60' y2='22' stroke='#888'/>"+txt(338,184,"tiempo de contacto (ms)","#444",12)+txt(60,14,"F (N)","#444",12,"middle");
+  for(var q=0;q<=4;q++){var tt=T*q/4,ff=FM*q/4;g+=txt(X(tt/1000),176,fm(tt,1),"#888",11)+txt(54,Y(ff)+4,fm(ff,0),"#888",11,"end")}
+  if(S.hist.length>1){var st=Math.max(1,Math.floor(S.hist.length/400)),pt=[];for(var q2=0;q2<S.hist.length;q2+=st)pt.push(X(S.hist[q2][0])+","+Y(S.hist[q2][1]));
+   g+="<polyline points='"+pt.join(" ")+"' fill='none' stroke='#D85A30' stroke-width='6' stroke-linejoin='round' opacity='.85'/><polyline points='"+pt.join(" ")+"' fill='none' stroke='#2d5bff' stroke-width='2.5' stroke-dasharray='7 5'/>"}
+  g+="<line x1='380' y1='18' x2='410' y2='18' stroke='#D85A30' stroke-width='6'/>"+txt(416,22,"F (A sobre "+nB+")","#D85A30",12,"start")+"<line x1='380' y1='36' x2='410' y2='36' stroke='#2d5bff' stroke-width='2.5' stroke-dasharray='7 5'/>"+txt(416,40,"F ("+nB+" sobre A)","#2d5bff",12,"start")+txt(70,22,"Lo que miden los sensores","#222",13,"start");
+  gf.innerHTML=g;
+ }
+ if(S.msg)o+=txt(320,tab==="3"?268:250,S.msg,"#1D9E75",14);
+$("gf").style.display=tab==="3"?"block":"none";
+ $("sv").setAttribute("viewBox",tab==="3"?"0 0 640 280":"0 0 640 260");$("sv").innerHTML=o}
+function out(){var p=phys(),h;
+ if(tab!=="3"){var r=p.th*Math.PI/180,SF=p.Fx-p.fr,ac=SF/p.m;
+  h="<b>Datos:</b> m = "+fm(p.m)+" kg"+(tab==="1"?"; v₀ = "+fm(p.v0)+" m/s":"")+"; F = "+fm(p.F)+" N; θ = "+fm(p.th)+"°; μ = "+fm(p.mu)+"<br>"+
+  "<b>Componentes de F:</b> F<sub>x</sub> = F · cos θ = "+fm(p.F)+" · "+fm(Math.cos(r),3)+" = "+fm(p.Fx)+" N &nbsp;|&nbsp; F<sub>y</sub> = F · sen θ = "+fm(p.F)+" · ("+fm(Math.sin(r),3)+") = "+fm(p.Fy)+" N"+(p.th>0?" (hacia arriba)":p.th<0?" (hacia abajo)":"")+"<br>"+
+  "<b>Eje y:</b> ΣF<sub>y</sub> = N + F<sub>y</sub> − P = 0 → <b>N = P − F<sub>y</sub></b> = "+fm(p.P)+" − ("+fm(p.Fy)+") = <b>"+fm(p.P-p.Fy)+" N</b>"+(p.th>0?" (menor que el peso)":p.th<0?" (mayor que el peso)":" (igual al peso)")+"<br>";
+  if(p.lift)return void($("out").innerHTML=h+"<b>N resulta negativa:</b> la componente vertical de F supera el peso y el bloque se levantaría del piso. Usa una fuerza o un ángulo menor.");
+  h+="<b>Eje x:</b> fr = μ · N = "+fm(p.mu)+" · "+fm(p.N)+" = "+fm(p.fr)+" N; ΣF<sub>x</sub> = F<sub>x</sub> − fr = "+fm(p.Fx)+" − "+fm(p.fr)+" = <b>"+fm(SF)+" N</b><br>";
+  var need=isFinite(p.Fneed)?"F = μ·P / (cos θ + μ·sen θ) = "+fm(p.mu)+" · "+fm(p.P)+" / ("+fm(Math.cos(r),3)+" + "+fm(p.mu)+" · ("+fm(Math.sin(r),3)+")) ≈ <b>"+fm(p.Fneed)+" N</b>":"ninguna fuerza: con ese ángulo hacia abajo, empujar más solo aprieta más el bloque contra el piso (se «traba»)";
+  if(tab==="1"){
+   if(p.v0===0&&p.Fx<=p.fr)h+="El bloque parte del reposo y F<sub>x</sub> no supera la fricción máxima: la fricción estática vale "+fm(p.Fx)+" N → ΣF<sub>x</sub> = 0.<br><b>Conclusión (1.ª ley):</b> el bloque <b>permanece en reposo</b>.";
+   else if(Math.abs(SF)<1e-6)h+="ΣF<sub>x</sub> = 0 → a = 0<br><b>Conclusión (1.ª ley):</b> el bloque sigue en línea recta con velocidad constante de <b>"+fm(p.v0)+" m/s</b> (MRU). En 5 s recorre d = v · t = <b>"+fm(p.v0*5)+" m</b>.";
+   else h+="ΣF<sub>x</sub> ≠ 0 → el bloque ya no está en equilibrio y <b>"+(SF<0?"frena":"acelera")+"</b>: a = ΣF<sub>x</sub> / m = "+fm(SF)+" / "+fm(p.m)+" = "+fm(ac)+" m/s²"+(SF<0&&p.v0>0?"; se detiene en t = v₀ / |a| = "+fm(p.v0/-ac)+" s.":".");
+   h+="<br><b>Para velocidad constante (1.ª ley)</b> se necesita F<sub>x</sub> = fr: F · cos θ = μ · (P − F · sen θ) → "+need+".";
+  }else{
+   if(!p.mov)h+="Como F<sub>x</sub> ("+fm(p.Fx)+" N) ≤ fr ("+fm(p.fr)+" N), la fricción estática la iguala: ΣF<sub>x</sub> = 0 → <b>a = 0</b>, el bloque no se mueve.<br>Fuerza mínima para moverlo con este ángulo: "+need+".";
+   else{var t3=3,dd=.5*p.a*t3*t3,a2m=Math.max(0,(p.Fx-p.mu*(2*p.P-p.Fy))/(2*p.m));
+    h+="a = ΣF<sub>x</sub> / m = "+fm(SF)+" / "+fm(p.m)+" = <b>"+fm(p.a)+" m/s²</b><br>A los 3 s: v = a · t = <b>"+fm(p.a*t3)+" m/s</b>; d = ½ · a · t² = <b>"+fm(dd)+" m</b><br><small>Prueba: cambia el ángulo y observa que con θ positivo la normal y la fricción bajan, y con θ negativo suben. Con el doble de masa ("+fm(2*p.m)+" kg), la aceleración sería "+(a2m>0?fm(a2m)+" m/s²":"0: la fricción no lo dejaría mover")+".</small>"}}}
+ else{
+  var nB=p.pared?"la pared":"B",mat=p.mat==="goma"?"goma (blandas, k = 5 000 N/m)":"billar (duras, k = 200 000 N/m)",
+  modo={quieta:"A en movimiento contra B en reposo",dos:"A y B se mueven una hacia la otra",pared:"A contra una pared fija"}[p.modo];
+  h="<b>Datos:</b> "+modo+"; m<sub>A</sub> = "+fm(p.mA,3)+" kg"+(p.pared?"":"; m<sub>B</sub> = "+fm(p.mB,3)+" kg")+"; material: "+mat+"; lanzamiento "+p.lz+"<br>"+
+  "<b>Eje y (sobre la mesa):</b> ΣF<sub>y</sub> = N − P = 0 → N<sub>A</sub> = P<sub>A</sub> = "+fm(p.mA,3)+" · 9,8 = "+fm(p.PA,2)+" N"+(p.pared?"":"; N<sub>B</sub> = P<sub>B</sub> = "+fm(p.mB,3)+" · 9,8 = "+fm(p.PB,2)+" N")+"<br>";
+  if(!S.sep){h+="Presiona <b>Iniciar</b>. Cuando "+(p.pared?"A golpee la pared":"las bolas choquen")+", los sensores registrarán las dos fuerzas y aquí aparecerá el procedimiento.";}
+  else{var F=S.Fmax,aA=F/p.mA,aB=F/p.mB;
+   h+="<b>Lectura de los sensores:</b> fuerza máxima de A sobre "+nB+" = <b>"+fm(F,1)+" N</b>; fuerza máxima de "+nB+" sobre A = <b>"+fm(F,1)+" N</b>. En la gráfica, las dos curvas coinciden: <b>en cada instante</b> del choque las fuerzas fueron iguales y de sentido contrario (3.ª ley).<br>"+
+   "<b>2.ª ley en el instante de fuerza máxima</b> (a = F / m):<br>a<sub>A</sub> = "+fm(F,1)+" / "+fm(p.mA,3)+" = <b>"+fm(aA,1)+" m/s²</b> hacia la izquierda<br>"+
+   (p.pared?"a<sub>pared</sub> = "+fm(F,1)+" N / (masa de la pared unida a la Tierra ≈ 6 × 10²⁴ kg) ≈ <b>0 m/s²</b>: la pared recibe la misma fuerza, pero su masa es tan enorme que no se mueve.<br>":
+   "a<sub>B</sub> = "+fm(F,1)+" / "+fm(p.mB,3)+" = <b>"+fm(aB,1)+" m/s²</b> hacia la derecha<br><b>Comparación:</b> a<sub>A</sub> / a<sub>B</sub> = m<sub>B</sub> / m<sub>A</sub> = "+fm(p.mB/p.mA,2)+" (la aceleración es inversamente proporcional a la masa)<br>")+
+   "<b>Conclusión:</b> A empuja a "+nB+" y "+nB+" empuja a A con la misma fuerza en todo momento; las dos fuerzas no se anulan porque actúan sobre cuerpos distintos. "+(p.pared?"":(Math.abs(p.mA-p.mB)<1e-9?"Como las masas son iguales, las aceleraciones también lo son. ":"La bola de menor masa ("+(p.mA<p.mB?"A":"B")+") sufre la mayor aceleración. "))+
+   "<br><small>Prueba: cambia a bolas de goma. Se aplastan más, el choque dura más y la fuerza máxima es mucho menor; por eso los cascos, las bolsas de aire y los colchones de los saltos se hacen con materiales blandos.</small>";}}
+ $("out").innerHTML=h}
+$("rows").addEventListener("input",function(e){var k=e.target.getAttribute("data-k");if(e.target.id==="thr"){PV[tab].th=e.target.value;var q=document.querySelector("input[data-k='th']");if(q)q.value=e.target.value;reset();return}if(e.target.getAttribute("data-s")){PV["3"][e.target.getAttribute("data-s")]=e.target.value;if(e.target.getAttribute("data-s")==="modo")rows();reset();return}if(k){PV[tab][k]=e.target.value;if(k==="th"&&$("thr"))$("thr").value=num(e.target.value);reset()}});
+$("play").addEventListener("click",function(){if(S.run){stop();return}if(S.done)reset();S.run=true;S.last=0;$("play").textContent="⏸ Pausar";raf=requestAnimationFrame(loop)});
+$("reset").addEventListener("click",reset);
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.addEventListener("click",function(){
+ tab=b.getAttribute("data-t");Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(x){x.classList.toggle("on",x===b)});rows();reset()})});
+rows();reset();
+
+/* ===== EJERCICIOS PERSONALIZADOS ===== */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function BL(x){return "<div class='f'>"+x+"</div>"}function GR(x){return "<div class='r'>"+x+"</div>"}function DT(x){return "<p><b>Datos:</b> "+x+"</p>"}
+function fu(v){return "<span class='fr'><span>"+v+" <s>km</s></span><span>1 <s>h</s></span></span> × <span class='fr'><span>1000 m</span><span>1 <s>km</s></span></span> × <span class='fr'><span>1 <s>h</s></span><span>3600 s</span></span> = <span class='fr'><span>"+fm(v*1000,0)+" m</span><span>3600 s</span></span> = <b>"+fm(v/3.6)+" m/s</b>"}
+function fig(svg,cap,lab){return "<figure><svg viewBox='0 0 400 200' role='img' aria-label='"+lab+"'>"+svg+"</svg><figcaption>"+cap+"</figcaption></figure>"}
+function ln(a,b,c,d,k,w,da){return "<line x1='"+a+"' y1='"+b+"' x2='"+c+"' y2='"+d+"' stroke='"+k+"' stroke-width='"+(w||3)+"' stroke-linecap='round'"+(da?" stroke-dasharray='5 4'":"")+"/>"}
+function piso(y){var o=ln(20,y,380,y,"#888",3);for(var i=30;i<380;i+=18)o+=ln(i,y+2,i-9,y+11,"#bbb",1.5);return o}
+function pers(x,y,hx,hy,k){k=k||"#333";return "<circle cx='"+x+"' cy='"+(y-80)+"' r='10' fill='#fff' stroke='"+k+"' stroke-width='3'/>"+ln(x,y-70,x,y-30,k)+ln(x,y-30,x-12,y,k)+ln(x,y-30,x+12,y,k)+ln(x,y-60,hx,hy,k)+ln(x,y-56,hx,hy+8,k)}
+function sNevera(m,F,th){var r=th*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),hx=206,hy=72,tx=hx-100*c,ty=hy-100*sn;
+ return fig(piso(170)+"<rect x='210' y='55' width='70' height='115' rx='6' fill='#eef2ff' stroke='#1f44c4' stroke-width='2'/>"+ln(210,95,280,95,"#1f44c4",2)+"<rect x='266' y='68' width='5' height='18' rx='2' fill='#1f44c4'/><rect x='266' y='108' width='5' height='30' rx='2' fill='#1f44c4'/>"+txt(240,150,m+" kg","#1f44c4",14)+pers(172,170,210,100)+
+ arr(tx,ty,hx,hy,COL[0])+txt(tx-6,ty-8,"F = "+F+" N",COL[0],14,"end")+ln(tx,ty,tx+60,ty,"#aaa",1.5,1)+"<path d='M"+(tx+38)+" "+ty+" A38 38 0 0 1 "+(tx+38*c)+" "+(ty+38*sn)+"' fill='none' stroke='#534AB7' stroke-width='2'/>"+txt(tx+52*Math.cos(r/2),ty+52*Math.sin(r/2)+5,"θ","#534AB7",14)+
+ txt(330,60,"θ = "+th+"°","#534AB7",14)+txt(330,76,"hacia abajo","#534AB7",11)+arr(295,155,360,155,RC,3)+txt(328,145,"v constante",RC,12),
+ "Empujas la nevera de "+m+" kg con "+F+" N, inclinados "+th+"° por debajo de la horizontal; avanza con velocidad constante.","Persona empujando una nevera con una fuerza inclinada hacia abajo")}
+function sCarro(m,v,t){return fig("<rect x='20' y='170' width='360' height='16' fill='#666'/>"+ln(30,178,370,178,"#fff",2,1)+"<polygon points='150,118 175,88 250,88 274,118' fill='#eef2ff' stroke='#2d5bff' stroke-width='2'/><rect x='118' y='118' width='175' height='38' rx='10' fill='#dfe5f7' stroke='#2d5bff' stroke-width='2'/><circle cx='160' cy='158' r='14' fill='#333'/><circle cx='255' cy='158' r='14' fill='#333'/>"+txt(205,143,m+" kg","#1f44c4",14)+arr(130,55,285,55,RC)+txt(207,45,"v₀ = "+v+" km/h",RC,14)+arr(115,135,55,135,COL[2])+txt(70,122,"frenado",COL[2],12)+txt(335,110,"se detiene",  "#444",12)+txt(335,126,"en "+t+" s","#444",12),"El carro de "+m+" kg frena desde "+v+" km/h hasta detenerse en "+t+" s.","Carro frenando")}
+function sPatin(ma,mb,F){return fig("<rect x='20' y='170' width='360' height='16' rx='4' fill='#d6ecf8'/>"+pers(165,168,200,100,"#2d5bff")+pers(235,168,200,100,"#1D9E75")+ln(150,170,180,170,"#2d5bff",3)+ln(220,170,250,170,"#1D9E75",3)+txt(140,55,"A: "+ma+" kg","#1f44c4",14)+txt(262,55,"B: "+mb+" kg","#0F6E56",14)+arr(140,128,75,128,COL[2])+arr(260,128,325,128,COL[2])+txt(200,30,"Se empujan con F = "+F+" N","#D85A30",14),"Los patinadores se empujan sobre el hielo.","Dos patinadores empujándose")}
+function sTrineo(m,F1,F2){return fig("<rect x='10' y='5' width='380' height='190' rx='8' fill='#eef7fc'/><rect x='118' y='112' width='64' height='38' rx='6' fill='#fff3d6' stroke='#BA7517' stroke-width='2'/>"+ln(114,116,186,116,"#993C1D",2)+ln(114,146,186,146,"#993C1D",2)+txt(150,136,m+" kg","#993C1D",13)+ln(182,131,300,131,"#999",2)+arr(285,131,345,131,COL[0])+txt(300,120,"F₁ = "+F1+" N",COL[0],13)+ln(150,112,150,62,"#999",2)+arr(150,75,150,22,COL[1])+txt(160,30,"F₂ = "+F2+" N",COL[1],13,"start")+arr(330,70,330,32,"#666",2)+arr(330,70,368,70,"#666",2)+txt(330,24,"N","#666",12)+txt(378,75,"E","#666",12,"start"),"Vista desde arriba: un amigo jala hacia el este y el otro hacia el norte.","Trineo jalado con dos cuerdas perpendiculares, vista superior")}
+function sMatera(m,th){var dx=80/Math.tan(th*Math.PI/180),ax=200-dx,bx=200+dx,c=Math.cos(th*Math.PI/180),sn=Math.sin(th*Math.PI/180),o=ln(Math.min(ax,bx)-20,20,Math.max(ax,bx)+20,20,"#888",4);
+ for(var i=Math.min(ax,bx)-10;i<Math.max(ax,bx)+20;i+=16)o+=ln(i,18,i-8,8,"#bbb",1.5);
+ o+=ln(ax,20,200,100,"#777",2.5)+ln(bx,20,200,100,"#777",2.5)+"<ellipse cx='188' cy='95' rx='6' ry='14' fill='#1D9E75' transform='rotate(-25 188 95)'/><ellipse cx='212' cy='95' rx='6' ry='14' fill='#1D9E75' transform='rotate(25 212 95)'/><polygon points='172,102 228,102 219,155 181,155' fill='#f6dccf' stroke='#993C1D' stroke-width='2'/><rect x='168' y='100' width='64' height='8' rx='3' fill='#f6dccf' stroke='#993C1D' stroke-width='2'/>"+txt(200,135,m+" kg","#993C1D",13);
+ o+="<path d='M"+(ax+30)+" 20 A30 30 0 0 1 "+(ax+30*c)+" "+(20+30*sn)+"' fill='none' stroke='#534AB7' stroke-width='2'/>"+txt(ax+44*Math.cos(th*Math.PI/360),20+44*Math.sin(th*Math.PI/360)+5,"θ","#534AB7",14);
+ o+="<path d='M"+(bx-30)+" 20 A30 30 0 0 0 "+(bx-30*c)+" "+(20+30*sn)+"' fill='none' stroke='#534AB7' stroke-width='2'/>"+txt(bx-44*Math.cos(th*Math.PI/360),20+44*Math.sin(th*Math.PI/360)+5,"θ","#534AB7",14)+txt(200,185,"θ = "+th+"° con el techo","#534AB7",14);
+ return fig(o,"La matera cuelga quieta de dos cuerdas iguales que forman "+th+"° con el techo.","Matera colgada de dos cuerdas")}
+function sPodadora(m,F,th,mu){var r=th*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),hx=180,hy=128,ex=hx-125*c,ey=hy-125*sn,ox=sn*18,oy=-c*18;
+ var o=piso(170)+"<rect x='200' y='110' width='44' height='18' rx='4' fill='#cdeee0' stroke='#1D9E75' stroke-width='2'/><rect x='170' y='128' width='112' height='30' rx='8' fill='#e1f5ee' stroke='#1D9E75' stroke-width='2'/><circle cx='188' cy='160' r='10' fill='#333'/><circle cx='264' cy='160' r='10' fill='#333'/>"+txt(226,148,m+" kg","#0F6E56",13)+
+ ln(hx,hy,ex,ey,"#666",4)+ln(ex-9*sn,ey+9*c,ex+9*sn,ey-9*c,"#333",5)+
+ arr(ex+ox+15*c,ey+oy+15*sn,hx+ox-18*c,hy+oy-18*sn,COL[0])+txt(ex+ox+15*c-4,ey+oy+15*sn-10,"F = "+F+" N",COL[0],13,"end")+
+ ln(hx,hy,hx-75,hy,"#aaa",1.5,1)+"<path d='M"+(hx-40)+" "+hy+" A40 40 0 0 1 "+(hx-40*c)+" "+(hy-40*sn)+"' fill='none' stroke='#534AB7' stroke-width='2'/>"+txt(hx-54*Math.cos(r/2),hy-54*Math.sin(r/2)+5,"θ","#534AB7",14)+
+ txt(330,80,"θ = "+th+"°","#534AB7",14)+txt(226,192,"μ = "+fm(mu),"#D85A30",13);
+ return fig(o,"Empujas la podadora por el manubrio, que forma "+th+"° con la horizontal: la fuerza apunta hacia adelante y hacia abajo.","Podadora empujada por un manubrio inclinado")}
+function ejercicios(seed){
+ var r=rng(seed*7919+101);function R(a,b){return a+Math.floor(r()*(b-a+1))}function pk(a){return a[Math.floor(r()*a.length)]}
+ var POOL=[["Al arrancar el bus de golpe, tu cuerpo se va hacia atrás.",1],["Al retirar rápido un mantel, los platos se quedan sobre la mesa.",1],["Un disco de hockey se desliza sobre el hielo casi sin frenar.",1],["Sacudes una cobija y el polvo se desprende.",1],["Con la misma fuerza, un carrito vacío acelera más que uno lleno.",2],["Si pateas un balón con más fuerza, sale con más aceleración.",2],["Un camión cargado necesita más distancia para frenar que uno vacío.",2],["Una moto pequeña arranca más rápido que un bus con un motor de fuerza parecida.",2],["Al nadar, empujas el agua hacia atrás y avanzas hacia adelante.",3],["Un cohete expulsa gases hacia abajo y sube.",3],["Al saltar desde una canoa a la orilla, la canoa se mueve hacia atrás.",3],["Al caminar, tu pie empuja el piso hacia atrás y el piso te impulsa hacia adelante.",3]],
+ ord=POOL.map(function(p){return[r(),p]}).sort(function(a,b){return a[0]-b[0]}).slice(0,5).map(function(x){return x[1]}),
+ sol=[];
+ /* 1 */
+ sol.push(["¿Qué ley se aplica?","Indica qué ley de Newton explica mejor cada situación y justifica en una frase:<br>"+ord.map(function(p,i){return (i+1)+". "+p[0]}).join("<br>"),
+  ["Elige una de las situaciones y dibuja las fuerzas que actúan.","¿Puede una misma situación explicarse con más de una ley? Da un ejemplo."],
+  GR(ord.map(function(p,i){return (i+1)+". <b>"+["","1.ª ley (inercia)","2.ª ley (ΣF = m·a)","3.ª ley (acción y reacción)"][p[1]]+"</b>"}).join("<br>"))+"<p>Análisis: la 1.ª ley explica por qué los cuerpos mantienen su estado; la 2.ª, cuánto cambia el movimiento según la fuerza y la masa; la 3.ª, que las fuerzas siempre aparecen en pareja sobre cuerpos distintos. Muchas situaciones combinan varias leyes (por ejemplo, un frenazo: inercia del pasajero y fuerza del cinturón).</p>"]);
+ /* 2 */
+ var m2=R(40,90),mu2=R(15,40)/100,th2=R(10,30),r2=th2*Math.PI/180,P2=m2*G,F2=Math.round(mu2*P2/(Math.cos(r2)-mu2*Math.sin(r2))),Fx2=F2*Math.cos(r2),Fy2=F2*Math.sin(r2),N2=P2+Fy2,Fh2=mu2*P2;
+ sol.push(["Primera ley con fuerza inclinada: empujar una nevera","Para limpiar detrás de la nevera, la empujas con una fuerza de <b>"+F2+" N</b> inclinada <b>"+th2+"° por debajo de la horizontal</b>, y la nevera avanza a <b>velocidad constante</b>. Su masa es <b>"+m2+" kg</b>. Halla la fuerza neta, las componentes de F, la normal, la fricción y el coeficiente de fricción.",
+  ["¿Por qué la normal resulta mayor que el peso de la nevera?","Si empujaras en forma horizontal, ¿necesitarías más o menos fuerza para mantener la velocidad constante? Calcúlala."],
+  DT("m = "+m2+" kg; F = "+F2+" N; θ = "+th2+"° hacia abajo; velocidad constante → a = 0")+BL("<b>Fórmulas:</b><br>ΣF = m · a = 0 (1.ª ley)<br>F<sub>x</sub> = F · cos θ &nbsp;|&nbsp; F<sub>y</sub> = F · sen θ (hacia abajo)<br>Eje y: ΣF<sub>y</sub> = N − P − F<sub>y</sub> = 0 → <b>N = P + F<sub>y</sub></b><br>Eje x: ΣF<sub>x</sub> = F<sub>x</sub> − fr = 0 → <b>fr = F<sub>x</sub></b><br>fr = μ · N → <b>μ = fr / N</b>")+GR("<b>Reemplazo:</b><br>ΣF = <b>0 N</b><br>F<sub>x</sub> = "+F2+" · cos "+th2+"° ≈ "+fm(Fx2)+" N &nbsp;|&nbsp; F<sub>y</sub> = "+F2+" · sen "+th2+"° ≈ "+fm(Fy2)+" N<br>P = "+m2+" · 9,8 = "+fm(P2)+" N<br>N = "+fm(P2)+" + "+fm(Fy2)+" ≈ <b>"+fm(N2)+" N</b><br>fr = <b>"+fm(Fx2)+" N</b><br>μ = "+fm(Fx2)+" / "+fm(N2)+" ≈ <b>"+fm(Fx2/N2)+"</b>")+"<p>Análisis: la componente vertical de F aprieta la nevera contra el piso, por eso el piso empuja más: N &gt; P. Empujando en horizontal, N = P y bastaría F = μ · P ≈ "+fm(Fh2)+" N, menos que "+F2+" N: inclinar la fuerza hacia abajo desperdicia esfuerzo.</p>"]);
+ /* 3 */
+ var m3=R(12,35),F3=R(20,80),t3=R(2,6),th3=R(15,35),r3=th3*Math.PI/180,Fx3=F3*Math.cos(r3),Fy3=F3*Math.sin(r3),a3=Fx3/m3,N3=m3*G+Fy3;
+ sol.push(["Segunda ley con fuerza inclinada: el carrito de mercado","Empujas un carrito de <b>"+m3+" kg</b> por el manubrio con una fuerza de <b>"+F3+" N</b> inclinada <b>"+th3+"° por debajo de la horizontal</b>. Desprecia la fricción. Si parte del reposo, calcula la normal, su aceleración, su velocidad a los <b>"+t3+" s</b> y la distancia recorrida en ese tiempo.",
+  ["¿Por qué solo la componente F<sub>x</sub> sirve para acelerar el carrito? ¿Qué hace la componente F<sub>y</sub>?","Si empujaras con la misma fuerza pero en forma horizontal, ¿la aceleración sería mayor o menor? Calcúlala."],
+  DT("m = "+m3+" kg; F = "+F3+" N; θ = "+th3+"° hacia abajo; v₀ = 0; t = "+t3+" s")+BL("<b>Fórmulas:</b><br>F<sub>x</sub> = F · cos θ &nbsp;|&nbsp; F<sub>y</sub> = F · sen θ<br>Eje y: ΣF<sub>y</sub> = N − P − F<sub>y</sub> = 0 → <b>N = P + F<sub>y</sub></b><br>Eje x: ΣF<sub>x</sub> = F<sub>x</sub> = m · a → <b>a = F<sub>x</sub> / m</b><br>v = v₀ + a · t &nbsp;|&nbsp; d = v₀ · t + ½ · a · t²")+GR("<b>Reemplazo:</b><br>F<sub>x</sub> = "+F3+" · cos "+th3+"° ≈ "+fm(Fx3)+" N &nbsp;|&nbsp; F<sub>y</sub> = "+F3+" · sen "+th3+"° ≈ "+fm(Fy3)+" N<br>N = "+m3+" · 9,8 + "+fm(Fy3)+" ≈ <b>"+fm(N3)+" N</b><br>a = "+fm(Fx3)+" / "+m3+" ≈ <b>"+fm(a3)+" m/s²</b><br>v = 0 + "+fm(a3)+" · "+t3+" ≈ <b>"+fm(a3*t3)+" m/s</b><br>d = ½ · "+fm(a3)+" · "+t3+"² ≈ <b>"+fm(.5*a3*t3*t3)+" m</b>")+"<p>Análisis: el carrito se mueve en horizontal, así que solo F<sub>x</sub> cambia su velocidad; F<sub>y</sub> lo aprieta contra el piso y aumenta la normal. En horizontal, a = "+F3+" / "+m3+" ≈ "+fm(F3/m3)+" m/s², mayor que "+fm(a3)+" m/s².</p>"]);
+ /* 4 */
+ var m4=R(15,50),mu4=R(10,40)/100,th4=R(15,40),r4=th4*Math.PI/180,P4=m4*G,F4=Math.round(mu4*P4/(Math.cos(r4)+mu4*Math.sin(r4))+R(20,80)),Fx4=F4*Math.cos(r4),Fy4=F4*Math.sin(r4),N4=P4-Fy4,fr4=mu4*N4,a4=(Fx4-fr4)/m4,Fc4=mu4*P4/(Math.cos(r4)+mu4*Math.sin(r4));
+ sol.push(["Segunda ley con fuerza inclinada: la caja de la mudanza","Arrastras una caja de <b>"+m4+" kg</b> por el piso jalando una correa con una fuerza de <b>"+F4+" N</b> inclinada <b>"+th4+"° por encima de la horizontal</b>. El coeficiente de fricción es <b>μ = "+fm(mu4)+"</b>. Dibuja el DCL y calcula las componentes de F, la normal, la fricción, la fuerza neta y la aceleración.",
+  ["¿Qué fuerza necesitarías (con el mismo ángulo) para que la caja se mueva a velocidad constante?","Si alguien se sienta sobre la caja, ¿qué cambia en el cálculo?"],
+  DT("m = "+m4+" kg; F = "+F4+" N; θ = "+th4+"° hacia arriba; μ = "+fm(mu4)+"; g = 9,8 m/s²")+BL("<b>Fórmulas:</b><br>F<sub>x</sub> = F · cos θ &nbsp;|&nbsp; F<sub>y</sub> = F · sen θ<br>Eje y: ΣF<sub>y</sub> = N + F<sub>y</sub> − P = 0 → <b>N = P − F<sub>y</sub></b><br>fr = μ · N<br>Eje x: ΣF<sub>x</sub> = F<sub>x</sub> − fr → <b>a = ΣF<sub>x</sub> / m</b>")+GR("<b>Reemplazo:</b><br>F<sub>x</sub> = "+F4+" · cos "+th4+"° ≈ "+fm(Fx4)+" N &nbsp;|&nbsp; F<sub>y</sub> = "+F4+" · sen "+th4+"° ≈ "+fm(Fy4)+" N<br>N = "+m4+" · 9,8 − "+fm(Fy4)+" ≈ <b>"+fm(N4)+" N</b><br>fr = "+fm(mu4)+" · "+fm(N4)+" ≈ <b>"+fm(fr4)+" N</b><br>ΣF<sub>x</sub> = "+fm(Fx4)+" − "+fm(fr4)+" ≈ <b>"+fm(Fx4-fr4)+" N</b><br>a = "+fm(Fx4-fr4)+" / "+m4+" ≈ <b>"+fm(a4)+" m/s²</b>")+"<p>Análisis: para velocidad constante, F<sub>x</sub> = fr → F · cos θ = μ · (P − F · sen θ) → F = μ · P / (cos θ + μ · sen θ) ≈ "+fm(Fc4)+" N. Si alguien se sienta, aumenta P y con ella N y la fricción, así que la aceleración disminuye o la caja ni se mueve.</p>"]);
+ /* 5 */
+ var m5=R(45,95);
+ sol.push(["Masa y peso en otros mundos","Un astronauta tiene una masa de <b>"+m5+" kg</b>. Calcula su peso en la Tierra (g = 9,8 m/s²), en la Luna (g = 1,62 m/s²) y en Marte (g = 3,71 m/s²).",
+  ["¿Por qué la masa del astronauta no cambia, pero su peso sí?","¿En cuál de los tres lugares le sería más fácil saltar? Explica con la 2.ª ley."],
+  DT("m = "+m5+" kg")+BL("<b>Fórmula:</b><br>P = m · g")+GR("<b>Reemplazo:</b><br>Tierra: P = "+m5+" · 9,8 = <b>"+fm(m5*9.8)+" N</b><br>Luna: P = "+m5+" · 1,62 = <b>"+fm(m5*1.62)+" N</b><br>Marte: P = "+m5+" · 3,71 = <b>"+fm(m5*3.71)+" N</b>")+"<p>Análisis: la masa es la cantidad de materia y no depende del lugar; el peso depende de la gravedad. En la Luna, con la misma fuerza de las piernas, la fuerza neta hacia arriba es mayor y salta más alto.</p>"]);
+ /* 6 */
+ var m6=R(18,36)*50,v6=pk([36,54,72,90]),t6=R(3,8),vs=v6/3.6,a6=-vs/t6,F6=m6*a6,d6=vs*t6/2;
+ sol.push(["Segunda ley: el carro que frena","Un carro de <b>"+m6+" kg</b> va a <b>"+v6+" km/h</b> y frena hasta detenerse en <b>"+t6+" s</b>. Calcula la aceleración, la fuerza de frenado y la distancia que recorre mientras frena.",
+  ["¿Qué significa que la aceleración y la fuerza den negativas?","¿Por qué una persona sin cinturón seguiría avanzando dentro del carro? ¿Qué ley lo explica?"],
+  DT("m = "+m6+" kg; v₀ = "+v6+" km/h; v = 0; t = "+t6+" s")+BL("<b>Conversión con factores unitarios:</b><br>"+fu(v6))+BL("<b>Fórmulas:</b><br>a = (v − v₀) / t<br>F = m · a<br>d = v₀ · t + ½ · a · t²")+GR("<b>Reemplazo:</b><br>v₀ = "+fm(vs)+" m/s<br>a = (0 − "+fm(vs)+") / "+t6+" ≈ <b>"+fm(a6)+" m/s²</b><br>F = "+m6+" · ("+fm(a6)+") ≈ <b>"+fm(F6,0)+" N</b><br>d = "+fm(vs)+" · "+t6+" + ½ · ("+fm(a6)+") · "+t6+"² ≈ <b>"+fm(d6)+" m</b>")+"<p>Análisis: el signo negativo indica que la fuerza y la aceleración apuntan contra el movimiento (frenan). Sin cinturón, el pasajero sigue a "+v6+" km/h por inercia (1.ª ley) hasta que algo lo detiene.</p>"]);
+ /* 7 */
+ var m7=R(45,90),a7=R(10,30)/10,Ns=m7*(G+a7),Nb=m7*(G-a7);
+ sol.push(["Segunda ley: la báscula en el ascensor","Una persona de <b>"+m7+" kg</b> está sobre una báscula en un ascensor. Calcula lo que marca la báscula (en N y en «kg») cuando: a) el ascensor sube acelerando a <b>"+fm(a7)+" m/s²</b>; b) baja acelerando a <b>"+fm(a7)+" m/s²</b>.",
+  ["¿Qué marcaría la báscula si el ascensor sube a velocidad constante?","¿Por qué sientes un «vacío en el estómago» cuando el ascensor empieza a bajar?"],
+  DT("m = "+m7+" kg; a = "+fm(a7)+" m/s²; g = 9,8 m/s²")+BL("<b>Fórmulas:</b><br>ΣF = N − P = m · a<br>Sube acelerando: <b>N = m · (g + a)</b><br>Baja acelerando: <b>N = m · (g − a)</b><br>Lectura en kg = N / g")+GR("<b>a) Sube:</b> N = "+m7+" · (9,8 + "+fm(a7)+") = <b>"+fm(Ns)+" N</b> → "+fm(Ns/G,1)+" kg<br><b>b) Baja:</b> N = "+m7+" · (9,8 − "+fm(a7)+") = <b>"+fm(Nb)+" N</b> → "+fm(Nb/G,1)+" kg")+"<p>Análisis: a velocidad constante a = 0 y la báscula marca el peso real: "+fm(m7*G)+" N ("+m7+" kg). Al empezar a bajar, el piso te empuja menos que tu peso y sientes que «flotas» un poco.</p>"]);
+ /* 8 */
+ var m8a=R(40,60),m8b=R(61,95),F8=R(8,20)*10,dt8=R(2,8)/10,va=F8/m8a*dt8,vb=F8/m8b*dt8;
+ sol.push(["Tercera ley: los patinadores","Dos patinadores quietos sobre hielo, A (<b>"+m8a+" kg</b>) y B (<b>"+m8b+" kg</b>), se empujan con una fuerza de <b>"+F8+" N</b> durante <b>"+fm(dt8)+" s</b>. Calcula la aceleración y la velocidad final de cada uno. Comprueba que m · v es igual para los dos.",
+  ["Si la fuerza sobre cada uno es la misma, ¿por qué no salen con la misma velocidad?","¿Las dos fuerzas se anulan entre sí? Justifica."],
+  DT("m<sub>A</sub> = "+m8a+" kg; m<sub>B</sub> = "+m8b+" kg; F = "+F8+" N sobre cada uno; Δt = "+fm(dt8)+" s; v₀ = 0")+BL("<b>Fórmulas:</b><br>F<sub>AB</sub> = −F<sub>BA</sub> (3.ª ley)<br>a = F / m (2.ª ley)<br>v = a · Δt<br>p = m · v")+GR("<b>Reemplazo:</b><br>a<sub>A</sub> = "+F8+" / "+m8a+" ≈ <b>"+fm(F8/m8a)+" m/s²</b> → v<sub>A</sub> ≈ <b>"+fm(va)+" m/s</b><br>a<sub>B</sub> = "+F8+" / "+m8b+" ≈ <b>"+fm(F8/m8b)+" m/s²</b> → v<sub>B</sub> ≈ <b>"+fm(vb)+" m/s</b> (sentido contrario)<br>p<sub>A</sub> = "+m8a+" · "+fm(va)+" ≈ "+fm(m8a*va,1)+" kg·m/s &nbsp;|&nbsp; p<sub>B</sub> = "+m8b+" · "+fm(vb)+" ≈ "+fm(m8b*vb,1)+" kg·m/s ✓")+"<p>Análisis: la fuerza es igual, pero A tiene menos masa y por eso acelera más. Las fuerzas no se anulan porque actúan sobre cuerpos distintos.</p>"]);
+ /* 9 */
+ var m9=R(10,40),F9a=R(20,60),F9b=R(15,50),Fn=Math.hypot(F9a,F9b),th9=Math.atan2(F9b,F9a)*180/Math.PI;
+ sol.push(["Segunda ley con vectores: el trineo","Dos amigos jalan un trineo de <b>"+m9+" kg</b> sobre hielo (sin fricción): uno con <b>"+F9a+" N</b> hacia el este y el otro con <b>"+F9b+" N</b> hacia el norte. Halla la fuerza neta (módulo y dirección) y la aceleración del trineo.",
+  ["¿Por qué la fuerza neta no es "+F9a+" + "+F9b+" = "+(F9a+F9b)+" N?","¿En qué dirección se mueve el trineo? ¿Coincide con alguna de las dos cuerdas?"],
+  DT("m = "+m9+" kg; F₁ = "+F9a+" N a 0°; F₂ = "+F9b+" N a 90°")+BL("<b>Fórmulas:</b><br>ΣF = √(F₁² + F₂²) (fuerzas perpendiculares)<br>θ = arctan(F₂ / F₁)<br>a = ΣF / m")+GR("<b>Reemplazo:</b><br>ΣF = √("+F9a+"² + "+F9b+"²) = √"+(F9a*F9a+F9b*F9b)+" ≈ <b>"+fm(Fn)+" N</b><br>θ = arctan("+F9b+" / "+F9a+") ≈ <b>"+fm(th9,1)+"°</b> al norte del este<br>a = "+fm(Fn)+" / "+m9+" ≈ <b>"+fm(Fn/m9)+" m/s²</b>")+"<p>Análisis: las fuerzas son vectores y no apuntan en el mismo sentido, por eso se suman como en la página de vectores. El trineo acelera en la dirección de la fuerza neta ("+fm(th9,1)+"°), que no coincide con ninguna de las cuerdas.</p>"]);
+ sol[1].push(sNevera(m2,F2,th2));sol[5].push(sCarro(m6,v6,t6));sol[7].push(sPatin(m8a,m8b,F8));sol[8].push(sTrineo(m9,F9a,F9b));
+ /* 10 */
+ var m10=R(3,12),th10=R(25,60),P10=m10*G,s10=Math.sin(th10*Math.PI/180),c10=Math.cos(th10*Math.PI/180),T10=P10/(2*s10),T20=P10/(2*Math.sin(20*Math.PI/180));
+ sol.push(["Primera ley con vectores: la matera colgada","Una matera de <b>"+m10+" kg</b> cuelga quieta de dos cuerdas iguales. Cada cuerda forma un ángulo de <b>"+th10+"°</b> con el techo. Dibuja el DCL y calcula la tensión de cada cuerda.",
+  ["Si las cuerdas quedaran más horizontales (por ejemplo, a 20°), ¿la tensión aumentaría o disminuiría? Calcúlala.","¿Por qué es imposible que las dos cuerdas queden perfectamente horizontales sosteniendo la matera?"],
+  DT("m = "+m10+" kg; θ = "+th10+"°; las dos tensiones son iguales (T); la matera está quieta → ΣF = 0")+BL("<b>Fórmulas:</b><br>P = m · g<br>Eje x: ΣF<sub>x</sub> = T · cos θ − T · cos θ = 0 (se anulan por simetría)<br>Eje y: ΣF<sub>y</sub> = T · sen θ + T · sen θ − P = 0 → 2 · T · sen θ = P<br>Despeje: <b>T = P / (2 · sen θ)</b>")+GR("<b>Reemplazo:</b><br>P = "+m10+" · 9,8 = "+fm(P10)+" N<br>sen "+th10+"° ≈ "+fm(s10,3)+"<br>T = "+fm(P10)+" / (2 · "+fm(s10,3)+") ≈ <b>"+fm(T10)+" N</b> en cada cuerda<br>Comprobación: componente vertical de cada una = "+fm(T10)+" · "+fm(s10,3)+" ≈ "+fm(T10*s10)+" N; las dos suman "+fm(2*T10*s10)+" N = P ✓")+"<p>Análisis: a 20°, T = "+fm(P10)+" / (2 · 0,342) ≈ "+fm(T20)+" N: la tensión aumenta, porque cada cuerda aporta menos fuerza hacia arriba. Si fueran horizontales, sen 0° = 0 y no habría ninguna fuerza vertical que equilibre el peso: la tensión tendría que ser infinita.</p>",
+  sMatera(m10,th10)]);
+ /* 11 */
+ var m11=R(15,35),th11=R(25,45),mu11=R(10,30)/100,F11=R(40,90),r11=th11*Math.PI/180,P11=m11*G,Fx,Fy,N11,fr11;
+ for(var q=0;q<60;q++){Fx=F11*Math.cos(r11);Fy=F11*Math.sin(r11);N11=P11+Fy;fr11=mu11*N11;if(Fx-fr11>3)break;F11+=5}
+ var a11=(Fx-fr11)/m11,Nj=P11-Fy,aj=(Fx-mu11*Nj)/m11;
+ sol.push(["Normal y fricción: la podadora empujada por el manubrio","Empujas una podadora de <b>"+m11+" kg</b> por el manubrio, que forma <b>"+th11+"°</b> con la horizontal; tu fuerza de <b>"+F11+" N</b> apunta a lo largo del manubrio, hacia adelante y hacia abajo. El coeficiente de fricción es <b>μ = "+fm(mu11)+"</b>. Calcula la normal (despejándola de ΣF<sub>y</sub>), la fricción y la aceleración.",
+  ["¿Por qué la normal resulta mayor que el peso de la podadora?","Si en lugar de empujar jalaras la podadora con la misma fuerza y el mismo ángulo hacia arriba, ¿aceleraría más o menos? Calcula y compara."],
+  DT("m = "+m11+" kg; F = "+F11+" N; θ = "+th11+"° hacia abajo; μ = "+fm(mu11)+"; g = 9,8 m/s²")+BL("<b>Fórmulas:</b><br>F<sub>x</sub> = F · cos θ &nbsp;|&nbsp; F<sub>y</sub> = F · sen θ (hacia abajo)<br>Eje y (no sube ni baja): ΣF<sub>y</sub> = N − P − F<sub>y</sub> = 0 → <b>N = P + F<sub>y</sub></b><br>fr = μ · N<br>Eje x: ΣF<sub>x</sub> = F<sub>x</sub> − fr = m · a → <b>a = (F<sub>x</sub> − fr) / m</b>")+GR("<b>Reemplazo:</b><br>P = "+m11+" · 9,8 = "+fm(P11)+" N<br>F<sub>x</sub> = "+F11+" · cos "+th11+"° ≈ "+fm(Fx)+" N &nbsp;|&nbsp; F<sub>y</sub> = "+F11+" · sen "+th11+"° ≈ "+fm(Fy)+" N<br>N = "+fm(P11)+" + "+fm(Fy)+" ≈ <b>"+fm(N11)+" N</b><br>fr = "+fm(mu11)+" · "+fm(N11)+" ≈ <b>"+fm(fr11)+" N</b><br>a = ("+fm(Fx)+" − "+fm(fr11)+") / "+m11+" ≈ <b>"+fm(a11)+" m/s²</b>")+"<p>Análisis: la componente vertical de tu fuerza aprieta la podadora contra el piso, por eso N &gt; P y la fricción aumenta. Jalando hacia arriba con el mismo ángulo: N = "+fm(P11)+" − "+fm(Fy)+" ≈ "+fm(Nj)+" N, fr ≈ "+fm(mu11*Nj)+" N y a ≈ "+fm(aj)+" m/s², mayor que "+fm(a11)+" m/s².</p>",
+  sPodadora(m11,F11,th11,mu11)]);
+ /* 12 */
+ var F12=R(2,9),a12=R(5,30)/10,m12=F12/a12;
+ sol.push(["Proporcionalidad: el carro a control remoto","El motor de un carro a control remoto produce una fuerza neta de <b>"+F12+" N</b> y el carro acelera a <b>"+fm(a12)+" m/s²</b>. a) Halla la masa del carro. b) ¿Qué aceleración tendría si el motor hiciera el doble de fuerza? c) ¿Y si, con la fuerza original, le pones carga hasta triplicar su masa?",
+  ["¿Qué tipo de proporcionalidad hay entre la aceleración y la fuerza? ¿Y entre la aceleración y la masa?","¿Qué cantidad se mantiene constante en cada caso (b y c)?"],
+  DT("ΣF = "+F12+" N; a = "+fm(a12)+" m/s²")+BL("<b>Fórmulas:</b><br>ΣF = m · a → despeje: <b>m = ΣF / a</b><br>a = ΣF / m")+GR("<b>Reemplazo:</b><br>a) m = "+F12+" / "+fm(a12)+" ≈ <b>"+fm(m12)+" kg</b><br>b) a = (2 · "+F12+") / "+fm(m12)+" ≈ <b>"+fm(2*a12)+" m/s²</b> (el doble)<br>c) a = "+F12+" / (3 · "+fm(m12)+") ≈ <b>"+fm(a12/3)+" m/s²</b> (la tercera parte)")+"<p>Análisis: la aceleración es <b>directamente proporcional</b> a la fuerza neta (si F se duplica, a se duplica; el cociente a / F = 1 / m es constante) e <b>inversamente proporcional</b> a la masa (si m se triplica, a queda en la tercera parte; el producto a · m = F es constante).</p>"]);
+ return sol}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function dibuja(){
+ var g=$("grd").value,gi=$("grd").selectedIndex,d=$("cod").value.replace(/\D/g,""),o=$("ejs");
+ if(!d){o.innerHTML="<p><i>Escribe tu código de estudiante (del 1 al 40).</i></p>";return}
+ var c=parseInt(d,10),seed=(c>=1&&c<=40)?gi*40+c:1000+hash(g+"-"+d)%100000;
+ var h="<div class='nota'><b>Grado "+g+" · Código "+c+"</b>"+(c>40||c<1?" (fuera de la lista 1–40; igual se generan ejercicios)":"")+". Resuelve en tu cuaderno, responde las preguntas de análisis y luego comprueba con la solución.</div>";
+ ejercicios(seed).forEach(function(e,i){
+  h+="<div class='ej'><h3>Ejercicio "+(i+1)+". "+e[0]+"</h3><p>"+e[1]+"</p>"+(e[4]||"")+"<div class='an'><b>Preguntas de análisis</b><ol><li>"+e[2].join("</li><li>")+"</li></ol></div><details><summary>Ver solución</summary>"+e[3]+"</details></div>"});
+ o.innerHTML=h}
+$("gen").addEventListener("click",dibuja);
+$("cod").addEventListener("keydown",function(e){if(e.key==="Enter")dibuja()});
+})();
+</script>
+</body>
+</html>
