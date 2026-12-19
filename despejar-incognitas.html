@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cómo despejar incógnitas</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f6fb;color:#222;line-height:1.6}
+header{background:#2d5bff;color:#fff;padding:1.2rem 1rem;text-align:center}
+header h1{margin:0 0 .3rem;font-size:1.7rem}header p{margin:0}
+.w{max-width:960px;margin:0 auto;padding:16px}
+.volver{display:inline-block;margin:0 0 12px;padding:.55rem 1rem;background:#fff;color:#1f44c4;font-weight:600;text-decoration:none;border:1px solid #c9d3f5;border-radius:10px}
+nav.ind{background:#fff;border-radius:12px;padding:10px 16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+nav.ind a{display:inline-block;margin:4px 12px 4px 0;color:#1f44c4;font-weight:600;text-decoration:none}
+section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{margin:0 0 .6rem;color:#1f44c4;font-size:1.4rem}h3{margin:1.1rem 0 .4rem;font-size:1.1rem}
+.guia{border-left:6px solid #ffd500}.guia .q{font-size:1.15rem;font-weight:600}
+.nota{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:10px 14px;margin:10px 0}
+.alerta{background:#fff8e1;border-left:5px solid #ffd500;border-radius:8px;padding:10px 14px;margin:10px 0}
+.f{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.r{background:#e1f5ee;border-left:5px solid #1D9E75;border-radius:8px;padding:8px 14px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+.t{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:12px}.t b{color:#1f44c4}
+.ts{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:400px}
+th,td{border:1px solid #dfe5f7;padding:7px 10px;text-align:left}th{background:#2d5bff;color:#fff}
+tr:nth-child(even) td{background:#f8f9fd}
+ol.p{padding-left:1.3rem;margin:.4rem 0}ol.p li{margin:.35rem 0}
+.bal{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 10px;align-items:center;max-width:460px;margin:10px auto;text-align:center}
+.bal .c{background:#cfe0ff;border:2px solid #2d5bff;border-radius:10px;padding:8px;font-size:1.15rem;font-weight:700}
+.bal .ig{font-size:1.5rem;font-weight:700;color:#444}
+.bal .op{grid-column:1/-1;color:#993C1D;font-weight:700;font-size:.95rem}
+.paso{display:grid;grid-template-columns:minmax(170px,1.1fr) 2fr;gap:6px 14px;align-items:center;margin:6px 0}
+.paso .eq{background:#eef2ff;border-left:5px solid #2d5bff;border-radius:8px;padding:7px 12px;font-size:1.1rem;font-weight:600}
+.paso .eq.fin{background:#e1f5ee;border-left-color:#1D9E75}
+.paso .why{font-size:.95rem;color:#333}.paso .why::before{content:"← ";color:#2d5bff;font-weight:700}
+.ejemplo{border:1px solid #dfe5f7;border-radius:10px;padding:4px 14px 12px;margin:14px 0;background:#f8f9fd}
+.maq{background:#f8f9fd;border:2px solid #2d5bff;border-radius:12px;padding:14px}
+.ecu{font-size:1.7rem;font-weight:700;text-align:center;background:#fff;border:1px solid #dfe5f7;border-radius:10px;padding:14px 8px;margin:8px 0;overflow-x:auto}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.ops button,.bt{padding:.6rem .8rem;font-size:1rem;border:1px solid #9fb0e8;border-radius:8px;background:#fff;color:#1f44c4;font-weight:700;cursor:pointer}
+.ops button:hover{background:#eef2ff}
+.bt{background:#2d5bff;color:#fff;border:0}
+.msg{min-height:3.2em;margin:6px 0;padding:8px 12px;border-radius:8px;background:#fff;border:1px solid #dfe5f7}
+.msg.ok{background:#e1f5ee;border-color:#1D9E75}.msg.mal{background:#fff0ec;border-color:#D85A30}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:700px){header h1{font-size:1.4rem}.w{padding:10px}section{padding:14px}.paso{grid-template-columns:1fr}.ecu{font-size:1.4rem}}
+
+.mv{color:#D85A30;font-weight:800}.ok2{color:#1D9E75;font-weight:800}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.cmp .col{background:#f8f9fd;border:1px solid #dfe5f7;border-radius:10px;padding:10px 12px}
+.cmp .col h4{margin:0 0 6px;color:#1f44c4;font-size:1rem}
+.cmp .ln{font-family:inherit;font-size:1.08rem;font-weight:600;padding:3px 0}
+.cmp .ex{grid-column:1/-1;background:#fff8e1;border-left:5px solid #ffd500;border-radius:8px;padding:8px 12px}
+.regla{border:1px solid #dfe5f7;border-radius:10px;padding:4px 14px 10px;margin:12px 0;background:#fff}
+.regla h3{color:#1f44c4}
+.bien{background:#e1f5ee;border-left:5px solid #1D9E75;border-radius:8px;padding:6px 12px;margin:6px 0;font-weight:600}
+.malo{background:#fff0ec;border-left:5px solid #D85A30;border-radius:8px;padding:6px 12px;margin:6px 0;font-weight:600}
+@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Cómo despejar incógnitas</h1><p>Anexo · Conocimientos previos para toda la física</p></header>
+<div class="w">
+<a class="volver" href="index.html">&#8592; Volver al inicio</a>
+<nav class="ind"><b>Contenido:</b>
+<a href="#guia">Para empezar</a><a href="#idea">1. La balanza</a><a href="#equivale">2. Balanza = «pasar al otro lado»</a><a href="#pasar">3. Cómo pasa cada operación</a><a href="#reglas">4. Reglas de oro para pasar</a><a href="#metodo">5. Paso a paso</a><a href="#ejemplos">6. Seis ejemplos de física</a><a href="#practica">7. Practica</a><a href="#errores">8. Errores comunes</a></nav>
+
+<section id="guia" class="guia"><h2>🔎 Para empezar</h2>
+<p class="q">Un ciclista parte de x₀ = 50 m, va a v = 8 m/s y llega a x = 150 m. La fórmula es x = x₀ + v·t, pero ¿cómo sacamos el tiempo t si está «escondido» dentro de la fórmula?</p>
+<p><b>Despejar una incógnita</b> es dejarla sola a un lado del signo igual, para poder calcularla. Seguramente has oído decir «el 3 pasa al otro lado restando». En esta página vas a entender <b>por qué</b> eso funciona (no es magia, es la balanza) y luego vas a aprender a usar esa estrategia <b>con seguridad</b>, incluso en las fórmulas difíciles de la física.</p></section>
+
+<section id="idea"><h2>1. El fundamento: la balanza</h2>
+<p>Una ecuación es como una <b>balanza en equilibrio</b> ⚖️: lo que hay a la izquierda del igual vale lo mismo que lo que hay a la derecha. Si haces <b>la misma operación a los dos lados</b>, la balanza sigue en equilibrio y la igualdad sigue siendo verdadera.</p>
+<div class="bal">
+<div class="c">x + 3</div><div class="ig">=</div><div class="c">7</div>
+<div class="op">Restamos 3 a cada lado (la balanza sigue en equilibrio)</div>
+<div class="c">x + 3 − 3</div><div class="ig">=</div><div class="c">7 − 3</div>
+<div class="op">A la izquierda, +3 − 3 = 0: el 3 desaparece</div>
+<div class="c">x</div><div class="ig">=</div><div class="c">7 − 3 = 4</div></div>
+<div class="nota">Fíjate en el resultado: a la izquierda <b>el 3 desapareció</b> y a la derecha <b>apareció restando</b>. Es como si el 3 se hubiera «pasado al otro lado» con la operación contraria. De esa observación nace la estrategia de la siguiente sección.</div></section>
+
+<section id="equivale"><h2>2. Dos maneras de decir lo mismo</h2>
+<p>«Hacer la misma operación a ambos lados» y «pasar al otro lado con la operación inversa» <b>producen exactamente el mismo resultado</b>. La segunda es una forma abreviada de la primera: te ahorras escribir el renglón donde el término se cancela.</p>
+
+<h3>Caso 1. Un término que suma: x + 3 = 7</h3>
+<div class="cmp">
+<div class="col"><h4>⚖️ Con la balanza</h4><div class="ln">x + 3 = 7</div><div class="ln">x + 3 <span class="mv">− 3</span> = 7 <span class="mv">− 3</span></div><div class="ln">x = 4</div></div>
+<div class="col"><h4>➡️ Pasando al otro lado</h4><div class="ln">x <span class="mv">+ 3</span> = 7</div><div class="ln">x = 7 <span class="mv">− 3</span> &nbsp;<small>(el 3 sumaba → pasa restando)</small></div><div class="ln">x = 4</div></div>
+<div class="ex"><b>¿Por qué es lo mismo?</b> En la balanza, el «+3 − 3» de la izquierda vale 0 y se borra. Lo único que queda es el «− 3» de la derecha: justo lo que escribe directamente quien «pasa» el 3.</div></div>
+
+<h3>Caso 2. Un factor que multiplica: 5·x = 20</h3>
+<div class="cmp">
+<div class="col"><h4>⚖️ Con la balanza</h4><div class="ln">5·x = 20</div><div class="ln"><span class="mv">(</span>5·x<span class="mv">) / 5</span> = 20 <span class="mv">/ 5</span></div><div class="ln">x = 4</div></div>
+<div class="col"><h4>➡️ Pasando al otro lado</h4><div class="ln"><span class="mv">5</span>·x = 20</div><div class="ln">x = 20 <span class="mv">/ 5</span> &nbsp;<small>(el 5 multiplicaba → pasa dividiendo)</small></div><div class="ln">x = 4</div></div>
+<div class="ex"><b>¿Por qué es lo mismo?</b> En la balanza, 5·x / 5 = x, porque 5/5 = 1. El 5 desaparece de la izquierda y queda dividiendo a la derecha.</div></div>
+
+<h3>Caso 3. Un número que divide: x / 4 = 3</h3>
+<div class="cmp">
+<div class="col"><h4>⚖️ Con la balanza</h4><div class="ln">x / 4 = 3</div><div class="ln">(x / 4)<span class="mv"> · 4</span> = 3 <span class="mv">· 4</span></div><div class="ln">x = 12</div></div>
+<div class="col"><h4>➡️ Pasando al otro lado</h4><div class="ln">x <span class="mv">/ 4</span> = 3</div><div class="ln">x = 3 <span class="mv">· 4</span> &nbsp;<small>(el 4 dividía → pasa multiplicando)</small></div><div class="ln">x = 12</div></div>
+<div class="ex"><b>¿Por qué es lo mismo?</b> (x / 4) · 4 = x, porque dividir y multiplicar por 4 se cancelan. El 4 se va de la izquierda y aparece multiplicando a la derecha.</div></div>
+
+<div class="ts"><table><tr><th></th><th>⚖️ Balanza</th><th>➡️ Pasar al otro lado (transposición)</th></tr>
+<tr><td><b>Qué haces</b></td><td>Aplicas la operación inversa a los dos lados</td><td>Quitas el término de un lado y lo escribes en el otro con la operación inversa</td></tr>
+<tr><td><b>Renglones</b></td><td>Más (escribes el paso donde algo se cancela)</td><td>Menos (ese paso lo haces mentalmente)</td></tr>
+<tr><td><b>Ventaja</b></td><td>Se ve claramente por qué es correcto</td><td>Es rápida y es la que usan los científicos e ingenieros</td></tr>
+<tr><td><b>Cuándo usarla</b></td><td>Cuando tengas dudas: comprueba si un paso es válido</td><td>Siempre, una vez entiendes las reglas de las secciones 3 y 4</td></tr></table></div>
+<div class="alerta"><b>Idea central:</b> «pasar al otro lado» <b>no es una regla nueva</b>; es la balanza abreviada. Por eso, cuando dudes de un paso, pregúntate: «¿esto equivale a hacer lo mismo en ambos lados?». Si la respuesta es no, el paso está mal.</div></section>
+
+<section id="pasar"><h2>3. Cómo pasa cada operación</h2>
+<p>Al cambiar de lado, cada operación se convierte en su <b>inversa</b>:</p>
+<div class="ts"><table><tr><th>Si en un lado está...</th><th>Ejemplo</th><th>... pasa al otro lado</th><th>Resultado</th></tr>
+<tr><td>sumando</td><td>x <span class="mv">+ a</span> = b</td><td>restando</td><td>x = b <span class="mv">− a</span></td></tr>
+<tr><td>restando</td><td>x <span class="mv">− a</span> = b</td><td>sumando</td><td>x = b <span class="mv">+ a</span></td></tr>
+<tr><td>multiplicando</td><td><span class="mv">a</span> · x = b</td><td>dividiendo</td><td>x = b <span class="mv">/ a</span></td></tr>
+<tr><td>dividiendo</td><td>x <span class="mv">/ a</span> = b</td><td>multiplicando</td><td>x = b <span class="mv">· a</span></td></tr>
+<tr><td>elevado al cuadrado</td><td>x<span class="mv">²</span> = b</td><td>como raíz cuadrada</td><td>x = <span class="mv">√</span>b</td></tr>
+<tr><td>dentro de una raíz</td><td><span class="mv">√</span>x = b</td><td>como cuadrado</td><td>x = b<span class="mv">²</span></td></tr>
+<tr><td>dentro de sen, cos o tan</td><td><span class="mv">sen</span> θ = b</td><td>como función inversa</td><td>θ = <span class="mv">sen⁻¹</span>(b)</td></tr>
+<tr><td>dentro de un logaritmo</td><td><span class="mv">log</span> x = b</td><td>como potencia de 10</td><td>x = <span class="mv">10</span><sup>b</sup></td></tr></table></div>
+<h3>El truco de la ropa 👕🧥: ¿qué pasa primero?</h3>
+<div class="g2">
+<div class="t"><b>Para vestirte</b><br>1.º te pones la camiseta<br>2.º te pones la chaqueta</div>
+<div class="t"><b>Para desvestirte</b><br>1.º te quitas la chaqueta (lo último que te pusiste)<br>2.º te quitas la camiseta</div></div>
+<div class="nota"><b>Lo que está más «afuera» es lo primero que pasa.</b> En <b>3·x + 5 = 20</b>, a la x primero se la multiplicó por 3 y después se le sumó 5. Por eso <b>primero pasa el 5</b> (restando) y <b>después el 3</b> (dividiendo):<br>3·x = 20 − 5 → 3·x = 15 → x = 15 / 3 → x = 5</div></section>
+
+<section id="reglas"><h2>4. Reglas de oro para pasar sin equivocarse</h2>
+<p>La estrategia de «pasar» es rápida, pero tiene trampas. Estas siete reglas cubren los casos que más aparecen en física. Cada una se justifica con la balanza.</p>
+
+<div class="regla"><h3>Regla 1. Sumas y restas pasan antes que factores y divisores</h3>
+<p>Un número solo puede pasar multiplicando o dividiendo si afecta a <b>todo</b> su lado. En 3·x + 5 = 20, el 3 multiplica solo a la x, no al 5.</p>
+<div class="bien">✔ 3·x + 5 = 20 → 3·x = 20 − 5 → x = 15 / 3 = 5</div>
+<div class="malo">✘ 3·x + 5 = 20 → x + 5 = 20 / 3 (el 3 no multiplicaba al 5)</div>
+<p><small><b>Balanza:</b> dividir todo el lado izquierdo entre 3 da x + 5/3, no x + 5.</small></p></div>
+
+<div class="regla"><h3>Regla 2. Lo que pasa dividiendo, divide a todo el otro lado: usa paréntesis</h3>
+<div class="bien">✔ v·t + x₀ = x → v·t = x − x₀ → t = (x − x₀) / v</div>
+<div class="malo">✘ t = x − x₀ / v (así solo se divide el x₀)</div>
+<p><small><b>Balanza:</b> se divide <u>el lado completo</u> entre v. El paréntesis es la forma de decirlo por escrito.</small></p></div>
+
+<div class="regla"><h3>Regla 3. Al pasar multiplicando o dividiendo, el signo del número NO cambia</h3>
+<p>«Pasa con el signo contrario» vale solo para sumas y restas. Un factor negativo pasa dividiendo <b>con su signo</b>.</p>
+<div class="bien">✔ −4·x = 12 → x = 12 / (−4) = −3</div>
+<div class="malo">✘ −4·x = 12 → x = 12 / 4 = 3</div>
+<p><small><b>Balanza:</b> se dividen ambos lados entre −4. Comprobación: −4 · (−3) = 12 ✓. Esto es clave en caída libre, donde g = −9,8 m/s².</small></p></div>
+
+<div class="regla"><h3>Regla 4. Si la incógnita está en el denominador, primero súbela</h3>
+<p>Todo el denominador pasa multiplicando al otro lado; después, lo que acompaña a la incógnita pasa dividiendo.</p>
+<div class="bien">✔ v = d / t → v · t = d → t = d / v</div>
+<p><small><b>Atajo:</b> cuando hay una igualdad entre dos fracciones, se puede multiplicar en cruz: a / b = c / d → a · d = b · c. Equivale a pasar los dos denominadores multiplicando.</small></p></div>
+
+<div class="regla"><h3>Regla 5. Si la incógnita aparece en los dos lados, reúnela en uno</h3>
+<p>Pasa los términos que tienen la incógnita a un lado y los que no la tienen al otro, cada uno con la operación inversa. Después saca la incógnita como factor común.</p>
+<div class="bien">✔ 5·x − 3 = 2·x + 9 → 5·x − 2·x = 9 + 3 → 3·x = 12 → x = 4</div>
+<p><small>Aparece en el encuentro de dos móviles: x<sub>A</sub> = x<sub>B</sub> (ver el ejemplo 5).</small></p></div>
+
+<div class="regla"><h3>Regla 6. Si la incógnita queda negativa, cambia todos los signos</h3>
+<div class="bien">✔ −v<sub>s</sub> = 20 − 45 → v<sub>s</sub> = −20 + 45 = 25</div>
+<p><small><b>Balanza:</b> −v<sub>s</sub> es (−1)·v<sub>s</sub>; el −1 pasa dividiendo a todo el otro lado, o lo que es igual, se multiplican ambos lados por −1: <b>todos</b> los términos cambian de signo.</small></p></div>
+
+<div class="regla"><h3>Regla 7. Una fracción con suma en el numerador: pasa primero el denominador</h3>
+<div class="bien">✔ (x + 4) / 2 = 6 → x + 4 = 6 · 2 → x + 4 = 12 → x = 8</div>
+<div class="malo">✘ (x + 4) / 2 = 6 → x / 2 = 6 − 4 (el 4 estaba «encerrado» por la fracción)</div>
+<p><small>El 2 divide a todo el paréntesis: es lo que está más afuera, así que es lo primero que pasa (regla de la ropa).</small></p></div></section>
+
+<section id="metodo"><h2>5. Paso a paso para despejar pasando al otro lado</h2>
+<ol class="p">
+<li><b>Identifica la incógnita</b>: la letra que quieres calcular. Márcala o subráyala.</li>
+<li><b>Mira cómo está «vestida»</b>: ¿qué operaciones la rodean y cuál está más afuera?</li>
+<li><b>Pasa al otro lado lo que está más afuera</b>, con la operación inversa: primero lo que suma o resta a todo, luego lo que multiplica o divide, luego potencias y raíces.</li>
+<li><b>Escribe un renglón por cada paso</b> y usa paréntesis cuando algo pase multiplicando o dividiendo a una expresión con varios términos.</li>
+<li><b>Termina con la incógnita sola</b> y positiva: esa es tu fórmula despejada.</li>
+<li><b>Reemplaza los números después de despejar</b>, nunca antes. Así la fórmula te sirve para cualquier dato.</li>
+<li><b>Comprueba</b>: pon tu resultado en la ecuación original. Si se cumple la igualdad, vas bien. Si dudas de un paso, rehazlo con la balanza.</li></ol>
+<div class="alerta"><b>Primero despeja con letras, después reemplaza.</b> Es el orden que se sigue en todos los ejemplos resueltos de este sitio: cuadro azul para el despeje y cuadro verde para el reemplazo.</div></section>
+
+<section id="ejemplos"><h2>6. Seis ejemplos de física</h2>
+<p>Cada renglón azul es un paso; a su derecha dice qué pasó al otro lado y cómo. El término que se mueve está marcado en <span class="mv">naranja</span>.</p>
+
+<div class="ejemplo"><h3>Ejemplo 1. Suma y multiplicación (movimiento rectilíneo uniforme)</h3>
+<p>Un ciclista parte de x₀ = 50 m con v = 8 m/s y llega a x = 150 m. ¿Cuánto tarda? Fórmula: <b>x = x₀ + v·t</b>. Incógnita: <b>t</b>.</p>
+<p><b>¿Cómo está vestida la t?</b> Está multiplicada por v, y a todo eso se le suma x₀. Lo más afuera es el x₀.</p>
+<div class="paso"><div class="eq">x = <span class="mv">x₀ +</span> v·t</div><div class="why">Ecuación original. El x₀ está sumando a todo el lado derecho</div></div>
+<div class="paso"><div class="eq">x <span class="mv">− x₀</span> = <span class="mv">v</span>·t</div><div class="why">x₀ pasa al otro lado <b>restando</b>. Ahora la v multiplica a la t</div></div>
+<div class="paso"><div class="eq">(x − x₀) <span class="mv">/ v</span> = t</div><div class="why">v pasa <b>dividiendo</b> a todo el otro lado (por eso el paréntesis, regla 2)</div></div>
+<div class="paso"><div class="eq fin">t = (x − x₀) / v</div><div class="why">¡La t quedó sola!</div></div>
+<div class="r"><b>Reemplazo:</b> t = (150 − 50) / 8 = 100 / 8 = <b>12,5 s</b></div>
+<details><summary>Ver el mismo despeje con la balanza</summary><p>x − x₀ = x₀ + v·t − x₀ → x − x₀ = v·t → (x − x₀) / v = v·t / v → t = (x − x₀) / v. Mismo resultado, con más renglones.</p></details>
+<div class="nota"><b>Comprobación:</b> x = 50 + 8 · 12,5 = 50 + 100 = 150 ✓</div></div>
+
+<div class="ejemplo"><h3>Ejemplo 2. La incógnita en el denominador (rapidez media)</h3>
+<p>Una atleta recorre d = 120 m con una rapidez v = 15 m/s. ¿Cuánto tarda? Fórmula: <b>v = d / t</b>. Incógnita: <b>t</b>.</p>
+<p><b>¿Cómo está vestida la t?</b> Está abajo, dividiendo a d. Primero hay que subirla (regla 4).</p>
+<div class="paso"><div class="eq">v = d <span class="mv">/ t</span></div><div class="why">Ecuación original. La t está dividiendo</div></div>
+<div class="paso"><div class="eq">v <span class="mv">· t</span> = d</div><div class="why">t pasa al otro lado <b>multiplicando</b>. Ahora la v multiplica a la t</div></div>
+<div class="paso"><div class="eq fin">t = d <span class="mv">/ v</span></div><div class="why">v pasa <b>dividiendo</b>. ¡La t quedó sola!</div></div>
+<div class="r"><b>Reemplazo:</b> t = 120 / 15 = <b>8 s</b></div>
+<div class="nota"><b>Comprobación:</b> v = 120 / 8 = 15 m/s ✓<br><b>Atajo:</b> en una sola fracción, v y t «intercambian lugares». Funciona porque equivale a los dos pasos de arriba.</div></div>
+
+<div class="ejemplo"><h3>Ejemplo 3. Un cuadrado que pasa como raíz (caída libre)</h3>
+<p>Se suelta una piedra desde h = 20 m. ¿Cuánto tarda en llegar al suelo? (g = 9,8 m/s²). Fórmula: <b>h = ½ · g · t²</b>. Incógnita: <b>t</b>.</p>
+<p><b>¿Cómo está vestida la t?</b> Se elevó al cuadrado y después se multiplicó por ½ y por g. De afuera hacia adentro: ½, g y, al final, el cuadrado.</p>
+<div class="paso"><div class="eq">h = <span class="mv">½</span> · g · t²</div><div class="why">Ecuación original</div></div>
+<div class="paso"><div class="eq"><span class="mv">2</span> · h = <span class="mv">g</span> · t²</div><div class="why">El ½ (dividir entre 2) pasa <b>multiplicando</b> por 2</div></div>
+<div class="paso"><div class="eq">2 · h <span class="mv">/ g</span> = t<span class="mv">²</span></div><div class="why">g pasa <b>dividiendo</b></div></div>
+<div class="paso"><div class="eq"><span class="mv">√</span>(2 · h / g) = t</div><div class="why">El cuadrado pasa como <b>raíz cuadrada</b> de todo el otro lado</div></div>
+<div class="paso"><div class="eq fin">t = √(2 · h / g)</div><div class="why">¡Listo!</div></div>
+<div class="r"><b>Reemplazo:</b> t = √(2 · 20 / 9,8) = √4,08 ≈ <b>2,02 s</b></div>
+<div class="nota"><b>Comprobación:</b> h = ½ · 9,8 · 2,02² ≈ 20 m ✓<br><b>Ojo:</b> al sacar raíz aparecen dos signos (±), pero el tiempo no puede ser negativo, así que usamos la raíz positiva.</div></div>
+
+<div class="ejemplo"><h3>Ejemplo 4. Constante, raíz y fracción (el péndulo)</h3>
+<p>¿Qué longitud debe tener un péndulo para que su período sea T = 2 s? (g = 9,8 m/s²). Fórmula: <b>T = 2π · √(L / g)</b>. Incógnita: <b>L</b>.</p>
+<p><b>¿Cómo está vestida la L?</b> Dividida entre g, dentro de una raíz, y todo multiplicado por 2π. De afuera hacia adentro: 2π, raíz, división.</p>
+<div class="paso"><div class="eq">T = <span class="mv">2π</span> · √(L / g)</div><div class="why">Ecuación original</div></div>
+<div class="paso"><div class="eq">T <span class="mv">/ (2π)</span> = <span class="mv">√</span>(L / g)</div><div class="why">2π pasa <b>dividiendo</b> (lo de más afuera)</div></div>
+<div class="paso"><div class="eq">( T / (2π) )<span class="mv">²</span> = L <span class="mv">/ g</span></div><div class="why">La raíz pasa como <b>cuadrado</b> de todo el otro lado</div></div>
+<div class="paso"><div class="eq"><span class="mv">g</span> · ( T / (2π) )² = L</div><div class="why">g pasa <b>multiplicando</b></div></div>
+<div class="paso"><div class="eq fin">L = g · ( T / (2π) )²</div><div class="why">¡Listo!</div></div>
+<div class="r"><b>Reemplazo:</b> L = 9,8 · ( 2 / (2π) )² = 9,8 · (0,318)² = 9,8 · 0,101 ≈ <b>0,99 m</b></div>
+<div class="nota"><b>Comprobación:</b> T = 2π · √(0,993 / 9,8) = 2π · 0,318 ≈ 2,0 s ✓</div></div>
+
+<div class="ejemplo"><h3>Ejemplo 5. La incógnita en los dos lados (encuentro de dos carros)</h3>
+<p>El carro A parte de x = 0 m a 10 m/s hacia la derecha. Al mismo tiempo, el carro B parte de x = 200 m a 15 m/s hacia la izquierda. ¿Cuándo se encuentran? Posiciones: <b>x<sub>A</sub> = 10·t</b> y <b>x<sub>B</sub> = 200 − 15·t</b>. Se encuentran cuando x<sub>A</sub> = x<sub>B</sub>.</p>
+<div class="paso"><div class="eq">10·t = 200 <span class="mv">− 15·t</span></div><div class="why">Igualamos las posiciones. La t aparece en los dos lados (regla 5)</div></div>
+<div class="paso"><div class="eq">10·t <span class="mv">+ 15·t</span> = 200</div><div class="why">El término −15·t pasa al otro lado <b>sumando</b>, para reunir las t</div></div>
+<div class="paso"><div class="eq"><span class="mv">25</span>·t = 200</div><div class="why">Sumamos los términos semejantes: (10 + 15)·t</div></div>
+<div class="paso"><div class="eq fin">t = 200 <span class="mv">/ 25</span></div><div class="why">25 pasa <b>dividiendo</b></div></div>
+<div class="r"><b>Reemplazo:</b> t = 200 / 25 = <b>8 s</b> → se encuentran en x = 10 · 8 = <b>80 m</b></div>
+<div class="nota"><b>Comprobación:</b> x<sub>B</sub> = 200 − 15 · 8 = 200 − 120 = 80 m ✓</div></div>
+
+<div class="ejemplo"><h3>Ejemplo 6. Varios pasos y un signo negativo (efecto Doppler)</h3>
+<p>Una sirena emite f = 700 Hz y un peatón oye f' = 755,6 Hz mientras la ambulancia se acerca. ¿A qué rapidez v<sub>s</sub> va la ambulancia? (v = 340 m/s). Fórmula: <b>f' = f · v / (v − v<sub>s</sub>)</b>. Incógnita: <b>v<sub>s</sub></b>.</p>
+<p><b>¿Cómo está vestida la v<sub>s</sub>?</b> Está restando dentro de un paréntesis, y ese paréntesis está en el denominador. De afuera hacia adentro: el denominador, el f', la v que suma, el signo menos.</p>
+<div class="paso"><div class="eq">f' = f · v <span class="mv">/ (v − v<sub>s</sub>)</span></div><div class="why">Ecuación original. La incógnita está en el denominador (regla 4)</div></div>
+<div class="paso"><div class="eq"><span class="mv">f'</span> · (v − v<sub>s</sub>) = f · v</div><div class="why">Todo el denominador pasa <b>multiplicando</b> (con su paréntesis)</div></div>
+<div class="paso"><div class="eq"><span class="mv">v</span> − v<sub>s</sub> = f · v <span class="mv">/ f'</span></div><div class="why">f' multiplica a todo el paréntesis → pasa <b>dividiendo</b></div></div>
+<div class="paso"><div class="eq">−v<sub>s</sub> = f · v / f' <span class="mv">− v</span></div><div class="why">v está sumando → pasa <b>restando</b></div></div>
+<div class="paso"><div class="eq fin">v<sub>s</sub> = v − f · v / f'</div><div class="why">La incógnita quedó negativa: cambiamos <b>todos</b> los signos (regla 6)</div></div>
+<div class="r"><b>Reemplazo:</b> v<sub>s</sub> = 340 − 700 · 340 / 755,6 = 340 − 314,98 ≈ <b>25 m/s</b> (90 km/h)</div>
+<div class="nota"><b>Comprobación:</b> f' = 700 · 340 / (340 − 25) = 238 000 / 315 ≈ 755,6 Hz ✓</div></div></section>
+
+<section id="practica"><h2>7. Practica: la máquina de pasar al otro lado</h2>
+<p>Elige qué número pasa al otro lado y con qué operación. Si aciertas, la máquina te muestra el paso escrito de las dos maneras (pasando y con la balanza). Si te equivocas, te explica por qué; no pierdes nada.</p>
+<div class="maq">
+<div class="ecu" id="ecu"></div>
+<div class="msg" id="msg">Elige qué pasa al otro lado y cómo.</div>
+<div class="ops" id="ops"></div>
+<div class="barra"><button class="bt" id="sig" type="button">Otra ecuación ➜</button><button class="bt" id="pista" type="button" style="background:#fff;color:#1f44c4;border:1px solid #9fb0e8">💡 Pista</button><span id="cnt" style="font-weight:700;color:#0F6E56"></span></div></div></section>
+
+<section id="errores"><h2>8. Errores comunes (¡y cómo evitarlos!)</h2>
+<div class="g2">
+<div class="t"><b>1. Pasar sin invertir la operación.</b><br>Si el 5 está sumando, pasa <u>restando</u>. Si está multiplicando, pasa <u>dividiendo</u>.</div>
+<div class="t"><b>2. Pasar un factor que no afecta a todo el lado.</b><br>En 3·x + 5 = 20, el 3 no puede pasar primero, porque no multiplica al 5 (regla 1).</div>
+<div class="t"><b>3. Olvidar el paréntesis.</b><br>Lo que pasa dividiendo divide a <u>todo</u> el otro lado: (x − x₀) / v, no x − x₀ / v (regla 2).</div>
+<div class="t"><b>4. Cambiar el signo al pasar multiplicando o dividiendo.</b><br>−4·x = 12 da x = 12 / (−4) = −3. El «signo contrario» es solo para sumas y restas (regla 3).</div>
+<div class="t"><b>5. Reemplazar números antes de despejar.</b><br>Despeja primero con letras. Así revisas el procedimiento y la fórmula sirve para cualquier dato.</div>
+<div class="t"><b>6. Confundir t con T.</b><br>En física, <b>t</b> (minúscula) es el tiempo transcurrido y <b>T</b> (mayúscula) es el período. Son magnitudes distintas.</div>
+<div class="t"><b>7. Dejar la incógnita negativa.</b><br>Si llegas a −x = ..., cambia el signo de <u>todos</u> los términos (regla 6).</div>
+<div class="t"><b>8. No comprobar.</b><br>Reemplaza tu resultado en la ecuación original. Si no se cumple, rehaz el paso dudoso con la balanza.</div></div>
+<div class="nota"><b>¿Quieres más práctica?</b> Juega <a href="Despeja-y-calcula.html"><b>Despeja y calcula</b></a>, donde entrenas el despeje con fórmulas de MRU, MRUA, caída libre y movimiento parabólico.</div></section>
+</div>
+
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function R(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+var P,paso,hechas=0;
+var ESTA={"-":"sumando","+":"restando","/":"multiplicando","*":"dividiendo"},PASA={"-":"restando","+":"sumando","/":"dividiendo","*":"multiplicando"},INV={"-":"+","+":"-","*":"/","/":"*"};
+function lado(){
+ var s=P.A!==1?(P.D!==1?"("+P.A+"·x)/"+P.D:P.A+"·x"):(P.D!==1?"x/"+P.D:"x");
+ if(P.B>0)s+=" + "+P.B;else if(P.B<0)s+=" − "+(-P.B);
+ return s}
+function nueva(){
+ var tipo=R(0,6),a=R(2,9),b=R(1,9),x,k;
+ switch(tipo){
+  case 0:x=R(2,12);P={A:1,D:1,B:b,c:x+b,ops:[["-",b]]};break;
+  case 1:x=R(b+1,b+10);P={A:1,D:1,B:-b,c:x-b,ops:[["+",b]]};break;
+  case 2:x=R(2,12);P={A:a,D:1,B:0,c:a*x,ops:[["/",a]]};break;
+  case 3:k=R(2,9);x=a*k;P={A:1,D:a,B:0,c:k,ops:[["*",a]]};break;
+  case 4:x=R(2,12);P={A:a,D:1,B:b,c:a*x+b,ops:[["-",b],["/",a]]};break;
+  case 5:x=R(Math.max(2,Math.ceil((b+1)/a)),12);P={A:a,D:1,B:-b,c:a*x-b,ops:[["+",b],["/",a]]};break;
+  default:k=R(2,9);x=a*k;P={A:1,D:a,B:b,c:k+b,ops:[["-",b],["*",a]]};
+ }
+ P.x=x;P.orig=lado()+" = "+P.c;P.nums=[];
+ [a,b].forEach(function(n){if(P.orig.indexOf(String(n))>=0&&P.nums.indexOf(n)<0)P.nums.push(n)});
+ P.ops.forEach(function(o){if(P.nums.indexOf(o[1])<0)P.nums.push(o[1])});
+ paso=0;pintar("Elige qué pasa al otro lado y cómo.","");
+}
+function nombre(o){return "El "+o[1]+" pasa "+PASA[o[0]]}
+function pintar(texto,clase){
+ var fin=paso>=P.ops.length;
+ $("ecu").textContent=(fin?"x":lado())+" = "+P.c;
+ $("msg").innerHTML=texto;$("msg").className="msg "+clase;
+ var h="";
+ if(!fin)P.nums.forEach(function(n){["-","+","/","*"].forEach(function(o){h+="<button type='button' data-o='"+o+"' data-n='"+n+"'>"+nombre([o,n])+"</button>"})});
+ $("ops").innerHTML=h;
+ $("cnt").textContent=hechas?"Resueltas: "+hechas:""}
+function explica(o){
+ var r=P.ops[paso];
+ if(o[1]===r[1]&&o[0]===INV[r[0]])return "Al pasar al otro lado, la operación se <b>invierte</b>. El "+r[1]+" está <b>"+ESTA[r[0]]+"</b>, así que pasa <b>"+PASA[r[0]]+"</b>.";
+ if(o[0]===r[0]&&o[1]!==r[1])return "Casi: esa es la operación correcta, pero no con ese número. ¿Qué número está "+ESTA[r[0]]+" a la x?";
+ if(paso===0&&P.ops.length>1&&(o[0]==="/"||o[0]==="*")&&o[1]!==r[1])return "El "+o[1]+" todavía no puede pasar: solo afecta a la x, no a todo el lado izquierdo, porque el "+r[1]+" está aparte (regla 1). Primero pasa el término que suma o resta.";
+ return "Todavía no. Recuerda el truco de la ropa: lo que está más afuera es lo primero que pasa al otro lado."}
+$("ops").addEventListener("click",function(e){
+ var b=e.target.closest("button");if(!b)return;
+ var o=[b.getAttribute("data-o"),+b.getAttribute("data-n")],r=P.ops[paso];
+ if(o[0]===r[0]&&o[1]===r[1]){
+  var n=o[1],L0=lado(),c0=P.c,sym={"-":" − ","+":" + ","/":" / ","*":" · "}[o[0]],bal;
+  if(o[0]==="-"){P.B-=n;P.c-=n}else if(o[0]==="+"){P.B+=n;P.c+=n}else if(o[0]==="/"){P.A/=n;P.c/=n}else{P.D/=n;P.c*=n}
+  var L1=paso+1>=P.ops.length?"x":lado(),pas=L1+" = "+c0+sym+n+" → "+L1+" = "+P.c;
+  bal=(o[0]==="/"||o[0]==="*")?"("+L0+")"+sym+n+" = "+c0+sym+n:L0+sym+n+" = "+c0+sym+n;
+  paso++;
+  var txt="<b>¡Bien!</b> El "+n+" estaba "+ESTA[o[0]]+" y pasó "+PASA[o[0]]+": <b>"+pas+"</b><br><small>Con la balanza sería: "+bal+" (mismo resultado).</small>";
+  if(paso>=P.ops.length){hechas++;pintar(txt+"<br>✔ <b>¡Despejaste x = "+P.c+"!</b> Comprobación: en "+P.orig+", reemplaza x = "+P.c+" y verás que se cumple.","ok")}
+  else pintar(txt+"<br>Sigue con la ecuación nueva.","ok");
+ }else pintar(explica(o),"mal")});
+$("sig").addEventListener("click",nueva);
+$("pista").addEventListener("click",function(){
+ if(paso>=P.ops.length){$("msg").textContent="Ya terminaste esta ecuación. Pulsa «Otra ecuación».";return}
+ var r=P.ops[paso];
+ $("msg").innerHTML="Pista: en «"+lado()+"», lo que está más afuera es el "+r[1]+", que está <b>"+ESTA[r[0]]+"</b>. Entonces pasa al otro lado <b>"+PASA[r[0]]+"</b>.";$("msg").className="msg"});
+nueva();
+})();
+</script>
+</body>
+</html>
